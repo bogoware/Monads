@@ -1,0 +1,55 @@
+---
+title: Installare Bogoware.Monads
+description: Installa Bogoware.Monads da NuGet e comincia a usare le monadi Result e Maybe nei tuoi progetti C#.
+sidebar:
+  label: Installazione
+  order: 1
+---
+
+import { Tabs, TabItem, Steps, LinkCard } from '@astrojs/starlight/components';
+
+## Il pacchetto NuGet
+
+Installa Bogoware.Monads da NuGet:
+
+<Tabs>
+  <TabItem label=".NET CLI">
+    ```shell
+    dotnet add package Bogoware.Monads
+    ```
+  </TabItem>
+  <TabItem label="Package Manager">
+    ```powershell
+    Install-Package Bogoware.Monads
+    ```
+  </TabItem>
+</Tabs>
+
+## Piattaforme supportate
+
+| Piattaforma | Versione |
+|-------------|----------|
+| .NET Standard | 2.1 |
+| .NET | 8.0, 9.0, 10.0 |
+
+## Uso di base
+
+<Steps>
+
+1. Aggiungi il namespace al codice:
+
+   ```csharp
+   using Bogoware.Monads;
+   ```
+
+2. Ora puoi usare `Result<T>` e `Maybe<T>` nei tuoi progetti.
+
+</Steps>
+
+## Per continuare
+
+Queste pagine sono in inglese.
+
+<LinkCard title={'La monade Result&lt;T&gt;'} description="Come modellare le operazioni che possono fallire" href="/Monads/it/concepts/result-monad/" />
+<LinkCard title={'La monade Maybe&lt;T&gt;'} description="Come gestire in sicurezza i valori facoltativi" href="/Monads/it/concepts/maybe-monad/" />
+<LinkCard title="Riferimento API" description="La documentazione completa delle API" href="/Monads/api/" />

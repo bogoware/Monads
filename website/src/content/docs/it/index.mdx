@@ -1,0 +1,121 @@
+---
+title: Bogoware.Monads
+description: Le monadi Result e Maybe per C#, componibili, che sostituiscono le eccezioni con pipeline esplicite e concatenabili, su .NET Standard 2.1 e .NET 8, 9 e 10.
+template: splash
+hero:
+  title: Bogoware.Monads
+  tagline: La gestione funzionale degli errori, con tutta la sua eleganza, nel tuo codice C#
+  actions:
+    - text: Inizia da qui
+      link: /Monads/it/getting-started/installation/
+      icon: right-arrow
+    - text: Il pacchetto su NuGet
+      link: https://www.nuget.org/packages/Bogoware.Monads
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
+
+<div class="sl-text-lg" style="text-align:center;max-width:640px;margin:0 auto 0.5rem;">
+Le monadi `Result<T>` e `Maybe<T>` sostituiscono le eccezioni con pipeline esplicite e concatenabili: il codice dice che cosa vuoi fare, non che cosa può andare storto per caso.
+</div>
+
+<div style="text-align:center;margin-bottom:2rem;">
+[Pacchetto NuGet](https://www.nuget.org/packages/Bogoware.Monads) · .NET Standard 2.1, .NET 8, 9 e 10 · [Changelog (in inglese)](/Monads/changelog/)
+</div>
+
+## Perché
+
+Le eccezioni sono un flusso di controllo invisibile. Un metodo che restituisce `User` può lanciare cinque eccezioni diverse, ma il compilatore non lo dice e chi lo chiama lo scopre solo in produzione. Resta da indovinare quali blocchi `try`/`catch` scrivere: si avvolge tutto per prudenza e si spera che non sfugga niente.
+
+**Con le monadi il fallimento diventa esplicito.** Un metodo che restituisce `Result<User>` dichiara nella firma stessa che può fallire, e il compilatore obbliga a gestire il caso. Concatenando le operazioni con `.Bind()` e `.Map()` si ottiene una pipeline pulita, in cui un errore interrompe da solo i passi successivi. Niente salti nascosti, niente `catch` dimenticati, niente sorprese.
+
+È la *railway-oriented programming*: il codice corre sul binario del successo finché qualcosa non fallisce, poi passa sul binario dell'errore. Ogni passo è visibile, componibile e verificabile. L'idea viene dalla programmazione funzionale, applicata al C# di tutti i giorni, con il supporto completo ad async e senza cerimonie.
+
+## Caratteristiche principali
+
+<CardGrid>
+  <Card title="La monade Result" icon="approve-check">
+    Modella le operazioni che possono fallire con una gestione degli errori esplicita e componibile, senza eccezioni nascoste.
+  </Card>
+  <Card title="La monade Maybe" icon="puzzle">
+    Gestisce i valori facoltativi in sicurezza con operazioni concatenabili: un'alternativa migliore ai controlli su null.
+  </Card>
+  <Card title="Railway-oriented programming" icon="rocket">
+    Concatena le operazioni sui binari del successo e dell'errore, in pipeline pulite e leggibili.
+  </Card>
+  <Card title="Gerarchia di errori tipizzata" icon="warning">
+    Distingue gli errori di logica da quelli di runtime con un modello degli errori strutturato ed estendibile.
+  </Card>
+  <Card title="Estensioni per le collezioni" icon="list-unordered">
+    Lavora su sequenze di valori monadici con MapEach, BindEach, MatchEach e AggregateResults.
+  </Card>
+  <Card title="Supporto completo ad async" icon="seti:csharp">
+    Ogni operazione ha la sua variante asincrona, che si integra senza attriti con i pattern basati su Task.
+  </Card>
+</CardGrid>
+
+## Primi passi
+
+<Steps>
+
+1. **Installa il pacchetto da NuGet**
+
+   ```shell
+   dotnet add package Bogoware.Monads
+   ```
+
+2. **Gestisci i valori facoltativi con Maybe**
+
+   ```csharp
+   using Bogoware.Monads;
+
+   public record Person(string FirstName, Maybe<string> LastName);
+
+   var person = new Person("Jane", Maybe.None<string>());
+
+   string greeting = person.LastName
+       .Map(last => $"Hello, {person.FirstName} {last}!")
+       .GetValue($"Hello, {person.FirstName}!");
+   // → "Hello, Jane!"
+   ```
+
+3. **Costruisci pipeline di errori esplicite con Result**
+
+   ```csharp
+   public Result<User> CreateUser(string email, string password)
+       => ValidateEmail(email)
+           .Bind(_ => ValidatePassword(password))
+           .Map(_ => new User(email, password));
+
+   // Al primo errore la pipeline si ferma: nessun try/catch
+   var result = CreateUser("bad-email", "short");
+   result.Match(
+       user => $"Created: {user.Email}",
+       error => $"Failed: {error.Message}"
+   );
+   ```
+
+</Steps>
+
+## La libreria in breve
+
+| Tipo | A che cosa serve | Operazioni principali |
+|------|------------------|-----------------------|
+| `Result<T>` | Operazioni che possono fallire | `Map`, `Bind`, `Match`, `Ensure`, `RecoverWith` |
+| `Maybe<T>` | Valori facoltativi senza null | `Map`, `Bind`, `Match`, `GetValue`, `MapToResult` |
+| `Error` | Gerarchia strutturata degli errori | `LogicError`, `RuntimeError`, `AggregateError` |
+| `Unit` | L'equivalente di void nei valori monadici | Si usa con `Result<Unit>` per le operazioni con effetti collaterali |
+
+## Per continuare
+
+Le pagine che seguono, tranne l'installazione, sono in inglese.
+
+<CardGrid>
+  <LinkCard title="Installazione" description="Piattaforme supportate, configurazione del pacchetto e primi passi" href="/Monads/it/getting-started/installation/" />
+  <LinkCard title={'La monade Result&lt;T&gt;'} description="La gestione esplicita degli errori e le pipeline, nel dettaglio" href="/Monads/it/concepts/result-monad/" />
+  <LinkCard title={'La monade Maybe&lt;T&gt;'} description="I valori facoltativi gestiti in sicurezza, senza null" href="/Monads/it/concepts/maybe-monad/" />
+  <LinkCard title="Railway-oriented programming" description="Il pattern dietro le pipeline componibili di successo ed errore" href="/Monads/it/guides/railway-oriented-programming/" />
+  <LinkCard title="Programmazione asincrona" description="Il supporto completo ad async/await per tutte le operazioni monadiche" href="/Monads/it/concepts/async-programming/" />
+  <LinkCard title="Riferimento API" description="La documentazione completa di tipi e metodi" href="/Monads/api/" />
+</CardGrid>
