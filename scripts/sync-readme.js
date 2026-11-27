@@ -52,8 +52,9 @@ function transformReadme(content) {
  * Transforms CHANGELOG.md for Starlight
  */
 function transformChangelog(content) {
-    // The changelog can be used as-is with frontmatter
-    return content;
+    // The page title comes from the front matter: drop the file's own "# Changelog" heading, so
+    // the page has a single h1
+    return content.replace(/^# [^\n]*\n+/, '');
 }
 
 // Files to sync
@@ -62,8 +63,9 @@ const filesToSync = [
         source: path.join(ROOT_DIR, 'CHANGELOG.md'),
         dest: path.join(DOCS_DIR, 'changelog.md'),
         frontmatter: {
-            title: 'Changelog',
-            sidebar: { order: 2 }
+            title: 'Changelog of Bogoware.Monads',
+            description: '"All notable changes to Bogoware.Monads, following Keep a Changelog and Semantic Versioning."',
+            sidebar: { label: 'Changelog', order: 2 }
         },
         transform: transformChangelog
     }

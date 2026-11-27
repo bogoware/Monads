@@ -1,6 +1,9 @@
 ---
-title: ResultBindAsyncExtensions
+title: "ResultBindAsyncExtensions class API reference"
+description: "API reference for the ResultBindAsyncExtensions class of Bogoware.Monads."
+slug: "api/bogoware.monads.resultbindasyncextensions"
 sidebar:
+  label: "ResultBindAsyncExtensions"
   order: 99
 ---
 
@@ -11,7 +14,7 @@ Namespace: Bogoware.Monads
 public static class ResultBindAsyncExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultBindAsyncExtensions](./bogoware.monads.resultbindasyncextensions)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultBindAsyncExtensions](/Monads/api/bogoware.monads.resultbindasyncextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods

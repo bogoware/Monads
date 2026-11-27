@@ -1,6 +1,9 @@
 ---
-title: MaybeEnumerableExtensions
+title: "MaybeEnumerableExtensions class API reference"
+description: "API reference for the MaybeEnumerableExtensions class of Bogoware.Monads."
+slug: "api/bogoware.monads.maybeenumerableextensions"
 sidebar:
+  label: "MaybeEnumerableExtensions"
   order: 99
 ---
 
@@ -11,14 +14,14 @@ Namespace: Bogoware.Monads
 public static class MaybeEnumerableExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [MaybeEnumerableExtensions](./bogoware.monads.maybeenumerableextensions)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [MaybeEnumerableExtensions](/Monads/api/bogoware.monads.maybeenumerableextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods
 
 ### **AllSome(IEnumerable&lt;IMaybe&gt;)**
 
-Determines if all [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1)s of a sequence are `Some`s.
+Determines if all [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/)s of a sequence are `Some`s.
 
 ```csharp
 public static bool AllSome(IEnumerable<IMaybe> maybes)
@@ -52,7 +55,7 @@ public static bool AllSome<TValue>(IEnumerable<Maybe<TValue>> maybes)
 
 ### **AllNone(IEnumerable&lt;IMaybe&gt;)**
 
-Determines if all [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1)s of a sequence are `None`s.
+Determines if all [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/)s of a sequence are `None`s.
 
 ```csharp
 public static bool AllNone(IEnumerable<IMaybe> maybes)
@@ -86,7 +89,7 @@ public static bool AllNone<TValue>(IEnumerable<Maybe<TValue>> maybes)
 
 ### **AnySome(IEnumerable&lt;IMaybe&gt;)**
 
-Determines if any [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1) of a sequence is `Some`.
+Determines if any [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/) of a sequence is `Some`.
 
 ```csharp
 public static bool AnySome(IEnumerable<IMaybe> maybes)
@@ -120,7 +123,7 @@ public static bool AnySome<TValue>(IEnumerable<Maybe<TValue>> maybes)
 
 ### **AnyNone(IEnumerable&lt;IMaybe&gt;)**
 
-Determines if any [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1) of a sequence is `None`.
+Determines if any [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/) of a sequence is `None`.
 
 ```csharp
 public static bool AnyNone(IEnumerable<IMaybe> maybes)
@@ -154,7 +157,7 @@ public static bool AnyNone<TValue>(IEnumerable<Maybe<TValue>> maybes)
 
 ### **SelectValues&lt;TValue&gt;(IEnumerable&lt;Maybe&lt;TValue&gt;&gt;)**
 
-Extract values from [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1)s.
+Extract values from [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/)s.
  `None`s are discarded.
 
 ```csharp

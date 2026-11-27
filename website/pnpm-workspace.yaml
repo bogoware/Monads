@@ -2,3 +2,14 @@ ignoredBuiltDependencies:
   - esbuild
   - sharp
 onlyBuiltDependencies: "['sharp','esbuild']"
+minimumReleaseAgeExclude:
+  - '@astrojs/starlight@0.43.2'
+# Local build only: the harness packages come from tarballs packed from a local checkout of
+# MrBogomips/web-platform and copied into .local-packages/ (not committed). Remove this block once
+# the packages that carry the Monads registry entry are published, and install them from GitHub
+# Packages instead.
+overrides:
+  '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.2.0.tgz
+  '@mrbogomips/components': file:.local-packages/mrbogomips-components-0.2.1.tgz
+  '@mrbogomips/seo': file:.local-packages/mrbogomips-seo-0.3.1.tgz
+  '@mrbogomips/theme': file:.local-packages/mrbogomips-theme-0.3.0.tgz

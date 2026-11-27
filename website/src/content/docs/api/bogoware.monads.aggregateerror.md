@@ -1,6 +1,9 @@
 ---
-title: AggregateError
+title: "AggregateError class API reference"
+description: "API reference for the AggregateError class of Bogoware.Monads: An error that aggregates multiple errors."
+slug: "api/bogoware.monads.aggregateerror"
 sidebar:
+  label: "AggregateError"
   order: 99
 ---
 
@@ -13,7 +16,7 @@ An error that aggregates multiple errors.
 public class AggregateError : Error
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](./bogoware.monads.error) → [AggregateError](./bogoware.monads.aggregateerror)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](/Monads/api/bogoware.monads.error/) → [AggregateError](/Monads/api/bogoware.monads.aggregateerror/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
 ## Properties
@@ -44,7 +47,7 @@ public string Message { get; }
 
 ### **AggregateError(String, IEnumerable&lt;Error&gt;)**
 
-Initializes a new instance of the [AggregateError](./bogoware.monads.aggregateerror) class.
+Initializes a new instance of the [AggregateError](/Monads/api/bogoware.monads.aggregateerror/) class.
 
 ```csharp
 public AggregateError(string message, IEnumerable<Error> innerErrors)
@@ -68,11 +71,11 @@ public AggregateError(string message, Error first, Error second, Error[] others)
 
 `message` [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
 
-`first` [Error](./bogoware.monads.error)<br>
+`first` [Error](/Monads/api/bogoware.monads.error/)<br>
 
-`second` [Error](./bogoware.monads.error)<br>
+`second` [Error](/Monads/api/bogoware.monads.error/)<br>
 
-`others` [Error[]](./bogoware.monads.error)<br>
+`others` [Error[]](/Monads/api/bogoware.monads.error/)<br>
 
 ### **AggregateError(IEnumerable&lt;Error&gt;)**
 
@@ -92,8 +95,8 @@ public AggregateError(Error first, Error second, Error[] others)
 
 #### Parameters
 
-`first` [Error](./bogoware.monads.error)<br>
+`first` [Error](/Monads/api/bogoware.monads.error/)<br>
 
-`second` [Error](./bogoware.monads.error)<br>
+`second` [Error](/Monads/api/bogoware.monads.error/)<br>
 
-`others` [Error[]](./bogoware.monads.error)<br>
+`others` [Error[]](/Monads/api/bogoware.monads.error/)<br>

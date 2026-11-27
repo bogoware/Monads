@@ -1,6 +1,9 @@
 ---
-title: MaybeExtensions
+title: "MaybeExtensions class API reference"
+description: "API reference for the MaybeExtensions class of Bogoware.Monads. Members, signatures and parameters."
+slug: "api/bogoware.monads.maybeextensions"
 sidebar:
+  label: "MaybeExtensions"
   order: 99
 ---
 
@@ -11,7 +14,7 @@ Namespace: Bogoware.Monads
 public static class MaybeExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [MaybeExtensions](./bogoware.monads.maybeextensions)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [MaybeExtensions](/Monads/api/bogoware.monads.maybeextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods
@@ -132,7 +135,7 @@ Task&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 
 ### **Match&lt;TValue, TResult&gt;(Maybe&lt;TValue&gt;, TResult, TResult)**
 
-Maps a new value for both state of a [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1)
+Maps a new value for both state of a [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/)
 
 ```csharp
 public static TResult Match<TValue, TResult>(Maybe<TValue> maybe, TResult resultOnValue, TResult resultOnNone)
@@ -302,7 +305,7 @@ Task&lt;TResult&gt;<br>
 
 ### **ToMaybe&lt;TValue&gt;(IEnumerable&lt;TValue&gt;)**
 
-Returns a [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1) with `Some(first)` in case of non empty list.
+Returns a [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/) with `Some(first)` in case of non empty list.
 
 ```csharp
 public static Maybe<TValue> ToMaybe<TValue>(IEnumerable<TValue> values)
@@ -451,7 +454,7 @@ Task&lt;Maybe&lt;TValue&gt;&gt;<br>
 
 ### **IfSome&lt;TValue&gt;(Maybe`1&, Action)**
 
-Execute the action if the [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1) is `Some`.
+Execute the action if the [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/) is `Some`.
 
 ```csharp
 public static Maybe`1& IfSome<TValue>(Maybe`1& maybe, Action action)
@@ -493,7 +496,7 @@ Task&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 
 ### **IfNone&lt;TNewValue&gt;(Maybe`1&, Action)**
 
-Execute the action if the [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1) is `None`.
+Execute the action if the [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/) is `None`.
 
 ```csharp
 public static Maybe`1& IfNone<TNewValue>(Maybe`1& maybe, Action action)
@@ -595,7 +598,7 @@ Task&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 
 ### **MapToResult&lt;TValue&gt;(Maybe&lt;TValue&gt;)**
 
-Convert a [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1) to a [Result&lt;TValue&gt;](./bogoware.monads.result-1) with a default error in case of `None`.
+Convert a [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/) to a [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/) with a default error in case of `None`.
 
 ```csharp
 public static Result<TValue> MapToResult<TValue>(Maybe<TValue> maybe)
@@ -615,7 +618,7 @@ Result&lt;TValue&gt;<br>
 
 ### **MapToResult&lt;TValue&gt;(Maybe&lt;TValue&gt;, Func&lt;Error&gt;)**
 
-Convert a [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1) to a [Result&lt;TValue&gt;](./bogoware.monads.result-1) with a default error in case of `None`.
+Convert a [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/) to a [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/) with a default error in case of `None`.
 
 ```csharp
 public static Result<TValue> MapToResult<TValue>(Maybe<TValue> maybe, Func<Error> errorFunc)

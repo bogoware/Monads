@@ -1,6 +1,9 @@
 ---
-title: "Maybe<TValue>"
+title: "Maybe<TValue> struct API reference"
+description: "API reference for the Maybe<TValue> struct of Bogoware.Monads: Represents an optional value."
+slug: "api/bogoware.monads.maybe-1"
 sidebar:
+  label: "Maybe<TValue>"
   order: 99
 ---
 
@@ -13,19 +16,19 @@ Represents an optional value.
 public struct Maybe<TValue>
 ```
 
-#### Type Parameters
+## Type Parameters
 
 `TValue`<br>
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ValueType](https://docs.microsoft.com/en-us/dotnet/api/system.valuetype) → [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1)<br>
-Implements IMaybe&lt;TValue&gt;, [IMaybe](./bogoware.monads.imaybe), IEquatable&lt;Maybe&lt;TValue&gt;&gt;, IEnumerable&lt;TValue&gt;, [IEnumerable](https://docs.microsoft.com/en-us/dotnet/api/system.collections.ienumerable)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ValueType](https://docs.microsoft.com/en-us/dotnet/api/system.valuetype) → [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/)<br>
+Implements IMaybe&lt;TValue&gt;, [IMaybe](/Monads/api/bogoware.monads.imaybe/), IEquatable&lt;Maybe&lt;TValue&gt;&gt;, IEnumerable&lt;TValue&gt;, [IEnumerable](https://docs.microsoft.com/en-us/dotnet/api/system.collections.ienumerable)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [IsReadOnlyAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.isreadonlyattribute)
 
 ## Fields
 
 ### **None**
 
-Returns the singleton instance of [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1) representing the none state.
+Returns the singleton instance of [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/) representing the none state.
 
 ```csharp
 public static Maybe<TValue> None;
@@ -73,7 +76,7 @@ TValue<br>
 
 ### **Maybe(TValue)**
 
-Initializes a new instance of the [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1).
+Initializes a new instance of the [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/).
 
 ```csharp
 Maybe(TValue value)
@@ -85,7 +88,7 @@ Maybe(TValue value)
 
 ### **Maybe(Maybe&lt;TValue&gt;)**
 
-Initializes a new instance of the [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1).
+Initializes a new instance of the [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/).
 
 ```csharp
 Maybe(Maybe<TValue> maybe)
@@ -93,7 +96,7 @@ Maybe(Maybe<TValue> maybe)
 
 #### Parameters
 
-`maybe` [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1)<br>
+`maybe` [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/)<br>
 
 ## Methods
 
@@ -111,7 +114,7 @@ TValue<br>
 
 #### Exceptions
 
-[MaybeNoneException](./bogoware.monads.maybenoneexception)<br>
+[MaybeNoneException](/Monads/api/bogoware.monads.maybenoneexception/)<br>
 
 ### **Map&lt;TNewValue&gt;(Func&lt;TValue, TNewValue&gt;)**
 
@@ -191,7 +194,7 @@ Task&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 
 ### **Match&lt;TResult&gt;(Func&lt;TValue, TResult&gt;, TResult)**
 
-Maps a new value for both state of a [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1)
+Maps a new value for both state of a [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/)
 
 ```csharp
 TResult Match<TResult>(Func<TValue, TResult> mapValue, TResult none)
@@ -313,7 +316,7 @@ Task&lt;TResult&gt;<br>
 
 ### **IfSome(Action&lt;TValue&gt;)**
 
-Execute the action if the [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1) is `Some`.
+Execute the action if the [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/) is `Some`.
 
 ```csharp
 Maybe<TValue> IfSome(Action<TValue> action)
@@ -325,7 +328,7 @@ Maybe<TValue> IfSome(Action<TValue> action)
 
 #### Returns
 
-[Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1)<br>
+[Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/)<br>
 
 ### **IfSome(Func&lt;TValue, Task&gt;)**
 
@@ -387,7 +390,7 @@ Task&lt;TValue&gt;<br>
 
 ### **OfType&lt;TNewValue&gt;()**
 
-Downcast to `TNew` if possible, otherwise returns a [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1)
+Downcast to `TNew` if possible, otherwise returns a [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/)
  that is actually None case.
 
 ```csharp
@@ -424,7 +427,7 @@ bool Equals(Maybe<TValue> other)
 
 #### Parameters
 
-`other` [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1)<br>
+`other` [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/)<br>
 
 #### Returns
 

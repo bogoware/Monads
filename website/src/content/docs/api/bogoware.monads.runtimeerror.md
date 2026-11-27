@@ -1,6 +1,9 @@
 ---
-title: RuntimeError
+title: "RuntimeError class API reference"
+description: "API reference for the RuntimeError class of Bogoware.Monads: Runtime errors are errors that depends on external factors and are to be considered as…"
+slug: "api/bogoware.monads.runtimeerror"
 sidebar:
+  label: "RuntimeError"
   order: 99
 ---
 
@@ -15,7 +18,7 @@ Runtime errors are errors that depends on external factors
 public sealed class RuntimeError : Error
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](./bogoware.monads.error) → [RuntimeError](./bogoware.monads.runtimeerror)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](/Monads/api/bogoware.monads.error/) → [RuntimeError](/Monads/api/bogoware.monads.runtimeerror/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
 ## Properties

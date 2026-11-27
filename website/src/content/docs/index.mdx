@@ -1,12 +1,10 @@
 ---
 title: Bogoware.Monads
-description: Functional programming patterns for C# — Result, Maybe, and more
+description: Composable Result and Maybe monads for C# that replace exceptions with explicit, chainable pipelines on .NET Standard 2.1 and .NET 8 to 10.
 template: splash
 hero:
   title: Bogoware.Monads
   tagline: Bring the elegance of functional error handling to your C# codebase
-  image:
-    html: <img src="/Monads/hero-logo.svg" alt="Bogoware logo" style="width:280px;height:280px;filter:drop-shadow(0 0 40px rgba(99,102,241,0.4)) drop-shadow(0 0 80px rgba(139,92,246,0.2));" />
   actions:
     - text: Get Started
       link: /Monads/getting-started/installation/
@@ -18,18 +16,13 @@ hero:
 
 import { Card, CardGrid, LinkCard, Steps } from '@astrojs/starlight/components';
 
-<p class="sl-text-lg" style="text-align:center;max-width:640px;margin:0 auto 0.5rem;">
+<div class="sl-text-lg" style="text-align:center;max-width:640px;margin:0 auto 0.5rem;">
 Composable `Result<T>` and `Maybe<T>` monads that replace exceptions with explicit, chainable pipelines — so your code reads like intent, not accident.
-</p>
+</div>
 
-<p style="text-align:center;margin-bottom:2rem;">
-<span style="display:inline-flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;">
-<a href="https://www.nuget.org/packages/Bogoware.Monads"><img src="https://img.shields.io/nuget/v/Bogoware.Monads?style=flat-square&color=6366f1&label=NuGet" alt="NuGet" /></a>
-<a href="https://www.nuget.org/packages/Bogoware.Monads"><img src="https://img.shields.io/nuget/dt/Bogoware.Monads?style=flat-square&color=8b5cf6&label=Downloads" alt="Downloads" /></a>
-<img src="https://img.shields.io/badge/.NET_Standard_2.1_%7C_8_%7C_9_%7C_10-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET versions" />
-<a href="/Monads/changelog/"><img src="https://img.shields.io/badge/Changelog-94a3b8?style=flat-square" alt="Changelog" /></a>
-</span>
-</p>
+<div style="text-align:center;margin-bottom:2rem;">
+[NuGet package](https://www.nuget.org/packages/Bogoware.Monads) · .NET Standard 2.1, .NET 8, 9 and 10 · [Changelog](/Monads/changelog/)
+</div>
 
 ## Why?
 
@@ -118,8 +111,8 @@ This is *railway-oriented programming*: your code flows along a success track un
 
 <CardGrid>
   <LinkCard title="Installation Guide" description="Supported platforms, package setup, and first steps" href="/Monads/getting-started/installation/" />
-  <LinkCard title="Result\<T\> Monad" description="Deep dive into explicit error handling and pipelines" href="/Monads/concepts/result-monad/" />
-  <LinkCard title="Maybe\<T\> Monad" description="Safe optional value handling without null" href="/Monads/concepts/maybe-monad/" />
+  <LinkCard title={'Result&lt;T&gt; Monad'} description="Deep dive into explicit error handling and pipelines" href="/Monads/concepts/result-monad/" />
+  <LinkCard title={'Maybe&lt;T&gt; Monad'} description="Safe optional value handling without null" href="/Monads/concepts/maybe-monad/" />
   <LinkCard title="Railway-Oriented Programming" description="The pattern behind composable success/failure pipelines" href="/Monads/guides/railway-oriented-programming/" />
   <LinkCard title="Async Programming" description="Full async/await support for all monadic operations" href="/Monads/concepts/async-programming/" />
   <LinkCard title="API Reference" description="Complete type and method documentation" href="/Monads/api/" />

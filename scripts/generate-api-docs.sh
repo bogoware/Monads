@@ -94,5 +94,8 @@ for file in "$DOCS_API_DIR"/*.md; do
     fi
 done
 
+# Titles, descriptions, URLs, links and headings for the site's build checks
+node "$SCRIPT_DIR/prepare-api-docs.js"
+
 echo "=== API Documentation Generated ==="
 echo "Output directory: $DOCS_API_DIR"

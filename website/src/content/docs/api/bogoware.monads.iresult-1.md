@@ -1,6 +1,9 @@
 ---
-title: "IResult<TValue>"
+title: "IResult<TValue> interface API reference"
+description: "API reference for the IResult<TValue> interface of Bogoware.Monads. Members, signatures and parameters."
+slug: "api/bogoware.monads.iresult-1"
 sidebar:
+  label: "IResult<TValue>"
   order: 99
 ---
 
@@ -11,8 +14,8 @@ Namespace: Bogoware.Monads
 public interface IResult<TValue> : IResult
 ```
 
-#### Type Parameters
+## Type Parameters
 
 `TValue`<br>
 
-Implements [IResult](./bogoware.monads.iresult)
+Implements [IResult](/Monads/api/bogoware.monads.iresult/)

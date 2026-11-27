@@ -1,7 +1,8 @@
 ---
-title: Changelog
+title: Changelog of Bogoware.Monads
 description: "All notable changes to Bogoware.Monads, following Keep a Changelog and Semantic Versioning."
 sidebar:
+  label: Changelog
   order: 2
 ---
 

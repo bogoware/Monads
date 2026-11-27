@@ -1,13 +1,16 @@
 ---
-title: IMaybe
+title: "IMaybe interface API reference"
+description: "API reference for the IMaybe interface of Bogoware.Monads: Generic interface for Maybe<TValue>."
+slug: "api/bogoware.monads.imaybe"
 sidebar:
+  label: "IMaybe"
   order: 99
 ---
 
 
 Namespace: Bogoware.Monads
 
-Generic interface for [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1).
+Generic interface for [Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/).
 
 ```csharp
 public interface IMaybe

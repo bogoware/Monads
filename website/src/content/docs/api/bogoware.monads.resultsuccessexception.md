@@ -1,20 +1,23 @@
 ---
-title: ResultSuccessException
+title: "ResultSuccessException class API reference"
+description: "API reference for the ResultSuccessException class of Bogoware.Monads: Exception thrown when attempting to get the error of a Result<TValue> where…"
+slug: "api/bogoware.monads.resultsuccessexception"
 sidebar:
+  label: "ResultSuccessException"
   order: 99
 ---
 
 
 Namespace: Bogoware.Monads
 
-Exception thrown when attempting to get the error of a [Result&lt;TValue&gt;](./bogoware.monads.result-1)
- where [Result&lt;TValue&gt;.IsSuccess](./bogoware.monads.result-1#issuccess) is `true`.
+Exception thrown when attempting to get the error of a [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)
+ where [Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogoware.monads.result-1/#issuccess) is `true`.
 
 ```csharp
 public class ResultSuccessException : ResultInvalidOperationException, System.Runtime.Serialization.ISerializable
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception) → [SystemException](https://docs.microsoft.com/en-us/dotnet/api/system.systemexception) → [InvalidOperationException](https://docs.microsoft.com/en-us/dotnet/api/system.invalidoperationexception) → [ResultInvalidOperationException](./bogoware.monads.resultinvalidoperationexception) → [ResultSuccessException](./bogoware.monads.resultsuccessexception)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception) → [SystemException](https://docs.microsoft.com/en-us/dotnet/api/system.systemexception) → [InvalidOperationException](https://docs.microsoft.com/en-us/dotnet/api/system.invalidoperationexception) → [ResultInvalidOperationException](/Monads/api/bogoware.monads.resultinvalidoperationexception/) → [ResultSuccessException](/Monads/api/bogoware.monads.resultsuccessexception/)<br>
 Implements [ISerializable](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.serialization.iserializable)
 
 ## Properties

@@ -1,72 +1,75 @@
 ---
-title: API Reference
+title: "Bogoware.Monads API reference"
+description: "Reference of every public type of Bogoware.Monads: Result, Maybe, errors and their extension methods, generated from the XML documentation."
+slug: "api"
 sidebar:
+  label: "API Reference"
   order: 1
 ---
 
 
 ## Bogoware.Monads
 
-[AggregateError](./bogoware.monads.aggregateerror)
+[AggregateError](/Monads/api/bogoware.monads.aggregateerror/)
 
-[Error](./bogoware.monads.error)
+[Error](/Monads/api/bogoware.monads.error/)
 
-[IMaybe](./bogoware.monads.imaybe)
+[IMaybe](/Monads/api/bogoware.monads.imaybe/)
 
-[IMaybe&lt;TValue&gt;](./bogoware.monads.imaybe-1)
+[IMaybe&lt;TValue&gt;](/Monads/api/bogoware.monads.imaybe-1/)
 
-[IResult](./bogoware.monads.iresult)
+[IResult](/Monads/api/bogoware.monads.iresult/)
 
-[IResult&lt;TValue&gt;](./bogoware.monads.iresult-1)
+[IResult&lt;TValue&gt;](/Monads/api/bogoware.monads.iresult-1/)
 
-[LogicError](./bogoware.monads.logicerror)
+[LogicError](/Monads/api/bogoware.monads.logicerror/)
 
-[Maybe](./bogoware.monads.maybe)
+[Maybe](/Monads/api/bogoware.monads.maybe/)
 
-[Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1)
+[Maybe&lt;TValue&gt;](/Monads/api/bogoware.monads.maybe-1/)
 
-[MaybeAsyncExtensions](./bogoware.monads.maybeasyncextensions)
+[MaybeAsyncExtensions](/Monads/api/bogoware.monads.maybeasyncextensions/)
 
-[MaybeEnumerableExtensions](./bogoware.monads.maybeenumerableextensions)
+[MaybeEnumerableExtensions](/Monads/api/bogoware.monads.maybeenumerableextensions/)
 
-[MaybeExtensions](./bogoware.monads.maybeextensions)
+[MaybeExtensions](/Monads/api/bogoware.monads.maybeextensions/)
 
-[MaybeNoneError](./bogoware.monads.maybenoneerror)
+[MaybeNoneError](/Monads/api/bogoware.monads.maybenoneerror/)
 
-[MaybeNoneException](./bogoware.monads.maybenoneexception)
+[MaybeNoneException](/Monads/api/bogoware.monads.maybenoneexception/)
 
-[Result](./bogoware.monads.result)
+[Result](/Monads/api/bogoware.monads.result/)
 
-[Result&lt;TValue&gt;](./bogoware.monads.result-1)
+[Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)
 
-[ResultBindAsyncExtensions](./bogoware.monads.resultbindasyncextensions)
+[ResultBindAsyncExtensions](/Monads/api/bogoware.monads.resultbindasyncextensions/)
 
-[ResultEnsureExtensions](./bogoware.monads.resultensureextensions)
+[ResultEnsureExtensions](/Monads/api/bogoware.monads.resultensureextensions/)
 
-[ResultEnumerableExtensions](./bogoware.monads.resultenumerableextensions)
+[ResultEnumerableExtensions](/Monads/api/bogoware.monads.resultenumerableextensions/)
 
-[ResultExecuteExtensions](./bogoware.monads.resultexecuteextensions)
+[ResultExecuteExtensions](/Monads/api/bogoware.monads.resultexecuteextensions/)
 
-[ResultFailedException](./bogoware.monads.resultfailedexception)
+[ResultFailedException](/Monads/api/bogoware.monads.resultfailedexception/)
 
-[ResultInvalidOperationException](./bogoware.monads.resultinvalidoperationexception)
+[ResultInvalidOperationException](/Monads/api/bogoware.monads.resultinvalidoperationexception/)
 
-[ResultMapErrorAsyncExtensions](./bogoware.monads.resultmaperrorasyncextensions)
+[ResultMapErrorAsyncExtensions](/Monads/api/bogoware.monads.resultmaperrorasyncextensions/)
 
-[ResultMapExtensions](./bogoware.monads.resultmapextensions)
+[ResultMapExtensions](/Monads/api/bogoware.monads.resultmapextensions/)
 
-[ResultMatchAsyncExtensions](./bogoware.monads.resultmatchasyncextensions)
+[ResultMatchAsyncExtensions](/Monads/api/bogoware.monads.resultmatchasyncextensions/)
 
-[ResultMatchExtensions](./bogoware.monads.resultmatchextensions)
+[ResultMatchExtensions](/Monads/api/bogoware.monads.resultmatchextensions/)
 
-[ResultRecoverWithExtensions](./bogoware.monads.resultrecoverwithextensions)
+[ResultRecoverWithExtensions](/Monads/api/bogoware.monads.resultrecoverwithextensions/)
 
-[ResultSatisfyExtensions](./bogoware.monads.resultsatisfyextensions)
+[ResultSatisfyExtensions](/Monads/api/bogoware.monads.resultsatisfyextensions/)
 
-[ResultSuccessException](./bogoware.monads.resultsuccessexception)
+[ResultSuccessException](/Monads/api/bogoware.monads.resultsuccessexception/)
 
-[ResultThrowIfFailureExtensions](./bogoware.monads.resultthrowiffailureextensions)
+[ResultThrowIfFailureExtensions](/Monads/api/bogoware.monads.resultthrowiffailureextensions/)
 
-[RuntimeError](./bogoware.monads.runtimeerror)
+[RuntimeError](/Monads/api/bogoware.monads.runtimeerror/)
 
-[Unit](./bogoware.monads.unit)
+[Unit](/Monads/api/bogoware.monads.unit/)

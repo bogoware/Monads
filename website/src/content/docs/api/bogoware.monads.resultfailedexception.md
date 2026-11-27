@@ -1,20 +1,23 @@
 ---
-title: ResultFailedException
+title: "ResultFailedException class API reference"
+description: "API reference for the ResultFailedException class of Bogoware.Monads: Exception thrown when attempting to get the value of a Result<TValue> where…"
+slug: "api/bogoware.monads.resultfailedexception"
 sidebar:
+  label: "ResultFailedException"
   order: 99
 ---
 
 
 Namespace: Bogoware.Monads
 
-Exception thrown when attempting to get the value of a [Result&lt;TValue&gt;](./bogoware.monads.result-1)
- where [Result&lt;TValue&gt;.IsFailure](./bogoware.monads.result-1#isfailure) is `true`.
+Exception thrown when attempting to get the value of a [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)
+ where [Result&lt;TValue&gt;.IsFailure](/Monads/api/bogoware.monads.result-1/#isfailure) is `true`.
 
 ```csharp
 public class ResultFailedException : ResultInvalidOperationException, System.Runtime.Serialization.ISerializable
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception) → [SystemException](https://docs.microsoft.com/en-us/dotnet/api/system.systemexception) → [InvalidOperationException](https://docs.microsoft.com/en-us/dotnet/api/system.invalidoperationexception) → [ResultInvalidOperationException](./bogoware.monads.resultinvalidoperationexception) → [ResultFailedException](./bogoware.monads.resultfailedexception)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception) → [SystemException](https://docs.microsoft.com/en-us/dotnet/api/system.systemexception) → [InvalidOperationException](https://docs.microsoft.com/en-us/dotnet/api/system.invalidoperationexception) → [ResultInvalidOperationException](/Monads/api/bogoware.monads.resultinvalidoperationexception/) → [ResultFailedException](/Monads/api/bogoware.monads.resultfailedexception/)<br>
 Implements [ISerializable](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.serialization.iserializable)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
@@ -22,7 +25,7 @@ Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/ap
 
 ### **Error**
 
-The error of the [Result&lt;TValue&gt;](./bogoware.monads.result-1) that failed.
+The error of the [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/) that failed.
 
 ```csharp
 public Error Error { get; }
@@ -30,7 +33,7 @@ public Error Error { get; }
 
 #### Property Value
 
-[Error](./bogoware.monads.error)<br>
+[Error](/Monads/api/bogoware.monads.error/)<br>
 
 ### **TargetSite**
 
@@ -122,7 +125,7 @@ public ResultFailedException(Error error)
 
 #### Parameters
 
-`error` [Error](./bogoware.monads.error)<br>
+`error` [Error](/Monads/api/bogoware.monads.error/)<br>
 
 ## Events
 
