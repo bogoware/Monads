@@ -17,7 +17,8 @@ cd website && pnpm dev                      # Dev server on :4321
 ```
 
 - Site: `website/` — Astro 7 and Starlight 0.43 on the MrBogomips site harness (`@mrbogomips/theme`,
-  `@mrbogomips/seo`, private packages on GitHub Packages); the URL, languages, mark and inks come from the
+  `@mrbogomips/seo`, private packages installed from the tarballs committed in `website/.local-packages/`;
+  `website/pnpm-workspace.yaml` says how to update them); the URL, languages, mark and inks come from the
   `monads` entry of the harness's site registry
 - Node 24 and pnpm 11; the build runs the harness's static checks, and
   `pnpm exec mrbogomips-seo check:browser dist --site monads` runs the browser checks
