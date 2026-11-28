@@ -29,6 +29,10 @@ importers:
       astro:
         specifier: ^7.4.13
         version: 7.4.13(@types/node@26.6.11)(yaml@2.9.1)
+    devDependencies:
+      playwright:
+        specifier: ^1.65.1
+        version: 1.65.1
 
 packages:
 
