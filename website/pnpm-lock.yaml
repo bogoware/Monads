@@ -500,13 +500,13 @@ packages:
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
   '@mrbogomips/components@file:.local-packages/mrbogomips-components-0.2.1.tgz':
-    resolution: {integrity: sha512-Hzb3kVA3efRuORuI3pRbGWWommXtjvM2t+U8aV7J/slZemSTCXGHD94C3Giny9VOPnOZZmkW4Q87mnSxbhJtxw==, tarball: file:.local-packages/mrbogomips-components-0.2.1.tgz}
+    resolution: {integrity: sha512-yElykJtwf6ro7uyErBh5NWyeAa50fkJcsrCns+k2ewIaRjn1DXImaYASzgso/op4Sb5HYwmvkWrn9hZ2I6H+sA==, tarball: file:.local-packages/mrbogomips-components-0.2.1.tgz}
     version: 0.2.1
     peerDependencies:
       astro: ^7.4.13
 
   '@mrbogomips/seo@file:.local-packages/mrbogomips-seo-0.3.1.tgz':
-    resolution: {integrity: sha512-6138gHqKH6gmE7VM6FGEyHDGJlXaQqcZtPB9cOPWcvf9cdixxwdqbbDArExCcn/gQCIpAWfffBYoA/srDnxR0g==, tarball: file:.local-packages/mrbogomips-seo-0.3.1.tgz}
+    resolution: {integrity: sha512-RU1+jk2WIZrflXvrtUAeWPrDB8bnHyP4V51IJLM4FPMDyXav1RuJ/SKaDxWFFckdo729Q3DzXvwkXP8c0m93qQ==, tarball: file:.local-packages/mrbogomips-seo-0.3.1.tgz}
     version: 0.3.1
     hasBin: true
     peerDependencies:
@@ -520,7 +520,7 @@ packages:
         optional: true
 
   '@mrbogomips/theme@file:.local-packages/mrbogomips-theme-0.3.0.tgz':
-    resolution: {integrity: sha512-TelPys6wKMAeqzb9vIlnrhkzLQ8sl6l3dO7mnjXQ0eBoeZTtmW23e2HxAhwcTXXAMA73UgvfOxliMz1iI7i2dQ==, tarball: file:.local-packages/mrbogomips-theme-0.3.0.tgz}
+    resolution: {integrity: sha512-4MIJxt0KyeNvXN5gtBx1IGHu4x9TNWyP3ZWFTnPQXlPQMPtkmCTqXl8sL3ee96F3iY3ejsJanJ1tWXyfVrNj8g==, tarball: file:.local-packages/mrbogomips-theme-0.3.0.tgz}
     version: 0.3.0
     peerDependencies:
       '@astrojs/starlight': '>=0.43.2 <0.44.0'
