@@ -1,7 +1,6 @@
 ---
 title: "ResultMatchExtensions class API reference"
 description: "API reference for the ResultMatchExtensions class of Bogoware.Monads. Members, signatures and parameters."
-slug: "api/bogoware.monads.resultmatchextensions"
 sidebar:
   label: "ResultMatchExtensions"
   order: 99
@@ -14,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class ResultMatchExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultMatchExtensions](/Monads/api/bogoware.monads.resultmatchextensions/)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultMatchExtensions](/Monads/api/bogowaremonadsresultmatchextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods
@@ -333,7 +332,7 @@ Task&lt;TResult&gt;<br>
 
 ### **GetValue&lt;TValue&gt;(Result&lt;TValue&gt;, TValue)**
 
-Retrieve the value if [Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogoware.monads.result-1/#issuccess) or return the `recoverValue` if [Result&lt;TValue&gt;.IsFailure](/Monads/api/bogoware.monads.result-1/#isfailure).
+Retrieve the value if [Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogowaremonadsresult-1/#issuccess) or return the `recoverValue` if [Result&lt;TValue&gt;.IsFailure](/Monads/api/bogowaremonadsresult-1/#isfailure).
 
 ```csharp
 public static TValue GetValue<TValue>(Result<TValue> result, TValue recoverValue)

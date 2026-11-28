@@ -1,7 +1,6 @@
 ---
 title: "Unit class API reference"
 description: "API reference for the Unit class of Bogoware.Monads: The Unit type is used to represent the absence of a specific value."
-slug: "api/bogoware.monads.unit"
 sidebar:
   label: "Unit"
   order: 99
@@ -16,7 +15,7 @@ The Unit type is used to represent the absence of a specific value
 public sealed class Unit : System.IEquatable`1[[Bogoware.Monads.Unit, Bogoware.Monads, Version=11.0.0.0, Culture=neutral, PublicKeyToken=null]]
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Unit](/Monads/api/bogoware.monads.unit/)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Unit](/Monads/api/bogowaremonadsunit/)<br>
 Implements [IEquatable&lt;Unit&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.iequatable-1)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
@@ -52,7 +51,7 @@ public bool Equals(Unit other)
 
 #### Parameters
 
-`other` [Unit](/Monads/api/bogoware.monads.unit/)<br>
+`other` [Unit](/Monads/api/bogowaremonadsunit/)<br>
 
 #### Returns
 

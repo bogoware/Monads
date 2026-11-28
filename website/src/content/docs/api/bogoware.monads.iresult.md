@@ -1,7 +1,6 @@
 ---
 title: "IResult interface API reference"
 description: "API reference for the IResult interface of Bogoware.Monads. Members, signatures and parameters."
-slug: "api/bogoware.monads.iresult"
 sidebar:
   label: "IResult"
   order: 99
@@ -48,4 +47,4 @@ Error GetErrorOrThrow()
 
 #### Returns
 
-[Error](/Monads/api/bogoware.monads.error/)<br>
+[Error](/Monads/api/bogowaremonadserror/)<br>

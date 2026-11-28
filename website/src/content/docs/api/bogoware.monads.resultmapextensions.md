@@ -1,7 +1,6 @@
 ---
 title: "ResultMapExtensions class API reference"
 description: "API reference for the ResultMapExtensions class of Bogoware.Monads. Members, signatures and parameters."
-slug: "api/bogoware.monads.resultmapextensions"
 sidebar:
   label: "ResultMapExtensions"
   order: 99
@@ -14,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class ResultMapExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultMapExtensions](/Monads/api/bogoware.monads.resultmapextensions/)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultMapExtensions](/Monads/api/bogowaremonadsresultmapextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods
@@ -35,7 +34,7 @@ public static Result<Unit> MapToUnit<TValue>(Result<TValue> result)
 
 #### Returns
 
-[Result&lt;Unit&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;Unit&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **MapToUnit&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;)**
 

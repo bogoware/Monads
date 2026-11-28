@@ -1,7 +1,6 @@
 ---
 title: "ResultExecuteExtensions class API reference"
 description: "API reference for the ResultExecuteExtensions class of Bogoware.Monads."
-slug: "api/bogoware.monads.resultexecuteextensions"
 sidebar:
   label: "ResultExecuteExtensions"
   order: 99
@@ -14,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class ResultExecuteExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultExecuteExtensions](/Monads/api/bogoware.monads.resultexecuteextensions/)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultExecuteExtensions](/Monads/api/bogowaremonadsresultexecuteextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods

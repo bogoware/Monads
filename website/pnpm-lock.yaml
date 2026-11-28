@@ -506,7 +506,7 @@ packages:
       astro: ^7.4.13
 
   '@mrbogomips/seo@file:.local-packages/mrbogomips-seo-0.3.1.tgz':
-    resolution: {integrity: sha512-WmxB7uL0wF6Nearb28T6BTjG9sMldQbgU9y8XPHtCbnx0ROGiyxeOHyaIaW3eTBLweHY6Has1oXGNUTqvD4Jwg==, tarball: file:.local-packages/mrbogomips-seo-0.3.1.tgz}
+    resolution: {integrity: sha512-6138gHqKH6gmE7VM6FGEyHDGJlXaQqcZtPB9cOPWcvf9cdixxwdqbbDArExCcn/gQCIpAWfffBYoA/srDnxR0g==, tarball: file:.local-packages/mrbogomips-seo-0.3.1.tgz}
     version: 0.3.1
     hasBin: true
     peerDependencies:

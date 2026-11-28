@@ -1,7 +1,6 @@
 ---
 title: "IMaybe<TValue> interface API reference"
 description: "API reference for the IMaybe<TValue> interface of Bogoware.Monads. Members, signatures and parameters."
-slug: "api/bogoware.monads.imaybe-1"
 sidebar:
   label: "IMaybe<TValue>"
   order: 99
@@ -18,4 +17,4 @@ public interface IMaybe<TValue> : IMaybe
 
 `TValue`<br>
 
-Implements [IMaybe](/Monads/api/bogoware.monads.imaybe/)
+Implements [IMaybe](/Monads/api/bogowaremonadsimaybe/)

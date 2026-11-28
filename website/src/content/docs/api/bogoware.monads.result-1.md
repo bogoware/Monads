@@ -1,7 +1,6 @@
 ---
 title: "Result<TValue> struct API reference"
 description: "API reference for the Result<TValue> struct of Bogoware.Monads: Represents the result of an operation that may fail."
-slug: "api/bogoware.monads.result-1"
 sidebar:
   label: "Result<TValue>"
   order: 99
@@ -20,16 +19,16 @@ public struct Result<TValue>
 
 `TValue`<br>
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ValueType](https://docs.microsoft.com/en-us/dotnet/api/system.valuetype) → [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
-Implements IResult&lt;TValue&gt;, [IResult](/Monads/api/bogoware.monads.iresult/), IEquatable&lt;Result&lt;TValue&gt;&gt;, IEnumerable&lt;TValue&gt;, [IEnumerable](https://docs.microsoft.com/en-us/dotnet/api/system.collections.ienumerable)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ValueType](https://docs.microsoft.com/en-us/dotnet/api/system.valuetype) → [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
+Implements IResult&lt;TValue&gt;, [IResult](/Monads/api/bogowaremonadsiresult/), IEquatable&lt;Result&lt;TValue&gt;&gt;, IEnumerable&lt;TValue&gt;, [IEnumerable](https://docs.microsoft.com/en-us/dotnet/api/system.collections.ienumerable)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [IsReadOnlyAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.isreadonlyattribute)
 
 ## Properties
 
 ### **Value**
 
-Returns the value if the [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/).[Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogoware.monads.result-1/#issuccess)
- otherwise throw an [ResultFailedException](/Monads/api/bogoware.monads.resultfailedexception/).
+Returns the value if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogowaremonadsresult-1/#issuccess)
+ otherwise throw an [ResultFailedException](/Monads/api/bogowaremonadsresultfailedexception/).
  This method should be avoided in favor of pure functional composition style.
 
 ```csharp
@@ -42,12 +41,12 @@ TValue<br>
 
 #### Exceptions
 
-[ResultFailedException](/Monads/api/bogoware.monads.resultfailedexception/)<br>
+[ResultFailedException](/Monads/api/bogowaremonadsresultfailedexception/)<br>
 
 ### **Error**
 
-Returns the error if the [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/).[Result&lt;TValue&gt;.IsFailure](/Monads/api/bogoware.monads.result-1/#isfailure)
- otherwise throw an [ResultSuccessException](/Monads/api/bogoware.monads.resultsuccessexception/).
+Returns the error if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsFailure](/Monads/api/bogowaremonadsresult-1/#isfailure)
+ otherwise throw an [ResultSuccessException](/Monads/api/bogowaremonadsresultsuccessexception/).
  This method should be avoided in favor of pure functional composition style.
 
 ```csharp
@@ -56,15 +55,15 @@ public Error Error { get; }
 
 #### Property Value
 
-[Error](/Monads/api/bogoware.monads.error/)<br>
+[Error](/Monads/api/bogowaremonadserror/)<br>
 
 #### Exceptions
 
-[ResultFailedException](/Monads/api/bogoware.monads.resultfailedexception/)<br>
+[ResultFailedException](/Monads/api/bogowaremonadsresultfailedexception/)<br>
 
 ### **IsSuccess**
 
-Is `true` if the [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/) is successful, otherwise `false`.
+Is `true` if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) is successful, otherwise `false`.
 
 ```csharp
 public bool IsSuccess { get; }
@@ -76,7 +75,7 @@ public bool IsSuccess { get; }
 
 ### **IsFailure**
 
-Is `true` if the [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/) is failed, otherwise `false`.
+Is `true` if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) is failed, otherwise `false`.
 
 ```csharp
 public bool IsFailure { get; }
@@ -90,7 +89,7 @@ public bool IsFailure { get; }
 
 ### **Result(TValue)**
 
-Initializes a successful instance of the [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/) with the given `value`.
+Initializes a successful instance of the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) with the given `value`.
 
 ```csharp
 Result(TValue value)
@@ -102,7 +101,7 @@ Result(TValue value)
 
 ### **Result(Error)**
 
-Initializes a failed instance of the [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/) with the given `error`.
+Initializes a failed instance of the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) with the given `error`.
 
 ```csharp
 Result(Error error)
@@ -110,7 +109,7 @@ Result(Error error)
 
 #### Parameters
 
-`error` [Error](/Monads/api/bogoware.monads.error/)<br>
+`error` [Error](/Monads/api/bogowaremonadserror/)<br>
 
 ### **Result(Result&lt;TValue&gt;)**
 
@@ -120,7 +119,7 @@ Result(Result<TValue> result)
 
 #### Parameters
 
-`result` [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+`result` [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ## Methods
 
@@ -142,7 +141,7 @@ Error GetErrorOrThrow()
 
 #### Returns
 
-[Error](/Monads/api/bogoware.monads.error/)<br>
+[Error](/Monads/api/bogowaremonadserror/)<br>
 
 ### **Map&lt;TNewValue&gt;(TNewValue)**
 
@@ -252,7 +251,7 @@ Result<Unit> Map(Action<TValue> functor)
 
 #### Returns
 
-[Result&lt;Unit&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;Unit&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **Map(Func&lt;TValue, Task&gt;)**
 
@@ -278,11 +277,11 @@ Result<TValue> MapError(Error newError)
 
 #### Parameters
 
-`newError` [Error](/Monads/api/bogoware.monads.error/)<br>
+`newError` [Error](/Monads/api/bogowaremonadserror/)<br>
 
 #### Returns
 
-[Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **MapError&lt;TNewError&gt;(Func&lt;TNewError&gt;)**
 
@@ -302,7 +301,7 @@ Result<TValue> MapError<TNewError>(Func<TNewError> newErrorFunctor)
 
 #### Returns
 
-[Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **MapError&lt;TNewError&gt;(Func&lt;Error, TNewError&gt;)**
 
@@ -320,7 +319,7 @@ Result<TValue> MapError<TNewError>(Func<Error, TNewError> newErrorFunctor)
 
 #### Returns
 
-[Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **MapError&lt;TNewError&gt;(Func&lt;Task&lt;TNewError&gt;&gt;)**
 
@@ -586,7 +585,7 @@ Result<TValue> RecoverWith(TValue newValue)
 
 #### Returns
 
-[Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **RecoverWith(Func&lt;TValue&gt;)**
 
@@ -600,7 +599,7 @@ Result<TValue> RecoverWith(Func<TValue> functor)
 
 #### Returns
 
-[Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **RecoverWith(Func&lt;Error, TValue&gt;)**
 
@@ -614,7 +613,7 @@ Result<TValue> RecoverWith(Func<Error, TValue> functor)
 
 #### Returns
 
-[Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **RecoverWith(Func&lt;Task&lt;TValue&gt;&gt;)**
 
@@ -646,9 +645,9 @@ Task&lt;Result&lt;TValue&gt;&gt;<br>
 
 ### **Ensure(Func&lt;TValue, Boolean&gt;, Error)**
 
-If the [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/).[Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogoware.monads.result-1/#issuccess) is true then evaluate the `predicate`
- and return the [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/) if the predicate is true, otherwise return
- a new [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/) provided by `error`.
+If the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogowaremonadsresult-1/#issuccess) is true then evaluate the `predicate`
+ and return the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) if the predicate is true, otherwise return
+ a new [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) provided by `error`.
 
 ```csharp
 Result<TValue> Ensure(Func<TValue, bool> predicate, Error error)
@@ -658,11 +657,11 @@ Result<TValue> Ensure(Func<TValue, bool> predicate, Error error)
 
 `predicate` Func&lt;TValue, Boolean&gt;<br>
 
-`error` [Error](/Monads/api/bogoware.monads.error/)<br>
+`error` [Error](/Monads/api/bogowaremonadserror/)<br>
 
 #### Returns
 
-[Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **Ensure(Func&lt;TValue, Task&lt;Boolean&gt;&gt;, Error)**
 
@@ -674,7 +673,7 @@ Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Error error)
 
 `predicate` Func&lt;TValue, Task&lt;Boolean&gt;&gt;<br>
 
-`error` [Error](/Monads/api/bogoware.monads.error/)<br>
+`error` [Error](/Monads/api/bogowaremonadserror/)<br>
 
 #### Returns
 
@@ -694,7 +693,7 @@ Result<TValue> Ensure(Func<TValue, bool> predicate, Func<TValue, Error> error)
 
 #### Returns
 
-[Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **Ensure(Func&lt;TValue, Task&lt;Boolean&gt;&gt;, Func&lt;TValue, Error&gt;)**
 
@@ -746,7 +745,7 @@ Task&lt;Result&lt;TValue&gt;&gt;<br>
 
 ### **IfSuccess(Action&lt;TValue&gt;)**
 
-Execute the action if the [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/).[Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogoware.monads.result-1/#issuccess) is true.
+Execute the action if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogowaremonadsresult-1/#issuccess) is true.
 
 ```csharp
 Result<TValue> IfSuccess(Action<TValue> action)
@@ -758,7 +757,7 @@ Result<TValue> IfSuccess(Action<TValue> action)
 
 #### Returns
 
-[Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **IfSuccess(Func&lt;TValue, Task&gt;)**
 
@@ -776,7 +775,7 @@ Task&lt;Result&lt;TValue&gt;&gt;<br>
 
 ### **IfFailure(Action&lt;Error&gt;)**
 
-Execute the action if the [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/).[Result&lt;TValue&gt;.IsFailure](/Monads/api/bogoware.monads.result-1/#isfailure) is true.
+Execute the action if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsFailure](/Monads/api/bogowaremonadsresult-1/#isfailure) is true.
 
 ```csharp
 Result<TValue> IfFailure(Action<Error> action)
@@ -788,7 +787,7 @@ Result<TValue> IfFailure(Action<Error> action)
 
 #### Returns
 
-[Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **IfFailure(Func&lt;Error, Task&gt;)**
 
@@ -812,7 +811,7 @@ bool Equals(Result<TValue> other)
 
 #### Parameters
 
-`other` [Result&lt;TValue&gt;](/Monads/api/bogoware.monads.result-1/)<br>
+`other` [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 #### Returns
 

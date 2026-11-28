@@ -6,9 +6,10 @@
  *
  * For each page under website/src/content/docs/api/:
  * - front matter: a descriptive title (30 to 60 characters with the site name), the type name as the
- *   sidebar label, a description taken from the type's summary, and a slug that keeps the page's URL
- *   (/Monads/api/bogoware.monads.<type>/) as it was;
- * - links between API pages become root-relative with a trailing slash;
+ *   sidebar label and a description taken from the type's summary;
+ * - links between API pages point to the pages' URLs: root-relative, with a trailing slash, and with
+ *   the dots of the file name dropped as Starlight does (bogoware.monads.unit.md is served at
+ *   /Monads/api/bogowaremonadsunit/);
  * - the headings that come before the first section ("#### Type Parameters") become h2, so no
  *   heading level is skipped after the page title.
  */
@@ -26,7 +27,6 @@ const DESCRIPTION_MAX = 160;
 const INDEX_FRONT_MATTER = {
     title: `${LIBRARY} API reference`,
     description: `Reference of every public type of ${LIBRARY}: Result, Maybe, errors and their extension methods, generated from the XML documentation.`,
-    slug: 'api',
     sidebar: { label: 'API Reference', order: 1 },
 };
 
@@ -90,7 +90,7 @@ function yaml(obj, indent = '') {
 }
 
 function rewriteLinks(body) {
-    return body.replace(/\]\(\.\/(bogoware\.monads\.[a-z0-9-]+)(#[^)]*)?\)/g, (_, page, hash = '') => `](${BASE_PATH}api/${page}/${hash})`);
+    return body.replace(/\]\(\.\/(bogoware\.monads\.[a-z0-9-]+)(#[^)]*)?\)/g, (_, page, hash = '') => `](${BASE_PATH}api/${page.replace(/\./g, '')}/${hash})`);
 }
 
 function raiseLeadingHeadings(body) {
@@ -115,7 +115,6 @@ function prepare(file) {
         frontMatter = yaml({
             title: `${type} ${kind} API reference`,
             description: describe(type, kind, summaryOf(body)),
-            slug: `api/${name}`,
             sidebar: { label: type, order: 99 },
         });
     }

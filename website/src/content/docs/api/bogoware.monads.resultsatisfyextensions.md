@@ -1,7 +1,6 @@
 ---
 title: "ResultSatisfyExtensions class API reference"
 description: "API reference for the ResultSatisfyExtensions class of Bogoware.Monads."
-slug: "api/bogoware.monads.resultsatisfyextensions"
 sidebar:
   label: "ResultSatisfyExtensions"
   order: 99
@@ -14,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class ResultSatisfyExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultSatisfyExtensions](/Monads/api/bogoware.monads.resultsatisfyextensions/)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultSatisfyExtensions](/Monads/api/bogowaremonadsresultsatisfyextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods

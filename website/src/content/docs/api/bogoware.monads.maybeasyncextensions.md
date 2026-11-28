@@ -1,7 +1,6 @@
 ---
 title: "MaybeAsyncExtensions class API reference"
 description: "API reference for the MaybeAsyncExtensions class of Bogoware.Monads. Members, signatures and parameters."
-slug: "api/bogoware.monads.maybeasyncextensions"
 sidebar:
   label: "MaybeAsyncExtensions"
   order: 99
@@ -14,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class MaybeAsyncExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [MaybeAsyncExtensions](/Monads/api/bogoware.monads.maybeasyncextensions/)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [MaybeAsyncExtensions](/Monads/api/bogowaremonadsmaybeasyncextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods
