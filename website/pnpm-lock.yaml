@@ -520,7 +520,7 @@ packages:
         optional: true
 
   '@mrbogomips/theme@file:.local-packages/mrbogomips-theme-0.3.0.tgz':
-    resolution: {integrity: sha512-4MIJxt0KyeNvXN5gtBx1IGHu4x9TNWyP3ZWFTnPQXlPQMPtkmCTqXl8sL3ee96F3iY3ejsJanJ1tWXyfVrNj8g==, tarball: file:.local-packages/mrbogomips-theme-0.3.0.tgz}
+    resolution: {integrity: sha512-na8C6MhKKb6sFUwYe3TcR3iMotqB/1APQRaTL0TCuNcIYEJfCRUeQdme+06vVHBZgfGjcjtVSurq2ZBx2hEjHQ==, tarball: file:.local-packages/mrbogomips-theme-0.3.0.tgz}
     version: 0.3.0
     peerDependencies:
       '@astrojs/starlight': '>=0.43.2 <0.44.0'
