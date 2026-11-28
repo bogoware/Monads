@@ -1,6 +1,8 @@
 ---
-title: Maybe
+title: "Maybe class API reference"
+description: "API reference for the Maybe class of Bogoware.Monads. Members, signatures and parameters."
 sidebar:
+  label: "Maybe"
   order: 99
 ---
 
@@ -11,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class Maybe
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Maybe](./bogoware.monads.maybe)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Maybe](/Monads/api/bogowaremonadsmaybe/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
 ## Methods
@@ -110,4 +112,4 @@ public static Maybe<Unit> None()
 
 #### Returns
 
-[Maybe&lt;Unit&gt;](./bogoware.monads.maybe-1)<br>
+[Maybe&lt;Unit&gt;](/Monads/api/bogowaremonadsmaybe-1/)<br>

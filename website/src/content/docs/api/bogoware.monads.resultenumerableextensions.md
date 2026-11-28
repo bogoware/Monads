@@ -1,6 +1,8 @@
 ---
-title: ResultEnumerableExtensions
+title: "ResultEnumerableExtensions class API reference"
+description: "API reference for the ResultEnumerableExtensions class of Bogoware.Monads."
 sidebar:
+  label: "ResultEnumerableExtensions"
   order: 99
 ---
 
@@ -11,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class ResultEnumerableExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultEnumerableExtensions](./bogoware.monads.resultenumerableextensions)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultEnumerableExtensions](/Monads/api/bogowaremonadsresultenumerableextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods
@@ -64,7 +66,7 @@ IEnumerable&lt;Result&lt;TValue&gt;&gt;<br>
 
 ### **AllSuccess(IEnumerable&lt;IResult&gt;)**
 
-Determines if all [Result&lt;TValue&gt;](./bogoware.monads.result-1)s of a sequence are `Success`s.
+Determines if all [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)s of a sequence are `Success`s.
 
 ```csharp
 public static bool AllSuccess(IEnumerable<IResult> successes)
@@ -98,7 +100,7 @@ public static bool AllSuccess<TValue>(IEnumerable<Result<TValue>> successes)
 
 ### **AllFailure(IEnumerable&lt;IResult&gt;)**
 
-Determines if all [Result&lt;TValue&gt;](./bogoware.monads.result-1)s of a sequence are `Failure`s.
+Determines if all [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)s of a sequence are `Failure`s.
 
 ```csharp
 public static bool AllFailure(IEnumerable<IResult> successes)
@@ -132,7 +134,7 @@ public static bool AllFailure<TValue>(IEnumerable<Result<TValue>> successes)
 
 ### **AnySuccess(IEnumerable&lt;IResult&gt;)**
 
-Determines if any [Result&lt;TValue&gt;](./bogoware.monads.result-1) of a sequence is `Success`.
+Determines if any [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) of a sequence is `Success`.
 
 ```csharp
 public static bool AnySuccess(IEnumerable<IResult> successes)
@@ -166,7 +168,7 @@ public static bool AnySuccess<TValue>(IEnumerable<Result<TValue>> successes)
 
 ### **AnyFailure(IEnumerable&lt;IResult&gt;)**
 
-Determines if any [Result&lt;TValue&gt;](./bogoware.monads.result-1) of a sequence is `Failure`.
+Determines if any [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) of a sequence is `Failure`.
 
 ```csharp
 public static bool AnyFailure(IEnumerable<IResult> successes)
@@ -200,7 +202,7 @@ public static bool AnyFailure<TValue>(IEnumerable<Result<TValue>> successes)
 
 ### **SelectValues&lt;TValue&gt;(IEnumerable&lt;Result&lt;TValue&gt;&gt;)**
 
-Extract values from [Result&lt;TValue&gt;](./bogoware.monads.result-1)s.
+Extract values from [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)s.
  `Failure`s are discarded.
 
 ```csharp
@@ -320,8 +322,8 @@ IEnumerable&lt;TResult&gt;<br>
 ### **AggregateResults&lt;TValue&gt;(IEnumerable&lt;Result&lt;TValue&gt;&gt;)**
 
 Aggregates an enumeration of Result into a Result of an enumeration.
- If all [Result&lt;TValue&gt;](./bogoware.monads.result-1)s are `Success` then return a `Success`[Result&lt;TValue&gt;](./bogoware.monads.result-1).
- otherwise return a `Failure` with an [AggregateError](./bogoware.monads.aggregateerror).
+ If all [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)s are `Success` then return a `Success`[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).
+ otherwise return a `Failure` with an [AggregateError](/Monads/api/bogowaremonadsaggregateerror/).
 
 ```csharp
 public static Result<IEnumerable<TValue>> AggregateResults<TValue>(IEnumerable<Result<TValue>> results)

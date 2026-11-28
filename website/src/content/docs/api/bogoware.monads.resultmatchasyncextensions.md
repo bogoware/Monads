@@ -1,6 +1,8 @@
 ---
-title: ResultMatchAsyncExtensions
+title: "ResultMatchAsyncExtensions class API reference"
+description: "API reference for the ResultMatchAsyncExtensions class of Bogoware.Monads."
 sidebar:
+  label: "ResultMatchAsyncExtensions"
   order: 99
 ---
 
@@ -11,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class ResultMatchAsyncExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultMatchAsyncExtensions](./bogoware.monads.resultmatchasyncextensions)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultMatchAsyncExtensions](/Monads/api/bogowaremonadsresultmatchasyncextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods

@@ -2,3 +2,15 @@ ignoredBuiltDependencies:
   - esbuild
   - sharp
 onlyBuiltDependencies: "['sharp','esbuild']"
+minimumReleaseAgeExclude:
+  - '@astrojs/starlight@0.43.2'
+# The harness packages are private (GitHub Packages, another owner), so this repository installs them
+# from the tarballs committed in .local-packages/. To update them: in a checkout of
+# MrBogomips/web-platform at the release tag, run `pnpm -r build`, then `pnpm pack --pack-destination
+# <this folder>/.local-packages` in each of packages/{tokens,components,seo,theme}; update the file
+# names below and the ranges in package.json, then `pnpm install`.
+overrides:
+  '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.2.0.tgz
+  '@mrbogomips/components': file:.local-packages/mrbogomips-components-0.4.0.tgz
+  '@mrbogomips/seo': file:.local-packages/mrbogomips-seo-0.5.0.tgz
+  '@mrbogomips/theme': file:.local-packages/mrbogomips-theme-0.5.0.tgz

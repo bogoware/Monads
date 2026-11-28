@@ -1,6 +1,8 @@
 ---
-title: Result
+title: "Result class API reference"
+description: "API reference for the Result class of Bogoware.Monads. Members, signatures and parameters."
 sidebar:
+  label: "Result"
   order: 99
 ---
 
@@ -11,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class Result
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Result](./bogoware.monads.result)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Result](/Monads/api/bogowaremonadsresult/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
 ## Properties
@@ -24,13 +26,13 @@ public static Result<Unit> Unit { get; }
 
 #### Property Value
 
-[Result&lt;Unit&gt;](./bogoware.monads.result-1)<br>
+[Result&lt;Unit&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ## Methods
 
 ### **Success&lt;TValue&gt;(TValue)**
 
-Initializes a new successful instance of the [Result&lt;TValue&gt;](./bogoware.monads.result-1) with the given `value`.
+Initializes a new successful instance of the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) with the given `value`.
 
 ```csharp
 public static Result<TValue> Success<TValue>(TValue value)
@@ -50,7 +52,7 @@ Result&lt;TValue&gt;<br>
 
 ### **Failure&lt;TValue&gt;(String)**
 
-Initializes a new failed instance of the [Result&lt;TValue&gt;](./bogoware.monads.result-1) with a [LogicError](./bogoware.monads.logicerror)
+Initializes a new failed instance of the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) with a [LogicError](/Monads/api/bogowaremonadslogicerror/)
  with the message `errorMessage`.
 
 ```csharp
@@ -71,7 +73,7 @@ Result&lt;TValue&gt;<br>
 
 ### **Failure&lt;TValue&gt;(Error)**
 
-Initializes a new failed instance of the [Result&lt;TValue&gt;](./bogoware.monads.result-1) with the given `error`.
+Initializes a new failed instance of the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) with the given `error`.
 
 ```csharp
 public static Result<TValue> Failure<TValue>(Error error)
@@ -83,7 +85,7 @@ public static Result<TValue> Failure<TValue>(Error error)
 
 #### Parameters
 
-`error` [Error](./bogoware.monads.error)<br>
+`error` [Error](/Monads/api/bogowaremonadserror/)<br>
 
 #### Returns
 
@@ -92,7 +94,7 @@ Result&lt;TValue&gt;<br>
 ### **Ensure(Boolean, Func&lt;Error&gt;)**
 
 If the `condition` is `true` then initializes a new successful instance
- of [Result&lt;TValue&gt;](./bogoware.monads.result-1), otherwise return a failed instance of [Result&lt;TValue&gt;](./bogoware.monads.result-1)
+ of [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/), otherwise return a failed instance of [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
  with the given `error`.
 
 ```csharp
@@ -107,12 +109,12 @@ public static Result<Unit> Ensure(bool condition, Func<Error> error)
 
 #### Returns
 
-[Result&lt;Unit&gt;](./bogoware.monads.result-1)<br>
+[Result&lt;Unit&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **Ensure(Func&lt;Boolean&gt;, Func&lt;Error&gt;)**
 
 If the `predicate` evaluates to `true` then initializes a new successful instance
- of [Result&lt;TValue&gt;](./bogoware.monads.result-1), otherwise return a failed instance of [Result&lt;TValue&gt;](./bogoware.monads.result-1)
+ of [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/), otherwise return a failed instance of [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
  with the given `error`.
 
 ```csharp
@@ -127,12 +129,12 @@ public static Result<Unit> Ensure(Func<bool> predicate, Func<Error> error)
 
 #### Returns
 
-[Result&lt;Unit&gt;](./bogoware.monads.result-1)<br>
+[Result&lt;Unit&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **Ensure(Func&lt;Task&lt;Boolean&gt;&gt;, Func&lt;Error&gt;)**
 
 If the `predicate` evaluates to `true` then initializes a new successful instance
- of [Result&lt;TValue&gt;](./bogoware.monads.result-1), otherwise return a failed instance of [Result&lt;TValue&gt;](./bogoware.monads.result-1)
+ of [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/), otherwise return a failed instance of [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
  with the given `error`.
 
 ```csharp
@@ -151,7 +153,7 @@ public static Task<Result<Unit>> Ensure(Func<Task<bool>> predicate, Func<Error> 
 
 ### **Bind&lt;TValue&gt;(Func&lt;Result&lt;TValue&gt;&gt;)**
 
-Initializes a new instance of the [Result&lt;TValue&gt;](./bogoware.monads.result-1) with the value returned by `result`.
+Initializes a new instance of the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) with the value returned by `result`.
 
 ```csharp
 public static Result<TValue> Bind<TValue>(Func<Result<TValue>> result)
@@ -171,7 +173,7 @@ Result&lt;TValue&gt;<br>
 
 ### **Bind&lt;TValue&gt;(Func&lt;Task&lt;Result&lt;TValue&gt;&gt;&gt;)**
 
-Initializes a new instance of the [Result&lt;TValue&gt;](./bogoware.monads.result-1) with the value returned by `result`.
+Initializes a new instance of the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) with the value returned by `result`.
 
 ```csharp
 public static Task<Result<TValue>> Bind<TValue>(Func<Task<Result<TValue>>> result)
@@ -191,7 +193,7 @@ Task&lt;Result&lt;TValue&gt;&gt;<br>
 
 ### **From&lt;T&gt;(T)**
 
-Initializes a new instance of the [Result&lt;TValue&gt;](./bogoware.monads.result-1) with the value.
+Initializes a new instance of the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) with the value.
 
 ```csharp
 public static Result<T> From<T>(T value)
@@ -211,8 +213,8 @@ Result&lt;T&gt;<br>
 
 ### **Execute(Action)**
 
-Wraps the execution of the given `action` in a [Result&lt;TValue&gt;](./bogoware.monads.result-1)
- catching any thrown exception and returning it as an [RuntimeError](./bogoware.monads.runtimeerror) .
+Wraps the execution of the given `action` in a [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
+ catching any thrown exception and returning it as an [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/) .
 
 ```csharp
 public static Result<Unit> Execute(Action action)
@@ -224,12 +226,12 @@ public static Result<Unit> Execute(Action action)
 
 #### Returns
 
-[Result&lt;Unit&gt;](./bogoware.monads.result-1)<br>
+[Result&lt;Unit&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
 ### **Execute(Func&lt;Task&gt;)**
 
-Wraps the execution of the given `action` in a [Result&lt;TValue&gt;](./bogoware.monads.result-1)
- catching any thrown exception and returning it as an [RuntimeError](./bogoware.monads.runtimeerror) .
+Wraps the execution of the given `action` in a [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
+ catching any thrown exception and returning it as an [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/) .
 
 ```csharp
 public static Task<Result<Unit>> Execute(Func<Task> action)
@@ -245,8 +247,8 @@ public static Task<Result<Unit>> Execute(Func<Task> action)
 
 ### **Execute&lt;TValue&gt;(Func&lt;TValue&gt;)**
 
-Wraps the execution of the given `function` in a [Result&lt;TValue&gt;](./bogoware.monads.result-1)
- catching any thrown exception and returning it as an [RuntimeError](./bogoware.monads.runtimeerror) .
+Wraps the execution of the given `function` in a [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
+ catching any thrown exception and returning it as an [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/) .
 
 ```csharp
 public static Result<TValue> Execute<TValue>(Func<TValue> function)
@@ -266,8 +268,8 @@ Result&lt;TValue&gt;<br>
 
 ### **Execute&lt;TValue&gt;(Func&lt;Task&lt;TValue&gt;&gt;)**
 
-Wraps the execution of the given `function` in a [Result&lt;TValue&gt;](./bogoware.monads.result-1)
- catching any thrown exception and returning it as an [RuntimeError](./bogoware.monads.runtimeerror) .
+Wraps the execution of the given `function` in a [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
+ catching any thrown exception and returning it as an [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/) .
 
 ```csharp
 public static Task<Result<TValue>> Execute<TValue>(Func<Task<TValue>> function)

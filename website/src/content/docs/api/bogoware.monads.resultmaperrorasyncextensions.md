@@ -1,6 +1,8 @@
 ---
-title: ResultMapErrorAsyncExtensions
+title: "ResultMapErrorAsyncExtensions class API reference"
+description: "API reference for the ResultMapErrorAsyncExtensions class of Bogoware.Monads."
 sidebar:
+  label: "ResultMapErrorAsyncExtensions"
   order: 99
 ---
 
@@ -11,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class ResultMapErrorAsyncExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultMapErrorAsyncExtensions](./bogoware.monads.resultmaperrorasyncextensions)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultMapErrorAsyncExtensions](/Monads/api/bogowaremonadsresultmaperrorasyncextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods
@@ -30,7 +32,7 @@ public static Task<Result<TValue>> MapError<TValue>(Task<Result<TValue>> result,
 
 `result` Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-`newError` [Error](./bogoware.monads.error)<br>
+`newError` [Error](/Monads/api/bogowaremonadserror/)<br>
 
 #### Returns
 

@@ -3,15 +3,22 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "build": "astro build --force",
+    "preview": "astro preview",
+    "check:static": "mrbogomips-seo check:static dist --site monads",
+    "check:browser": "mrbogomips-seo check:browser dist --site monads",
+    "check:previews": "mrbogomips-seo check:previews dist --site monads"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.1",
-    "@astrojs/starlight": "^0.30.0",
-    "@bogoware/starlight-theme": "^0.2.0",
-    "astro": "^5.17.0"
+    "@astrojs/mdx": "^8.0.3",
+    "@astrojs/starlight": "^0.43.2",
+    "@mrbogomips/seo": "^0.5.0",
+    "@mrbogomips/theme": "^0.5.0",
+    "astro": "^7.4.13"
   }
 }

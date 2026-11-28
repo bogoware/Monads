@@ -1,6 +1,8 @@
 ---
-title: ResultEnsureExtensions
+title: "ResultEnsureExtensions class API reference"
+description: "API reference for the ResultEnsureExtensions class of Bogoware.Monads."
 sidebar:
+  label: "ResultEnsureExtensions"
   order: 99
 ---
 
@@ -11,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class ResultEnsureExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultEnsureExtensions](./bogoware.monads.resultensureextensions)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultEnsureExtensions](/Monads/api/bogowaremonadsresultensureextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods
@@ -128,7 +130,7 @@ public static Task<Result<TValue>> Ensure<TValue>(Task<Result<TValue>> result, F
 
 `predicate` Func&lt;TValue, Boolean&gt;<br>
 
-`error` [Error](./bogoware.monads.error)<br>
+`error` [Error](/Monads/api/bogowaremonadserror/)<br>
 
 #### Returns
 
@@ -150,7 +152,7 @@ public static Task<Result<TValue>> RecoverWith<TValue>(Task<Result<TValue>> resu
 
 `predicate` Func&lt;TValue, Task&lt;Boolean&gt;&gt;<br>
 
-`error` [Error](./bogoware.monads.error)<br>
+`error` [Error](/Monads/api/bogowaremonadserror/)<br>
 
 #### Returns
 

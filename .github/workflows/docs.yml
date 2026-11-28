@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
   pages: write
   id-token: write
 
@@ -23,6 +24,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history: the pages' last-updated dates and the sitemap come from git
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -35,66 +38,20 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
+          registry-url: https://npm.pkg.github.com
+          scope: '@mrbogomips'
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 10
+          version: 11
 
       - name: Restore dotnet tools
         run: dotnet tool restore
 
-      - name: Build .NET project
-        run: dotnet build -c Release
-
-      - name: Find XML documentation
-        id: find-xml
-        run: |
-          XML_FILE=$(find src -name "Bogoware.Monads.xml" -path "*/bin/Release/*" | head -1)
-          DLL_FILE=$(find src -name "Bogoware.Monads.dll" -path "*/bin/Release/*" | grep -v "/ref/" | head -1)
-          echo "xml_file=$XML_FILE" >> "$GITHUB_OUTPUT"
-          echo "dll_file=$DLL_FILE" >> "$GITHUB_OUTPUT"
-
       - name: Generate API documentation
-        env:
-          DLL_FILE: ${{ steps.find-xml.outputs.dll_file }}
-        run: |
-          mkdir -p website/src/content/docs/api
-          dotnet xmldoc2md "$DLL_FILE" -o website/src/content/docs/api --index-page-name index --github-pages
-
-          # Add Starlight frontmatter to generated files
-          for file in website/src/content/docs/api/*.md; do
-            if [ -f "$file" ]; then
-              filename=$(basename "$file" .md)
-              if [ "$filename" = "index" ]; then
-                title="API Reference"
-                position=1
-              else
-                position=99
-                # Extract title from H1 heading in the generated markdown
-                h1_line=$(grep -m1 "^# " "$file" || true)
-                if [ -n "$h1_line" ]; then
-                  title="${h1_line#\# }"
-                  title="${title//&lt;/<}"
-                  title="${title//&gt;/>}"
-                else
-                  title="${filename#bogoware.monads.}"
-                fi
-                # Remove H1 — Starlight generates it from frontmatter title
-                grep -v "^# " "$file" > "$file.tmp" && mv "$file.tmp" "$file"
-              fi
-              temp_file=$(mktemp)
-              echo "---" > "$temp_file"
-              echo "title: \"$title\"" >> "$temp_file"
-              echo "sidebar:" >> "$temp_file"
-              echo "  order: $position" >> "$temp_file"
-              echo "---" >> "$temp_file"
-              echo "" >> "$temp_file"
-              cat "$file" >> "$temp_file"
-              mv "$temp_file" "$file"
-            fi
-          done
+        run: bash scripts/generate-api-docs.sh
 
       - name: Sync changelog
         run: node scripts/sync-readme.js
@@ -102,9 +59,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install
         working-directory: website
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build Starlight site
         run: pnpm build
+        working-directory: website
+
+      - name: Browser checks
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec mrbogomips-seo check:browser dist --site monads
         working-directory: website
 
       - name: Upload artifact

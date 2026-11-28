@@ -1,19 +1,21 @@
 ---
-title: ResultInvalidOperationException
+title: "ResultInvalidOperationException class API reference"
+description: "API reference for the ResultInvalidOperationException class of Bogoware.Monads: Base exception for invalid operation performed against a Result<TValue>."
 sidebar:
+  label: "ResultInvalidOperationException"
   order: 99
 ---
 
 
 Namespace: Bogoware.Monads
 
-Base exception for invalid operation performed against a [Result&lt;TValue&gt;](./bogoware.monads.result-1).
+Base exception for invalid operation performed against a [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).
 
 ```csharp
 public class ResultInvalidOperationException : System.InvalidOperationException, System.Runtime.Serialization.ISerializable
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception) → [SystemException](https://docs.microsoft.com/en-us/dotnet/api/system.systemexception) → [InvalidOperationException](https://docs.microsoft.com/en-us/dotnet/api/system.invalidoperationexception) → [ResultInvalidOperationException](./bogoware.monads.resultinvalidoperationexception)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception) → [SystemException](https://docs.microsoft.com/en-us/dotnet/api/system.systemexception) → [InvalidOperationException](https://docs.microsoft.com/en-us/dotnet/api/system.invalidoperationexception) → [ResultInvalidOperationException](/Monads/api/bogowaremonadsresultinvalidoperationexception/)<br>
 Implements [ISerializable](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.serialization.iserializable)
 
 ## Properties

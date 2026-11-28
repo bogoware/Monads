@@ -1,57 +1,43 @@
-import { defineConfig } from 'astro/config';
-import starlight from '@astrojs/starlight';
-import bogowareTheme from '@bogoware/starlight-theme';
+// The Monads docs site on the MrBogomips site harness. The URL, base path, languages, mark and inks
+// come from the site's entry ("monads") in the governed-site registry of @mrbogomips/seo; the site
+// adds its title, sidebar and edit link.
+import { defineSiteConfig } from '@mrbogomips/theme';
 
-export default defineConfig({
-  site: 'https://bogoware.github.io',
-  base: '/Monads/',
-  integrations: [
-    starlight({
-      title: 'Bogoware.Monads',
-      tagline: 'Functional programming patterns for C# — Result, Maybe, and more',
-      logo: {
-        src: './src/assets/logo-favicon.svg',
-        replacesTitle: false,
+export default defineSiteConfig('monads', {
+  valueProposition: {
+    en: 'Maybe and Result monads for C#',
+    it: 'Le monadi Maybe e Result per C#',
+  },
+  starlight: {
+    title: 'Monads',
+    customCss: ['./src/styles/tables.css'],
+    social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/bogoware/Monads' }],
+    editLink: {
+      baseUrl: 'https://github.com/bogoware/Monads/edit/rel/prod/website/',
+    },
+    sidebar: [
+      { label: 'Introduction', translations: { it: 'Introduzione' }, slug: '' },
+      { label: 'Changelog', translations: { it: 'Changelog (in inglese)' }, slug: 'changelog' },
+      {
+        label: 'Getting Started',
+        translations: { it: 'Per iniziare' },
+        items: [{ autogenerate: { directory: 'getting-started' } }],
       },
-      plugins: [
-        bogowareTheme({
-          mode: 'architect',
-          logoVariant: 'simplified',
-          fieldLines: true,
-          seo: {
-            siteName: 'Bogoware.Monads',
-            defaultDescription: 'Functional programming patterns for C# — Result, Maybe, and more',
-            structuredData: { type: 'SoftwareSourceCode', author: 'Bogoware' },
-          },
-          analytics: { googleAnalyticsId: 'G-JK35QX0826' },
-        }),
-      ],
-      social: {
-        github: 'https://github.com/bogoware/monads',
+      {
+        label: 'Concepts',
+        translations: { it: 'Concetti (in inglese)' },
+        items: [{ autogenerate: { directory: 'concepts' } }],
       },
-      editLink: {
-        baseUrl: 'https://github.com/bogoware/monads/tree/rel/prod/website/',
+      {
+        label: 'Guides',
+        translations: { it: 'Guide (in inglese)' },
+        items: [{ autogenerate: { directory: 'guides' } }],
       },
-      sidebar: [
-        { label: 'Introduction', slug: '' },
-        { label: 'Changelog', slug: 'changelog' },
-        {
-          label: 'Getting Started',
-          autogenerate: { directory: 'getting-started' },
-        },
-        {
-          label: 'Concepts',
-          autogenerate: { directory: 'concepts' },
-        },
-        {
-          label: 'Guides',
-          autogenerate: { directory: 'guides' },
-        },
-        {
-          label: 'API Reference',
-          autogenerate: { directory: 'api' },
-        },
-      ],
-    }),
-  ],
+      {
+        label: 'API Reference',
+        translations: { it: 'Riferimento API (in inglese)' },
+        items: [{ autogenerate: { directory: 'api' } }],
+      },
+    ],
+  },
 });

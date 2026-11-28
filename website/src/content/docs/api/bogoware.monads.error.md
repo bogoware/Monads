@@ -1,6 +1,8 @@
 ---
-title: Error
+title: "Error class API reference"
+description: "API reference for the Error class of Bogoware.Monads: Base class for all errors."
 sidebar:
+  label: "Error"
   order: 99
 ---
 
@@ -13,7 +15,7 @@ Base class for all errors.
 public abstract class Error
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](./bogoware.monads.error)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](/Monads/api/bogowaremonadserror/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
 ## Properties

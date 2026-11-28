@@ -1,6 +1,8 @@
 ---
-title: MaybeNoneError
+title: "MaybeNoneError class API reference"
+description: "API reference for the MaybeNoneError class of Bogoware.Monads. Members, signatures and parameters."
 sidebar:
+  label: "MaybeNoneError"
   order: 99
 ---
 
@@ -11,7 +13,7 @@ Namespace: Bogoware.Monads
 public class MaybeNoneError : LogicError, System.IEquatable`1[[Bogoware.Monads.LogicError, Bogoware.Monads, Version=11.0.0.0, Culture=neutral, PublicKeyToken=null]]
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](./bogoware.monads.error) → [LogicError](./bogoware.monads.logicerror) → [MaybeNoneError](./bogoware.monads.maybenoneerror)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](/Monads/api/bogowaremonadserror/) → [LogicError](/Monads/api/bogowaremonadslogicerror/) → [MaybeNoneError](/Monads/api/bogowaremonadsmaybenoneerror/)<br>
 Implements [IEquatable&lt;LogicError&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.iequatable-1)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 

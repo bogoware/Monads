@@ -1,6 +1,8 @@
 ---
-title: ResultRecoverWithExtensions
+title: "ResultRecoverWithExtensions class API reference"
+description: "API reference for the ResultRecoverWithExtensions class of Bogoware.Monads."
 sidebar:
+  label: "ResultRecoverWithExtensions"
   order: 99
 ---
 
@@ -11,7 +13,7 @@ Namespace: Bogoware.Monads
 public static class ResultRecoverWithExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultRecoverWithExtensions](./bogoware.monads.resultrecoverwithextensions)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ResultRecoverWithExtensions](/Monads/api/bogowaremonadsresultrecoverwithextensions/)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods

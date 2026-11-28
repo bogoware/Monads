@@ -1,19 +1,21 @@
 ---
-title: MaybeNoneException
+title: "MaybeNoneException class API reference"
+description: "API reference for the MaybeNoneException class of Bogoware.Monads: Thrown when attempting to instantiate a Maybe<TValue> from an empty value."
 sidebar:
+  label: "MaybeNoneException"
   order: 99
 ---
 
 
 Namespace: Bogoware.Monads
 
-Thrown when attempting to instantiate a [Maybe&lt;TValue&gt;](./bogoware.monads.maybe-1) from an empty value.
+Thrown when attempting to instantiate a [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/) from an empty value.
 
 ```csharp
 public class MaybeNoneException : System.ArgumentNullException, System.Runtime.Serialization.ISerializable
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception) → [SystemException](https://docs.microsoft.com/en-us/dotnet/api/system.systemexception) → [ArgumentException](https://docs.microsoft.com/en-us/dotnet/api/system.argumentexception) → [ArgumentNullException](https://docs.microsoft.com/en-us/dotnet/api/system.argumentnullexception) → [MaybeNoneException](./bogoware.monads.maybenoneexception)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception) → [SystemException](https://docs.microsoft.com/en-us/dotnet/api/system.systemexception) → [ArgumentException](https://docs.microsoft.com/en-us/dotnet/api/system.argumentexception) → [ArgumentNullException](https://docs.microsoft.com/en-us/dotnet/api/system.argumentnullexception) → [MaybeNoneException](/Monads/api/bogowaremonadsmaybenoneexception/)<br>
 Implements [ISerializable](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.serialization.iserializable)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 

@@ -1,6 +1,8 @@
 ---
-title: LogicError
+title: "LogicError class API reference"
+description: "API reference for the LogicError class of Bogoware.Monads: Represents a logic error, that is an error that is caused by a logical flaw in the application. A…"
 sidebar:
+  label: "LogicError"
   order: 99
 ---
 
@@ -20,7 +22,7 @@ Represents a logic error, that is an error that is caused by a
 public class LogicError : Error, System.IEquatable`1[[Bogoware.Monads.LogicError, Bogoware.Monads, Version=11.0.0.0, Culture=neutral, PublicKeyToken=null]]
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](./bogoware.monads.error) → [LogicError](./bogoware.monads.logicerror)<br>
+Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](/Monads/api/bogowaremonadserror/) → [LogicError](/Monads/api/bogowaremonadslogicerror/)<br>
 Implements [IEquatable&lt;LogicError&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.iequatable-1)<br>
 Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
@@ -58,7 +60,7 @@ public bool Equals(LogicError other)
 
 #### Parameters
 
-`other` [LogicError](./bogoware.monads.logicerror)<br>
+`other` [LogicError](/Monads/api/bogowaremonadslogicerror/)<br>
 
 #### Returns
 

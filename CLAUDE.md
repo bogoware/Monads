@@ -16,11 +16,17 @@ cd website && pnpm install && pnpm build   # Build docs
 cd website && pnpm dev                      # Dev server on :4321
 ```
 
-- Site: `website/` — Astro/Starlight with architect typography mode
-- Theme: `@bogoware/starlight-theme` from NPM (source in its own repo)
-- API docs: auto-generated via `scripts/generate-api-docs.sh` (xmldoc2md → Starlight frontmatter)
+- Site: `website/` — Astro 7 and Starlight 0.43 on the MrBogomips site harness (`@mrbogomips/theme`,
+  `@mrbogomips/seo`, private packages installed from the tarballs committed in `website/.local-packages/`;
+  `website/pnpm-workspace.yaml` says how to update them); the URL, languages, mark and inks come from the
+  `monads` entry of the harness's site registry
+- Node 24 and pnpm 11; the build runs the harness's static checks, and
+  `pnpm exec mrbogomips-seo check:browser dist --site monads` runs the browser checks
+- Bilingual: English at the root, Italian under `/it/` (landing and installation translated; the other
+  pages are fallbacks with a notice)
+- API docs: auto-generated via `scripts/generate-api-docs.sh` (xmldoc2md → Starlight frontmatter), then
+  `scripts/prepare-api-docs.js` (titles, descriptions, links, headings)
 - Changelog: synced from root via `scripts/sync-readme.js`
-- Starlight plugin hook is `setup` (not `config:setup`) in v0.30.x
 
 ## Branch Model
 
