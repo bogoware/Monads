@@ -10,6 +10,7 @@ export default defineSiteConfig('monads', {
   },
   starlight: {
     title: 'Monads',
+    customCss: ['./src/styles/tables.css'],
     social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/bogoware/Monads' }],
     editLink: {
       baseUrl: 'https://github.com/bogoware/Monads/edit/rel/prod/website/',
