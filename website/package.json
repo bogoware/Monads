@@ -18,7 +18,7 @@
     "@astrojs/mdx": "^8.0.3",
     "@astrojs/starlight": "^0.43.2",
     "@mrbogomips/seo": "^0.6.1",
-    "@mrbogomips/theme": "^0.7.4",
+    "@mrbogomips/theme": "^0.7.5",
     "astro": "^7.4.13"
   },
   "devDependencies": {
