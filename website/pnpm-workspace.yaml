@@ -13,4 +13,4 @@ overrides:
   '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.2.0.tgz
   '@mrbogomips/components': file:.local-packages/mrbogomips-components-0.6.1.tgz
   '@mrbogomips/seo': file:.local-packages/mrbogomips-seo-0.6.1.tgz
-  '@mrbogomips/theme': file:.local-packages/mrbogomips-theme-0.7.5.tgz
+  '@mrbogomips/theme': file:.local-packages/mrbogomips-theme-0.7.6.tgz
