@@ -1,7 +1,0 @@
-/* Long identifiers in table cells (MapToResult, AggregateError) may break, so a table fits a 320 px
-   screen instead of becoming a scrolling region that the keyboard cannot reach. The first column,
-   which names the row (Result<T>, LogicError), keeps its words whole. */
-.sl-markdown-content :is(td, th):not(:first-child),
-.sl-markdown-content :is(td, th):not(:first-child) code {
-  overflow-wrap: anywhere;
-}
