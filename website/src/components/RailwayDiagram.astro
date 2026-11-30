@@ -1,0 +1,63 @@
+---
+// The railway-oriented programming diagram, drawn by hand on the diagram tokens: square nodes with a
+// 1.5 px stroke on the surface colour, labels in Spline Sans Mono, the main node in the first ink.
+// Colour comes only from --diagram-* custom properties, so one SVG follows the four themes and the
+// site's inks, and its title and description reach the Markdown copy of the page.
+const steps = ["Validate", "Bind", "Map", "Execute"];
+const X0 = 96;
+const STEP = 150;
+const W = 112;
+---
+
+<figure class="rw">
+  <svg viewBox="0 0 860 250" role="img" aria-labelledby="rw-title rw-desc">
+    <title id="rw-title">Railway-oriented programming</title>
+    <desc id="rw-desc">Four operations, Validate, Bind, Map and Execute, run in order on the success track and end in Ok. Each one can switch the value to the failure track, which skips every later operation and ends in Error.</desc>
+    <defs>
+      <marker id="rw-a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="f-ink1" /></marker>
+      <marker id="rw-a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="f-ink2" /></marker>
+    </defs>
+
+    <text x="0" y="44" class="track">success track</text>
+    <text x="0" y="234" class="track">failure track</text>
+
+    <rect x="20" y="83" width="14" height="14" class="main" />
+    <line x1="34" y1="90" x2={X0 - 2} y2="90" class="s-ink1" marker-end="url(#rw-a1)" />
+    {steps.map((label, i) => {
+      const x = X0 + i * STEP;
+      const next = i < steps.length - 1 ? X0 + (i + 1) * STEP : 720;
+      return (
+        <g>
+          <rect x={x} y="70" width={W} height="40" class="node" />
+          <text x={x + W / 2} y="95" class="label">{label}</text>
+          <line x1={x + W} y1="90" x2={next - 2} y2="90" class="s-ink1" marker-end="url(#rw-a1)" />
+          <line x1={x + W / 2} y1="110" x2={x + W / 2} y2="196" class="s-ink2 dash" marker-end="url(#rw-a2)" />
+        </g>
+      );
+    })}
+    <rect x="720" y="70" width="100" height="40" class="main" />
+    <text x="770" y="95" class="label on-main">Ok</text>
+
+    <line x1="40" y1="200" x2="718" y2="200" class="s-ink2 dash" marker-end="url(#rw-a2)" />
+    <rect x="720" y="180" width="100" height="40" class="node err" />
+    <text x="770" y="205" class="label">Error</text>
+  </svg>
+  <figcaption>Once on the failure track, the remaining operations are skipped.</figcaption>
+</figure>
+
+<style>
+  .rw { margin-block: 1.5rem; }
+  .rw svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .rw figcaption { margin-top: 0.5rem; font-size: var(--sl-text-sm); color: var(--color-muted); }
+  .track { font: 400 12px var(--font-family-mono); fill: var(--color-muted); letter-spacing: 0.04em; }
+  .label { font: 400 14px var(--font-family-mono); fill: var(--diagram-label); text-anchor: middle; }
+  .on-main { fill: var(--diagram-main-label); }
+  .node { fill: var(--diagram-node); stroke: var(--diagram-stroke-1); stroke-width: var(--stroke-diagram); }
+  .node.err { stroke: var(--diagram-stroke-2); }
+  .main { fill: var(--diagram-main); }
+  .s-ink1 { stroke: var(--diagram-highlight); stroke-width: var(--stroke-diagram); }
+  .s-ink2 { stroke: var(--diagram-stroke-2); stroke-width: var(--stroke-diagram); }
+  .dash { stroke-dasharray: 6 4; }
+  .f-ink1 { fill: var(--diagram-highlight); }
+  .f-ink2 { fill: var(--diagram-stroke-2); }
+</style>

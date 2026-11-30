@@ -6,6 +6,7 @@ sidebar:
 ---
 
 import { LinkCard } from '@astrojs/starlight/components';
+import RailwayDiagram from '../../../components/RailwayDiagram.astro';
 
 Railway-oriented programming is a pattern for modeling the flow of operations that can succeed or fail, visualized as two parallel tracks — the success track and the failure track.
 
@@ -13,7 +14,7 @@ Railway-oriented programming is a pattern for modeling the flow of operations th
 
 Each operation either continues on the **success track** or switches to the **failure track**. Once on the failure track, subsequent operations are bypassed — no exceptions, no hidden control flow.
 
-<img src="/Monads/railway-diagram.svg" alt="Railway-oriented programming diagram showing success and failure tracks with Validate, Bind, Map, and Execute operations" width="820" height="260" fetchpriority="high" />
+<RailwayDiagram />
 
 ## Basic Pipeline
 
