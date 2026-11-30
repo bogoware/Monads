@@ -1,0 +1,27 @@
+{
+  "extraKnownMarketplaces": {
+    "web-platform": {
+      "source": {
+        "source": "github",
+        "repo": "MrBogomips/web-platform"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "site-kit@web-platform": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/website/node_modules/.bin/mrbogomips-seo\" site-kit check 2>/dev/null || echo 'site-kit: could not verify the plugin; install or update the dependencies of the site (pnpm install in ./website).'",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
