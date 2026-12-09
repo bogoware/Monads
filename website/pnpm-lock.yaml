@@ -5,10 +5,10 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.2.0.tgz
-  '@mrbogomips/components': file:.local-packages/mrbogomips-components-0.7.0.tgz
-  '@mrbogomips/seo': file:.local-packages/mrbogomips-seo-0.9.8.tgz
-  '@mrbogomips/theme': file:.local-packages/mrbogomips-theme-0.10.4.tgz
+  '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.3.0.tgz
+  '@mrbogomips/components': file:.local-packages/mrbogomips-components-0.7.1.tgz
+  '@mrbogomips/seo': file:.local-packages/mrbogomips-seo-0.9.9.tgz
+  '@mrbogomips/theme': file:.local-packages/mrbogomips-theme-0.11.0.tgz
 
 importers:
 
@@ -21,11 +21,11 @@ importers:
         specifier: ^0.43.2
         version: 0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))
       '@mrbogomips/seo':
-        specifier: file:.local-packages/mrbogomips-seo-0.9.8.tgz
-        version: file:.local-packages/mrbogomips-seo-0.9.8.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)
+        specifier: file:.local-packages/mrbogomips-seo-0.9.9.tgz
+        version: file:.local-packages/mrbogomips-seo-0.9.9.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)
       '@mrbogomips/theme':
-        specifier: file:.local-packages/mrbogomips-theme-0.10.4.tgz
-        version: file:.local-packages/mrbogomips-theme-0.10.4.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)
+        specifier: file:.local-packages/mrbogomips-theme-0.11.0.tgz
+        version: file:.local-packages/mrbogomips-theme-0.11.0.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)
       astro:
         specifier: ^7.4.13
         version: 7.4.13(@types/node@26.6.11)(yaml@2.9.1)
@@ -503,15 +503,15 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
-  '@mrbogomips/components@file:.local-packages/mrbogomips-components-0.7.0.tgz':
-    resolution: {integrity: sha512-bW3UvnBofx+TjtBWUHwEA1aywkRyzVlD14fxbO4MXUrf2ZK7UChqN8X/Be/dJZ02yDEr20e2GTW7iCwKeCGceA==, tarball: file:.local-packages/mrbogomips-components-0.7.0.tgz}
-    version: 0.7.0
+  '@mrbogomips/components@file:.local-packages/mrbogomips-components-0.7.1.tgz':
+    resolution: {integrity: sha512-AgS9df1fxGCUFEBU6V0OtTkuIretuHPGW/9HdBil17fP+2HByrOy19GHX8UP6VIq91qisZ5IzsoSovc6CgyQ+Q==, tarball: file:.local-packages/mrbogomips-components-0.7.1.tgz}
+    version: 0.7.1
     peerDependencies:
       astro: ^7.4.13
 
-  '@mrbogomips/seo@file:.local-packages/mrbogomips-seo-0.9.8.tgz':
-    resolution: {integrity: sha512-9U7J1ocfslng3VrcSnnqpMKv68US527JEjJd1v4ktv765tKoc5FlAmbuuyzfTzSX3lAoPhNgkVqo9anj8mqOvw==, tarball: file:.local-packages/mrbogomips-seo-0.9.8.tgz}
-    version: 0.9.8
+  '@mrbogomips/seo@file:.local-packages/mrbogomips-seo-0.9.9.tgz':
+    resolution: {integrity: sha512-fpOQNdagAfJkIs352NWm89wShMc02fSjcw8s3MDLYMbnjKGpbynz33ydgqT6zl3flUn8cKs7uTRyHvHxj4ERUg==, tarball: file:.local-packages/mrbogomips-seo-0.9.9.tgz}
+    version: 0.9.9
     hasBin: true
     peerDependencies:
       '@astrojs/starlight': ^0.43.2
@@ -523,9 +523,9 @@ packages:
       lighthouse:
         optional: true
 
-  '@mrbogomips/theme@file:.local-packages/mrbogomips-theme-0.10.4.tgz':
-    resolution: {integrity: sha512-mGxVimWp1odu20UyLGDS3IpWdxiywSHw3Tl2EEcFyIuIUs1a9GVPY46xbBtwob5BFfcDzpYKO/dtG2LMDKJ5sA==, tarball: file:.local-packages/mrbogomips-theme-0.10.4.tgz}
-    version: 0.10.4
+  '@mrbogomips/theme@file:.local-packages/mrbogomips-theme-0.11.0.tgz':
+    resolution: {integrity: sha512-A8N/aKACCjd7mBOY3AmTgT93f/M4iX/zC3m/cRCfB+1tkQE9HK/iaG8eyN5jFuuKg41P2bQgAyONymRk7H641w==, tarball: file:.local-packages/mrbogomips-theme-0.11.0.tgz}
+    version: 0.11.0
     peerDependencies:
       '@astrojs/starlight': '>=0.43.2 <0.44.0'
       astro: ^7.4.13
@@ -533,9 +533,9 @@ packages:
       '@astrojs/starlight':
         optional: true
 
-  '@mrbogomips/tokens@file:.local-packages/mrbogomips-tokens-0.2.0.tgz':
-    resolution: {integrity: sha512-OGEVnSj3le+2PAmoHfFwVwhodHZSDpiwQCRWoDqbuS5jr7uqHVsZkqTrpae1F37CdLlyJ7byHEwv/JaO38Nfww==, tarball: file:.local-packages/mrbogomips-tokens-0.2.0.tgz}
-    version: 0.2.0
+  '@mrbogomips/tokens@file:.local-packages/mrbogomips-tokens-0.3.0.tgz':
+    resolution: {integrity: sha512-IEzLQmdiJ1/pokH/sN48eMxE1h23q6pHMbDBmnlfAfIK6TvK/0GIsittE/bUVxSpVJhfbnGfK1GwyMbucMHqDQ==, tarball: file:.local-packages/mrbogomips-tokens-0.3.0.tgz}
+    version: 0.3.0
 
   '@napi-rs/wasm-runtime@1.2.6':
     resolution: {integrity: sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==}
@@ -2553,15 +2553,15 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@mrbogomips/components@file:.local-packages/mrbogomips-components-0.7.0.tgz(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))':
+  '@mrbogomips/components@file:.local-packages/mrbogomips-components-0.7.1.tgz(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))':
     dependencies:
-      '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.2.0.tgz
+      '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.3.0.tgz
       astro: 7.4.13(@types/node@26.6.11)(yaml@2.9.1)
 
-  '@mrbogomips/seo@file:.local-packages/mrbogomips-seo-0.9.8.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)':
+  '@mrbogomips/seo@file:.local-packages/mrbogomips-seo-0.9.9.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)':
     dependencies:
       '@axe-core/playwright': 4.14.1(playwright-core@1.65.1)
-      '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.2.0.tgz
+      '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.3.0.tgz
       '@resvg/resvg-js': 2.6.2
       ajv: 8.20.0
       astro: 7.4.13(@types/node@26.6.11)(yaml@2.9.1)
@@ -2580,11 +2580,11 @@ snapshots:
       - playwright-core
       - supports-color
 
-  '@mrbogomips/theme@file:.local-packages/mrbogomips-theme-0.10.4.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)':
+  '@mrbogomips/theme@file:.local-packages/mrbogomips-theme-0.11.0.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)':
     dependencies:
-      '@mrbogomips/components': file:.local-packages/mrbogomips-components-0.7.0.tgz(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))
-      '@mrbogomips/seo': file:.local-packages/mrbogomips-seo-0.9.8.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)
-      '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.2.0.tgz
+      '@mrbogomips/components': file:.local-packages/mrbogomips-components-0.7.1.tgz(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))
+      '@mrbogomips/seo': file:.local-packages/mrbogomips-seo-0.9.9.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)
+      '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.3.0.tgz
       '@resvg/resvg-js': 2.6.2
       astro: 7.4.13(@types/node@26.6.11)(yaml@2.9.1)
       astro-expressive-code: 0.44.4(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))
@@ -2597,7 +2597,7 @@ snapshots:
       - playwright-core
       - supports-color
 
-  '@mrbogomips/tokens@file:.local-packages/mrbogomips-tokens-0.2.0.tgz': {}
+  '@mrbogomips/tokens@file:.local-packages/mrbogomips-tokens-0.3.0.tgz': {}
 
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:
