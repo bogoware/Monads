@@ -7,7 +7,7 @@ settings:
 overrides:
   '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.2.0.tgz
   '@mrbogomips/components': file:.local-packages/mrbogomips-components-0.7.0.tgz
-  '@mrbogomips/seo': file:.local-packages/mrbogomips-seo-0.9.7.tgz
+  '@mrbogomips/seo': file:.local-packages/mrbogomips-seo-0.9.8.tgz
   '@mrbogomips/theme': file:.local-packages/mrbogomips-theme-0.10.4.tgz
 
 importers:
@@ -21,8 +21,8 @@ importers:
         specifier: ^0.43.2
         version: 0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))
       '@mrbogomips/seo':
-        specifier: file:.local-packages/mrbogomips-seo-0.9.7.tgz
-        version: file:.local-packages/mrbogomips-seo-0.9.7.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)
+        specifier: file:.local-packages/mrbogomips-seo-0.9.8.tgz
+        version: file:.local-packages/mrbogomips-seo-0.9.8.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)
       '@mrbogomips/theme':
         specifier: file:.local-packages/mrbogomips-theme-0.10.4.tgz
         version: file:.local-packages/mrbogomips-theme-0.10.4.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)
@@ -509,9 +509,9 @@ packages:
     peerDependencies:
       astro: ^7.4.13
 
-  '@mrbogomips/seo@file:.local-packages/mrbogomips-seo-0.9.7.tgz':
-    resolution: {integrity: sha512-g9RNRnQF5egyrM9V7MbT7YOa5A2tzwCjBDrsGODswvriw9LVBfj/osN063pdRwSfio03CEcO35LiSPcU7fAD+Q==, tarball: file:.local-packages/mrbogomips-seo-0.9.7.tgz}
-    version: 0.9.7
+  '@mrbogomips/seo@file:.local-packages/mrbogomips-seo-0.9.8.tgz':
+    resolution: {integrity: sha512-9U7J1ocfslng3VrcSnnqpMKv68US527JEjJd1v4ktv765tKoc5FlAmbuuyzfTzSX3lAoPhNgkVqo9anj8mqOvw==, tarball: file:.local-packages/mrbogomips-seo-0.9.8.tgz}
+    version: 0.9.8
     hasBin: true
     peerDependencies:
       '@astrojs/starlight': ^0.43.2
@@ -2558,7 +2558,7 @@ snapshots:
       '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.2.0.tgz
       astro: 7.4.13(@types/node@26.6.11)(yaml@2.9.1)
 
-  '@mrbogomips/seo@file:.local-packages/mrbogomips-seo-0.9.7.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)':
+  '@mrbogomips/seo@file:.local-packages/mrbogomips-seo-0.9.8.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)':
     dependencies:
       '@axe-core/playwright': 4.14.1(playwright-core@1.65.1)
       '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.2.0.tgz
@@ -2583,7 +2583,7 @@ snapshots:
   '@mrbogomips/theme@file:.local-packages/mrbogomips-theme-0.10.4.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)':
     dependencies:
       '@mrbogomips/components': file:.local-packages/mrbogomips-components-0.7.0.tgz(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))
-      '@mrbogomips/seo': file:.local-packages/mrbogomips-seo-0.9.7.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)
+      '@mrbogomips/seo': file:.local-packages/mrbogomips-seo-0.9.8.tgz(@astrojs/starlight@0.43.2(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1)))(astro@7.4.13(@types/node@26.6.11)(yaml@2.9.1))(playwright-core@1.65.1)
       '@mrbogomips/tokens': file:.local-packages/mrbogomips-tokens-0.2.0.tgz
       '@resvg/resvg-js': 2.6.2
       astro: 7.4.13(@types/node@26.6.11)(yaml@2.9.1)
