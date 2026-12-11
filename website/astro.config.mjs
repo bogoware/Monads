@@ -17,7 +17,6 @@ export default defineSiteConfig('monads', {
     },
     sidebar: [
       { label: 'Introduction', translations: { it: 'Introduzione' }, slug: '' },
-      { label: 'Changelog', translations: { it: 'Changelog (in inglese)' }, slug: 'changelog' },
       {
         label: 'Getting Started',
         translations: { it: 'Per iniziare' },
@@ -38,6 +37,7 @@ export default defineSiteConfig('monads', {
         translations: { it: 'Riferimento API (in inglese)' },
         items: [{ autogenerate: { directory: 'api' } }],
       },
+      { label: 'Changelog', translations: { it: 'Changelog (in inglese)' }, slug: 'changelog' },
     ],
   },
 });
