@@ -4,6 +4,7 @@
 import { defineSiteConfig } from '@mrbogomips/theme';
 
 export default defineSiteConfig('monads', {
+  zoomImages: true,
   valueProposition: {
     en: 'Maybe and Result monads for C#',
     it: 'Le monadi Maybe e Result per C#',
