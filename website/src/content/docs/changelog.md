@@ -13,6 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [11.5.0] - 2026-04-16
+
+### Added
+- `Result<T>.ToString()` override, in the style of `Maybe<T>`: `Success(Hello)` for a success, `Failure<String>(error message)` for a failure
+
+### Changed
+- The text of a `Result<T>` in logs, string interpolation and `Console.WriteLine` is no longer the type name: it now contains the value, or the message of the error
+- `ToString()` on an uninitialized `default(Result<T>)` throws a `NullReferenceException`; it used to return the type name
+- NuGet package metadata: added the project URL, which points to the documentation site, and corrected the casing of the repository URL
+
 ## [11.4.0] - 2026-01-01
 
 ### Added
@@ -151,7 +161,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Implicit conversions for ergonomic API
 - NuGet packaging and CI/CD pipeline
 
-[Unreleased]: https://github.com/bogoware/Monads/compare/v11.4.0...HEAD
+[Unreleased]: https://github.com/bogoware/Monads/compare/v11.5.0...HEAD
+[11.5.0]: https://github.com/bogoware/Monads/compare/v11.4.1...v11.5.0
 [11.4.0]: https://github.com/bogoware/Monads/compare/v11.3.2...v11.4.0
 [11.3.2]: https://github.com/bogoware/Monads/compare/v11.3.0...v11.3.2
 [11.3.0]: https://github.com/bogoware/Monads/compare/v11.2.0...v11.3.0
