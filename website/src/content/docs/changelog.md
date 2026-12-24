@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [11.5.1] - 2026-12-24
+
+### Fixed
+- `ToString()` on an uninitialized `default(Result<T>)` no longer throws a `NullReferenceException`: it returns `Uninitialized<String>()`, with the name of the type
+
 ## [11.5.0] - 2026-04-16
 
 ### Added
@@ -167,7 +172,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Implicit conversions for ergonomic API
 - NuGet packaging and CI/CD pipeline
 
-[Unreleased]: https://github.com/bogoware/Monads/compare/v11.5.0...HEAD
+[Unreleased]: https://github.com/bogoware/Monads/compare/v11.5.1...HEAD
+[11.5.1]: https://github.com/bogoware/Monads/compare/v11.5.0...v11.5.1
 [11.5.0]: https://github.com/bogoware/Monads/compare/v11.4.1...v11.5.0
 [11.4.1]: https://github.com/bogoware/Monads/compare/v11.4.0...v11.4.1
 [11.4.0]: https://github.com/bogoware/Monads/compare/v11.3.2...v11.4.0
