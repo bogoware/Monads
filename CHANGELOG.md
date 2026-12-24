@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [11.5.0] - 2026-04-16
+
+### Added
+- `Result<T>.ToString()` override, in the style of `Maybe<T>`: `Success(Hello)` for a success, `Failure<String>(error message)` for a failure
+
+### Changed
+- The text of a `Result<T>` in logs, string interpolation and `Console.WriteLine` is no longer the type name: it now contains the value, or the message of the error
+- `ToString()` on an uninitialized `default(Result<T>)` throws a `NullReferenceException`; it used to return the type name
+- NuGet package metadata: added the project URL, which points to the documentation site, and corrected the casing of the repository URL
+
+## [11.4.1] - 2026-03-20
+
+### Added
+- Icon of the NuGet package
+- Links to the documentation site in the README
+
 ## [11.4.0] - 2026-01-01
 
 ### Added
@@ -22,7 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - Dropped `net6.0` and `net7.0` targets (EOL)
 
-## [11.3.2] - 2024-12-15
+## [11.3.2] - 2025-07-11
 
 ### Fixed
 - Fixed typos in codebase and test method naming
@@ -31,23 +47,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Updated dependencies: FluentAssertions 7.0.0, xunit.runner.visualstudio 3.0.0, Microsoft.NET.Test.Sdk 17.12.0
 
-## [11.3.0] - 2024-11-20
+## [11.3.0] - 2024-12-13
 
 ### Added
 - `Result.From()` static factory method for creating results
 
-## [11.2.0] - 2024-11-15
+## [11.2.0] - 2024-12-13
 
 ### Added
 - `Result<T>.Value` property as alternative to `GetValueOrThrow()`
 - `Result<T>.Error` property as alternative to `GetErrorOrThrow()`
 
-## [11.1.0] - 2024-11-10
+## [11.1.0] - 2024-12-13
 
 ### Added
 - `Result` now supports nullable `Value` and `Error` properties via extension methods
 
-## [11.0.0] - 2024-11-01
+## [11.0.0] - 2024-12-13
 
 ### Changed
 - **BREAKING**: `ExecuteIfSuccess` renamed to `IfSuccess`
@@ -55,32 +71,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BREAKING**: `ExecuteIfSome` renamed to `IfSome`
 - **BREAKING**: `ExecuteIfNone` renamed to `IfNone`
 
-## [10.2.0] - 2024-10-20
+## [10.2.0] - 2024-12-09
 
 ### Added
 - Additional async overloads for `MapToResult`
 
-## [10.1.0] - 2024-10-15
+## [10.1.0] - 2024-12-09
 
 ### Added
 - Async support for `MapToResult` method
 
-## [10.0.0] - 2024-10-01
+## [10.0.0] - 2024-12-09
 
 ### Changed
 - **BREAKING**: `ToResult` renamed to `MapToResult` for API consistency
 
-## [9.3.0] - 2024-09-25
+## [9.3.0] - 2024-12-09
 
 ### Changed
 - Reapplied `readonly` modifier to structs
 
-## [9.2.0] - 2024-09-20
+## [9.2.0] - 2024-12-09
 
 ### Changed
 - Reapplied `readonly` modifier to structs
 
-## [9.1.0] - 2024-09-15
+## [9.1.0] - 2024-12-09
 
 ### Fixed
 - Results now behave correctly with value types
@@ -92,7 +108,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Dependabot configuration for automated dependency updates
 
-## [9.0.3] - 2024-08-01
+## [9.0.3] - 2024-02-12
 
 ### Added
 - `MapEach` extension method on `IEnumerable<Maybe<T>>` - maps each Maybe, preserving None values
@@ -104,12 +120,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BREAKING**: `Bind` on `IEnumerable<Maybe<T>>` removed - use `BindEach` instead
 - **BREAKING**: `Match` on `IEnumerable<Maybe<T>>` renamed to `MatchEach`
 
-## [9.0.1] - 2024-07-15
+## [9.0.1] - 2024-02-12
 
 ### Added
 - Multi-targeting support for `netstandard2.1`, `net6.0`, `net7.0`
 
-## [9.0.0] - 2024-07-01
+## [9.0.0] - 2024-02-12
 
 ### Added
 - `MapEach` extension method on `IEnumerable<Result<T>>` - maps each Result, preserving failures
@@ -122,18 +138,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BREAKING**: `Bind` on `IEnumerable<Result<T>>` removed - use `BindEach` instead
 - **BREAKING**: `Match` on `IEnumerable<Result<T>>` renamed to `MatchEach`
 
-## [8.0.0] - 2024-01-15
+## [8.0.0] - 2023-12-12
 
 ### Changed
 - Upgraded to .NET 8.0
 - Version scheme now aligns with .NET version
 
-## [0.2.0] - 2023-07-10
+## [0.2.0] - 2023-09-21
 
 ### Added
 - `Map` now supports nullable types
 
-## [0.1.0] - 2023-04-18
+## [0.1.0] - 2023-06-23
 
 ### Added
 - Initial release of Bogoware.Monads library
@@ -145,7 +161,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Implicit conversions for ergonomic API
 - NuGet packaging and CI/CD pipeline
 
-[Unreleased]: https://github.com/bogoware/Monads/compare/v11.4.0...HEAD
+[Unreleased]: https://github.com/bogoware/Monads/compare/v11.5.0...HEAD
+[11.5.0]: https://github.com/bogoware/Monads/compare/v11.4.1...v11.5.0
+[11.4.1]: https://github.com/bogoware/Monads/compare/v11.4.0...v11.4.1
 [11.4.0]: https://github.com/bogoware/Monads/compare/v11.3.2...v11.4.0
 [11.3.2]: https://github.com/bogoware/Monads/compare/v11.3.0...v11.3.2
 [11.3.0]: https://github.com/bogoware/Monads/compare/v11.2.0...v11.3.0
