@@ -1,0 +1,33 @@
+---
+// The home of the site: the Monads room, from the approved mock-up.
+import '@mrbogomips/components/styles/line/rail.css';
+import './home.css';
+import './sections.css';
+import Next from './Next.astro';
+import Opening from './Opening.astro';
+import Operations from './Operations.astro';
+import type { Lang } from './operations';
+import Six from './Six.astro';
+import Start from './Start.astro';
+import Why from './Why.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<div class="bleed dh" data-home>
+  <Opening lang={lang} />
+  <Why lang={lang} />
+  <Start lang={lang} />
+  <Six lang={lang} />
+  <Operations lang={lang} />
+  <Next lang={lang} />
+</div>
+
+<script>
+  import { initHome } from './play';
+  initHome();
+</script>

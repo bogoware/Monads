@@ -17,11 +17,15 @@ cd website && pnpm dev                      # Dev server on :4321
 ```
 
 - Site: `website/` — Astro 7 and Starlight 0.43 on the MrBogomips site harness (`@mrbogomips/theme`,
-  `@mrbogomips/seo`, private packages installed from the tarballs committed in `website/.local-packages/`;
-  `website/pnpm-workspace.yaml` says how to update them); the URL, languages, mark and inks come from the
+  `@mrbogomips/components`, `@mrbogomips/seo`, private packages installed from the tarballs committed in
+  `website/.local-packages/`; `website/pnpm-workspace.yaml` says how to update them); the URL, languages, mark and inks come from the
   `monads` entry of the harness's site registry
 - Node 24 and pnpm 11; the build runs the harness's static checks, and
   `pnpm exec mrbogomips-seo check:browser dist --site monads` runs the browser checks
+- Home: `website/src/components/home/`, a component for each section, with the words in both languages in `text.ts`
+  and `operations.ts`; everything it says is in the HTML, and `play.ts` adds the interactions
+- Drawings: `website/src/components/drawing/` draws the two tracks for the home and for `RailwayDiagram.astro`, on the
+  line and the diagram of the site harness
 - Bilingual: English at the root, Italian under `/it/` (landing and installation translated; the other
   pages are fallbacks with a notice)
 - API docs: auto-generated via `scripts/generate-api-docs.sh` (xmldoc2md → Starlight frontmatter), then

@@ -9,12 +9,12 @@ export default defineSiteConfig('monads', {
     en: 'Maybe and Result monads for C#',
     it: 'Le monadi Maybe e Result per C#',
   },
+  navigation: {
+    en: [{ label: 'API reference', path: 'api/' }, { label: 'Changelog', path: 'changelog/' }],
+    it: [{ label: 'Riferimento API', path: 'api/' }, { label: 'Changelog', path: 'changelog/' }],
+  },
   starlight: {
     title: 'Monads',
-    social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/bogoware/Monads' }],
-    editLink: {
-      baseUrl: 'https://github.com/bogoware/Monads/edit/rel/prod/website/',
-    },
     sidebar: [
       { label: 'Introduction', translations: { it: 'Introduzione' }, slug: '' },
       {

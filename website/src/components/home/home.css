@@ -1,0 +1,77 @@
+/*
+ * The home of Monads: the room, and why. From the approved mock-up (rooms.css); what every site shares, the line, the
+ * stops, the controls and the code, comes from the packages.
+ */
+
+/* a drawing made for one width: a phone, a tablet, a desk */
+.only-s, .only-m, .only-l, .only-ml { display: none !important; }
+@media (max-width: 599px) { .only-s { display: block !important; } }
+@media (min-width: 600px) and (max-width: 1099px) { .only-m { display: block !important; } }
+@media (min-width: 1100px) { .only-l { display: block !important; } }
+@media (min-width: 600px) { .only-ml { display: block !important; } }
+
+/* the way of a value that is there, and of one that is not */
+.fig--maybe [data-some], .fig--maybe [data-none] { transition: opacity var(--t-state); }
+.fig--maybe[data-state="none"] [data-some], .fig--maybe[data-state="some"] [data-none] { opacity: .3; }
+/* a step that cannot fail, and a figure the fields beside it drive, are not pressed */
+.fig--rail [data-sure], [data-rail-lock] [data-st] { pointer-events: none; }
+
+.dh { background: var(--wall); color: var(--chalk); }
+.dh :not(pre) > code { font-size: .9em; }
+.dh-head { display: grid; gap: var(--s-4); margin-bottom: clamp(2rem, 5vw, 4rem); }
+.dh-head h2 { font-size: var(--fs-display-2); font-weight: 400; letter-spacing: -0.035em; line-height: 1.03; max-width: 20ch; }
+.dh-head p { font-size: var(--fs-lead); line-height: 1.45; color: var(--chalk-2); max-width: 36rem; }
+.cmd--big .cmd { padding: .8rem .8rem .8rem 1.25rem; }
+.dh .cmd { background: var(--wall-2); }
+.qs .cmd, .ops .cmd { background: var(--wall); }
+
+/* ---------- 0 · the room ---------- */
+.dh-open { padding-top: clamp(1.25rem, 3vw, 2.5rem); overflow: hidden; view-transition-name: room; }
+.dh-open__in { display: grid; gap: var(--s-5); }
+.dh-open__name { font-size: clamp(4.4rem, 1.2rem + 12.5vw, 10.5rem); font-weight: 400; letter-spacing: -0.06em; line-height: .84; margin-left: -.04em; }
+.dh-open__tag { font: 400 var(--fs-display-3)/1.1 var(--font-display); letter-spacing: -0.03em; max-width: 19ch; text-wrap: balance; }
+.dh-open__side { display: grid; gap: var(--s-5); align-content: start; margin-top: var(--s-3); }
+.dh-open__side > p:first-child { font-size: var(--fs-lead); line-height: 1.45; max-width: 34rem; }
+.dh-open__side > p:first-child code { background: var(--wall-2); padding: .1em .35em; border-radius: 3px; }
+.dh-open__meta { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; font-size: var(--fs-small); color: var(--chalk-2); }
+.dh-open__meta a { display: inline-flex; align-items: center; gap: .25rem; color: var(--chalk); }
+@media (min-width: 1100px) {
+  .dh-open__in { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--s-6); row-gap: var(--s-5); align-items: end; }
+  .dh-open__name { grid-column: 1 / 9; grid-row: 1; }
+  .dh-open__tag { grid-column: 1 / 8; grid-row: 2; }
+  .dh-open__side { grid-column: 8 / 13; grid-row: 1 / 3; padding-bottom: .4rem; }
+}
+.dh-open__rail { margin-top: clamp(1.5rem, 3vw, 2.75rem); padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.dh-open__rail > svg { width: calc(100% - 2 * var(--gutter)); max-width: var(--page); margin-inline: auto; }
+.dh-open__rail > svg.only-s { width: 100%; }
+.dh-open__ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-top: var(--s-4); font-size: var(--fs-small); color: var(--chalk-2); }
+@media (max-width: 599px) { .dh-open__ctl .pick button { padding-inline: .7rem; font-size: var(--fs-fine); } }
+
+/* ---------- 1 · why: one scene, four states, told by scroll ---------- */
+.why { padding-top: clamp(3rem, 8vw, 7rem); border-top: 1px solid var(--chalk-3); }
+.why__in { display: grid; }
+.why__stage { position: sticky; top: var(--hdr); z-index: 5; background: var(--wall); margin-inline: calc(-1 * var(--gutter)); padding: .9rem var(--gutter) .6rem; }
+.why__sig { display: grid; font-size: clamp(.95rem, .6rem + 1.6vw, 1.5rem); margin-bottom: .5rem; }
+.why__sig code { grid-area: 1 / 1; transition: opacity 500ms ease; white-space: nowrap; }
+.why__sig b { font-weight: 500; background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 100% / 100% 3px; padding-bottom: .15em; }
+.why[data-step="1"] [data-ret="b"], .why[data-step="2"] [data-ret="b"], .why[data-step="3"] [data-ret="a"], .why[data-step="4"] [data-ret="a"] { opacity: 0; }
+.why__fig { height: auto; max-height: 34vh; overflow: visible; }
+.why [data-show] { opacity: 0; transition: opacity 480ms ease calc(var(--i, 0) * 70ms); }
+.why[data-step="1"] [data-show~="1"], .why[data-step="2"] [data-show~="2"], .why[data-step="3"] [data-show~="3"], .why[data-step="4"] [data-show~="4"] { opacity: 1; }
+.why[data-step="4"] .ln--mid { stroke-width: calc(var(--fw) * .42); transition: opacity 480ms ease, stroke-width 480ms ease; }
+.why__ticks { display: flex; gap: .5rem; margin-top: .6rem; }
+.why__ticks li { width: 1.6rem; height: 3px; border-radius: 3px; background: var(--chalk-3); transition: background var(--t-state); }
+.why[data-step="1"] .why__ticks li:nth-child(-n+1), .why[data-step="2"] .why__ticks li:nth-child(-n+2), .why[data-step="3"] .why__ticks li:nth-child(-n+3), .why[data-step="4"] .why__ticks li:nth-child(-n+4) { background: var(--chalk); }
+.why__step { min-height: 58vh; display: grid; align-content: center; gap: var(--s-4); padding-block: var(--s-6); }
+.why__big { font: 400 var(--fs-display-2)/1.03 var(--font-display); letter-spacing: -0.035em; text-wrap: balance; }
+.why__step p + p { font-size: var(--fs-lead); line-height: 1.45; max-width: 32rem; color: var(--chalk); }
+.why__step code { background: var(--wall-2); padding: .1em .35em; border-radius: 3px; }
+.js .why__step { opacity: .32; transition: opacity 400ms ease; }
+.js .why__step.is-on { opacity: 1; }
+@media (min-width: 900px) {
+  .why__in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-8); }
+  .why__stage { top: 12vh; height: 76vh; align-self: start; margin: 0; padding: 0; display: grid; align-content: center; }
+  .why__fig { max-height: 56vh; }
+  .why__step { min-height: 80vh; }
+  .why__ticks { margin-top: 1.5rem; }
+}

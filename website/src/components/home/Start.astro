@@ -1,0 +1,58 @@
+---
+// The quick start, with the engine running: each sample stands beside a figure that runs it on what the reader writes.
+import Command from '@mrbogomips/components/line/Command.astro';
+import Code from '@mrbogomips/theme/line/Code.astro';
+import { maybeFigures, resultFigures } from './figures';
+import { INSTALL } from './links';
+import type { Lang } from './operations';
+import { HOME } from './text';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].start;
+const field = { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' } as const;
+---
+
+<section class="qs on-wall" id="start" aria-labelledby="h-qs">
+  <div class="wrap">
+    <header class="dh-head"><h2 id="h-qs">{t.title}</h2><p>{t.lead}</p></header>
+    <ol class="qs__stops">
+      <li class="qs__stop">
+        <h3 class="qs__what" id="start-install">{t.install}</h3>
+        <div class="qs__body qs__body--one cmd--big"><Command lang={lang} command={INSTALL} /></div>
+      </li>
+      <li class="qs__stop">
+        <h3 class="qs__what" id="start-maybe" set:html={t.maybeHtml} />
+        <div class="qs__body">
+          <Code code={t.maybeCode} language="csharp" lang={lang} />
+          <div class="live" data-maybe data-one={t.greeting} data-both={t.greetingFull}>
+            <div class="live__form" data-parity-ignore>
+              <label><span>FirstName</span><input {...field} value="Jane" data-first /></label>
+              <label><span>LastName <em>{t.emptyForNone}</em></span><input {...field} value="" placeholder="None" data-last /></label>
+            </div>
+            <div class="live__fig"><Fragment set:html={maybeFigures(t)} /></div>
+            <p class="live__out"><span>greeting</span><code data-out aria-live="polite">{t.greeting.replace('{first}', 'Jane')}</code></p>
+          </div>
+        </div>
+      </li>
+      <li class="qs__stop">
+        <h3 class="qs__what" id="start-result" set:html={t.resultHtml} />
+        <div class="qs__body">
+          <Code code={t.resultCode} language="csharp" lang={lang} />
+          <div class="live" data-result data-rail data-rail-lock data-created={t.created} data-bad-email={t.badEmail} data-bad-password={t.badPassword}>
+            <div class="live__form" data-parity-ignore>
+              <label><span>email</span><input {...field} value="bad-email" data-email /></label>
+              <label><span>password</span><input {...field} value="short" data-password /></label>
+            </div>
+            <div class="live__fig"><Fragment set:html={resultFigures(t)} /></div>
+            <p class="live__out"><span>result.Match(…)</span><code data-out aria-live="polite" data-parity-ignore>{t.badEmail}</code></p>
+            <p class="live__fine">{t.validators}</p>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>

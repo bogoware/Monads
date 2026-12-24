@@ -1,0 +1,51 @@
+---
+// The library, operation by operation: a button draws it on the two tracks and sends a value through. Without scripts every
+// operation is described, one after the other.
+import { operationsStage } from './figures';
+import { FIRST, TRACKS, TYPES, type Lang } from './operations';
+import { HOME } from './text';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].operations;
+const operations = TYPES.flatMap((type) => type.operations);
+const first = operations.find(({ id }) => id === FIRST)!;
+---
+
+<section class="ops on-wall" id="types" aria-labelledby="h-ops" data-ops>
+  <div class="wrap">
+    <header class="dh-head"><h2 id="h-ops">{t.title}</h2></header>
+    <div class="ops__in">
+      <div class="ops__table">
+        {TYPES.map((type) => (
+          <div class="ops__type">
+            <h3 id={`type-${type.id}`}><code>{type.name}</code></h3>
+            <p>{type.purpose[lang]}</p>
+            <div class="ops__chips" data-parity-panel>
+              {type.operations.map(({ id, name, figure, runs, branch, tracks }) => (
+                <button type="button" class="chip" aria-pressed={String(id === FIRST)} data-op={id} data-play={JSON.stringify({ figure, runs, branch })} data-tracks={JSON.stringify(TRACKS[lang][tracks])}><code>{name}</code></button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="ops__stage">
+        <div class="ops__screen"><Fragment set:html={operationsStage(t.scene, TRACKS[lang][first.tracks])} /></div>
+        <div class="ops__say">
+          <div class="ops__panels" aria-live="polite">
+            {operations.map(({ id, title, text }) => (
+              <div class:list={['ops__panel', id === FIRST && 'is-on']} data-parity-panel data-panel={id}>
+                <p class="ops__name"><code>{title[lang]}</code></p>
+                <p>{text[lang]}</p>
+              </div>
+            ))}
+          </div>
+          <button class="mini" type="button" data-parity-ignore data-ops-again><span>{t.again}</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
