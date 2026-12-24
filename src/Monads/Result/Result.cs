@@ -9,6 +9,11 @@ public static class Result
     public static Result<Unit> Unit { get; } = new(Monads.Unit.Instance);
 
     /// <summary>
+    /// The error of <c>default(Result&lt;TValue&gt;)</c>, a failure that nobody gave an error to.
+    /// </summary>
+    internal static Error UninitializedError { get; } = new LogicError("The Result is not initialized");
+
+    /// <summary>
     /// Initializes a new successful instance of the <see cref="Result{TValue}"/> with the given <paramref name="value"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -164,6 +169,11 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
     private readonly Error? _error;
 
     /// <summary>
+    /// The error of a failure, never <c>null</c>. Meaningful only when <see cref="IsFailure"/> is <c>true</c>.
+    /// </summary>
+    private Error FailureError => _error ?? Result.UninitializedError;
+
+    /// <summary>
     /// Returns the value if the <see cref="Result{TValue}"/>.<see cref="IsSuccess"/>
     /// otherwise throw an <see cref="ResultFailedException"/>.
     /// This method should be avoided in favor of pure functional composition style.
@@ -191,7 +201,7 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
         get
         {
             if (IsSuccess) throw new ResultSuccessException();
-            return _error;
+            return FailureError;
         }
     }
 
@@ -233,32 +243,32 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
     /// In case of success returns the <paramref name="newValue"/>..
     /// </summary>
     public Result<TNewValue> Map<TNewValue>(TNewValue newValue)
-        => IsSuccess ? newValue : _error!;
+        => IsSuccess ? newValue : FailureError;
 
     /// <summary>
     /// In case of success returns the <paramref name="functor"/> result.
     /// </summary>
     public Result<TNewValue> Map<TNewValue>(Func<TNewValue> functor)
-        => IsSuccess ? functor() : _error!;
+        => IsSuccess ? functor() : FailureError;
 
     /// <inheritdoc cref="Map{TNewValue}(System.Func{TNewValue})"/>
     public async Task<Result<TNewValue>> Map<TNewValue>(Func<Task<TNewValue>> functor)
-        => IsSuccess ? await functor() : _error!;
+        => IsSuccess ? await functor() : FailureError;
 
     /// <summary>
     /// In case of success transform the original value by applying the <paramref name="functor"/>.
     /// </summary>
     public Result<TNewValue> Map<TNewValue>(Func<TValue, TNewValue> functor)
-        => IsSuccess ? functor(_value!) : _error!;
+        => IsSuccess ? functor(_value!) : FailureError;
 
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map``1(System.Func{`0,``0})"/>
     public async Task<Result<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue>> functor)
-        => IsSuccess ? await functor(_value!) : _error!;
+        => IsSuccess ? await functor(_value!) : FailureError;
 
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map``1(System.Func{`0,``0})"/>
     public Result<Unit> Map(Action<TValue> functor)
     {
-        if (IsFailure) return _error!;
+        if (IsFailure) return FailureError;
         functor(_value!);
         return Result.Unit;
     }
@@ -266,7 +276,7 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map``1(System.Func{`0,``0})"/>
     public async Task<Result<Unit>> Map(Func<TValue, Task> functor)
     {
-        if (IsFailure) return new Result<Unit>(_error!);
+        if (IsFailure) return new Result<Unit>(FailureError);
         await functor(_value!);
         return Result.Unit;
     }
@@ -287,7 +297,7 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
     /// <inheritdoc cref="MapError(Monads.Error)"/>
     public Result<TValue> MapError<TNewError>(Func<Error, TNewError> newErrorFunctor)
         where TNewError : Error
-        => IsSuccess ? this : newErrorFunctor(_error!);
+        => IsSuccess ? this : newErrorFunctor(FailureError);
 
     /// <inheritdoc cref="MapError(Monads.Error)"/>
     public async Task<Result<TValue>> MapError<TNewError>(Func<Task<TNewError>> newErrorFunctor)
@@ -297,31 +307,31 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
     /// <inheritdoc cref="MapError(Monads.Error)"/>
     public async Task<Result<TValue>> MapError<TNewError>(Func<Error, Task<TNewError>> newErrorFunctor)
         where TNewError : Error
-        => IsSuccess ? this : await newErrorFunctor(_error!);
+        => IsSuccess ? this : await newErrorFunctor(FailureError);
 
     /// <summary>
     /// In case of success return the <paramref name="newResult"/>.
     /// </summary>
     public Result<TNewValue> Bind<TNewValue>(Result<TNewValue> newResult)
-        => IsSuccess ? newResult : _error!;
+        => IsSuccess ? newResult : FailureError;
 
     /// <summary>
     /// In case of success return the <paramref name="functor"/> result.
     /// </summary>
     public Result<TNewValue> Bind<TNewValue>(Func<Result<TNewValue>> functor)
-        => IsSuccess ? functor() : _error!;
+        => IsSuccess ? functor() : FailureError;
 
     /// <inheritdoc cref="T:Bogoware.Monads.Result`1"/>
     public Task<Result<TNewValue>> Bind<TNewValue>(Func<Task<Result<TNewValue>>> functor)
-        => IsSuccess ? functor() : Task.FromResult(new Result<TNewValue>(_error!));
+        => IsSuccess ? functor() : Task.FromResult(new Result<TNewValue>(FailureError));
 
     /// <inheritdoc cref="T:Bogoware.Monads.Result`1"/>
     public Result<TNewValue> Bind<TNewValue>(Func<TValue, Result<TNewValue>> functor)
-        => IsSuccess ? functor(_value!) : _error!;
+        => IsSuccess ? functor(_value!) : FailureError;
 
     /// <inheritdoc cref="T:Bogoware.Monads.Result`1"/>
     public Task<Result<TNewValue>> Bind<TNewValue>(Func<TValue, Task<Result<TNewValue>>> functor)
-        => IsSuccess ? functor(_value!) : Task.FromResult(new Result<TNewValue>(_error!));
+        => IsSuccess ? functor(_value!) : Task.FromResult(new Result<TNewValue>(FailureError));
 
     /// <summary>
     /// In case of success evaluate the <paramref name="successful"/> functor,  otherwise returns <paramref name="failure"/>.
@@ -335,19 +345,19 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
 
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Match``1(System.Func{`0,``0},``0)"/>
     public TResult Match<TResult>(Func<TValue, TResult> successful, Func<Error, TResult> failure)
-        => IsSuccess ? successful(_value!) : failure(_error!);
+        => IsSuccess ? successful(_value!) : failure(FailureError);
 
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Match``1(System.Func{`0,``0},``0)"/>
     public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> successful, Func<Error, TResult> failure)
-        => IsSuccess ? successful(_value!) : Task.FromResult(failure(_error!));
+        => IsSuccess ? successful(_value!) : Task.FromResult(failure(FailureError));
 
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Match``1(System.Func{`0,``0},``0)"/>
     public Task<TResult> Match<TResult>(Func<TValue, TResult> successful, Func<Error, Task<TResult>> failure)
-        => IsSuccess ? Task.FromResult(successful(_value!)) : failure(_error!);
+        => IsSuccess ? Task.FromResult(successful(_value!)) : failure(FailureError);
 
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Match``1(System.Func{`0,``0},``0)"/>
     public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> successful, Func<Error, Task<TResult>> failure)
-        => IsSuccess ? successful(_value!) : failure(_error!);
+        => IsSuccess ? successful(_value!) : failure(FailureError);
 
     public Result<TValue> RecoverWith(TValue newValue)
         => IsSuccess ? this : newValue;
@@ -356,13 +366,13 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
         => IsSuccess ? this : functor();
 
     public Result<TValue> RecoverWith(Func<Error, TValue> functor)
-        => IsSuccess ? this : functor(_error!);
+        => IsSuccess ? this : functor(FailureError);
 
     public async Task<Result<TValue>> RecoverWith(Func<Task<TValue>> functor)
         => IsSuccess ? this : await functor();
 
     public async Task<Result<TValue>> RecoverWith(Func<Error, Task<TValue>> functor)
-        => IsSuccess ? this : await functor(_error!);
+        => IsSuccess ? this : await functor(FailureError);
 
     /// <summary>
     /// If the <see cref="Result{TValue}"/>.<see cref="IsSuccess"/> is true then evaluate the <paramref name="predicate"/>
@@ -419,14 +429,14 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
     /// </summary>
     public Result<TValue> IfFailure(Action<Error> action)
     {
-        if (IsFailure) action(_error!);
+        if (IsFailure) action(FailureError);
         return this;
     }
 
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.IfFailure(System.Action{Bogoware.Monads.Error})"/>
     public async Task<Result<TValue>> IfFailure(Func<Error, Task> action)
     {
-        if (IsFailure) await action(_error!);
+        if (IsFailure) await action(FailureError);
         return this;
     }
 
