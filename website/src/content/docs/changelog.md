@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [11.5.2] - 2026-12-24
+
+### Fixed
+- An uninitialized `default(Result<T>)` now behaves as a failure with an error of its own, a `LogicError` with the message `The Result is not initialized`:
+  - `Value`, `GetValueOrThrow()` and `ThrowIfFailure()` throw a `ResultFailedException` instead of a `NullReferenceException`
+  - `Error` and `GetErrorOrThrow()` return that error instead of `null`
+  - `Map`, `Bind`, `MapError`, `Match`, `RecoverWith`, `IfFailure` and `AggregateResults` pass that error on instead of `null`
+
 ## [11.5.1] - 2026-12-24
 
 ### Fixed
