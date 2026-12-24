@@ -36,7 +36,7 @@ cd website && pnpm dev                      # Dev server on :4321
 
 - **`rel/prod`** is the production branch
 - Feature branches: `feature/*`, `fix/*`
-- Docs deploy: GitHub Actions on push to `rel/prod` or release published
+- Docs deploy: GitHub Actions on push to `rel/prod`
 
 ## Design Spec & Plans
 
