@@ -29,4 +29,25 @@ public class ResultToStringTests
         var value = Result.Unit;
         value.ToString().Should().Be("Success(Unit)");
     }
+
+    [Fact]
+    public void Uninitialized_toString()
+    {
+        var value = default(Result<string>);
+        value.ToString().Should().Be("Uninitialized<String>()");
+    }
+
+    [Fact]
+    public void Uninitialized_generic_type_toString()
+    {
+        var value = new Result<List<int>>[1];
+        value[0].ToString().Should().Be("Uninitialized<List<Int32>>()");
+    }
+
+    [Fact]
+    public void Uninitialized_in_interpolated_string()
+    {
+        var value = default(Result<Unit>);
+        $"{value}".Should().Be("Uninitialized<Unit>()");
+    }
 }
