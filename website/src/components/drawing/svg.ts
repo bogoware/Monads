@@ -21,10 +21,11 @@ interface LabelOptions {
   readonly strong?: boolean;
   readonly anchor?: 'start' | 'middle' | 'end';
   readonly extra?: string;
+  readonly cls?: string;
 }
 
-export const label = (x: number, y: number, text: string, { strong = false, anchor = 'middle', extra = '' }: LabelOptions = {}): string =>
-  `<text class="fig__t${strong ? ' fig__t--strong' : ''}" x="${round(x)}" y="${round(y)}" text-anchor="${anchor}"${extraOf(extra)}>${escape(text)}</text>`;
+export const label = (x: number, y: number, text: string, { strong = false, anchor = 'middle', extra = '', cls = '' }: LabelOptions = {}): string =>
+  `<text class="fig__t${strong ? ' fig__t--strong' : ''}${cls}" x="${round(x)}" y="${round(y)}" text-anchor="${anchor}"${extraOf(extra)}>${escape(text)}</text>`;
 
 interface FrameOptions {
   readonly width: number;

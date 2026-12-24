@@ -18,22 +18,12 @@ const choices = {
 };
 ---
 
-<div class="railway">
-  <Diagram
-    id="railway"
-    lang="en"
-    title="The two tracks"
-    description="Two parallel tracks. The steps Validate, Bind and Ensure sit on the success track. After each step a switch leads down to the failure track, which runs on to the end and passes under the remaining steps."
-    caption="Once on the failure track, the remaining operations are bypassed."
-    choices={choices}
-    drawing={drawing}
-  />
-</div>
-
-<style>
-  /* What a choice brings forward. The shared diagram writes it on the stage as data-chosen. */
-  .railway :global([data-chosen^='f'] [data-fail]) { opacity: 1; }
-  .railway :global([data-chosen='f0'] [data-sw='0']), .railway :global([data-chosen='f1'] [data-sw='1']), .railway :global([data-chosen='f2'] [data-sw='2']) { opacity: 1; }
-  .railway :global([data-chosen='f0'] [data-st='0']), .railway :global([data-chosen='f1'] [data-st='1']), .railway :global([data-chosen='f2'] [data-st='2']) { fill: var(--line); stroke: var(--line); }
-  .railway :global([data-chosen='f0'] :is([data-st], [data-lbl]):not([data-st='0'], [data-lbl='0'])), .railway :global([data-chosen='f1'] :is([data-st='2'], [data-lbl='2'])) { opacity: .42; }
-</style>
+<Diagram
+  id="railway"
+  lang="en"
+  title="The two tracks"
+  description="Two parallel tracks. The steps Validate, Bind and Ensure sit on the success track. After each step a switch leads down to the failure track, which runs on to the end and passes under the remaining steps."
+  caption="Once on the failure track, the remaining operations are bypassed."
+  choices={choices}
+  drawing={drawing}
+/>
