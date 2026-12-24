@@ -1,0 +1,26 @@
+---
+// The threshold: from the room to the working pages.
+import { ARROW } from '@mrbogomips/components/line';
+import { urlOf } from './links';
+import type { Lang } from './operations';
+import { HOME } from './text';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = HOME[Astro.props.lang].next;
+---
+
+<section class="thr" aria-labelledby="h-thr">
+  <div class="wrap thr__in">
+    <header class="thr__head">
+      <h2 id="h-thr">{t.title}</h2>
+      <p>{t.text}</p>
+      <a class="btn" href={urlOf(t.stops[0]!.path)}>{t.open}<Fragment set:html={ARROW} /></a>
+    </header>
+    <ol class="thr__stops">
+      {t.stops.map(({ title, text, path }) => <li><a href={urlOf(path)}><strong>{title}</strong><span>{text}</span></a></li>)}
+    </ol>
+  </div>
+</section>

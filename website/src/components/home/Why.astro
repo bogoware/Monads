@@ -1,0 +1,31 @@
+---
+// Why: one scene that changes as each paragraph reaches the middle of the screen. Without scripts it is in its last state.
+import { whyScene } from './figures';
+import type { Lang } from './operations';
+import { HOME } from './text';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = HOME[Astro.props.lang].why;
+---
+
+<section class="why on-wall" id="why" data-why data-step="4" aria-labelledby="h-why">
+  <div class="wrap why__in">
+    <div class="why__stage">
+      <p class="why__sig" aria-hidden="true" translate="no"><code data-ret="a">User GetUser(int id)</code><code data-ret="b"><b>Result&lt;User&gt;</b> GetUser(int id)</code></p>
+      <Fragment set:html={whyScene(t.scene)} />
+      <ol class="why__ticks" aria-hidden="true">{t.steps.map(() => <li></li>)}</ol>
+    </div>
+    <div class="why__steps">
+      <h2 id="h-why" class="vh">{t.title}</h2>
+      {t.steps.map(({ title, html }, i) => (
+        <div class="why__step" data-why-step={i + 1}>
+          <p class="why__big">{title}</p>
+          <p set:html={html} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

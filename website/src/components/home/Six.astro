@@ -1,0 +1,26 @@
+---
+// Six capabilities on one line that runs down the page without a break.
+import { sixFigures } from './figures';
+import type { Lang } from './operations';
+import { HOME } from './text';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = HOME[Astro.props.lang].six;
+---
+
+<section class="six on-wall" aria-labelledby="h-six">
+  <div class="wrap six__in">
+    <header class="dh-head dh-head--side"><h2 id="h-six">{t.title}</h2><p>{t.text}</p></header>
+    <ol class="six__list">
+      {t.items.map(({ title, text }, i) => (
+        <li class:list={['six__row', i === t.items.length - 1 && 'six__row--last']}>
+          <div class="six__fig" aria-hidden="true" set:html={sixFigures[i]} />
+          <div class="six__text"><h3 id={`six-${i + 1}`}>{title}</h3><p>{text}</p></div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

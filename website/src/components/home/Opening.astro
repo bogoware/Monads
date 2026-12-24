@@ -1,0 +1,38 @@
+---
+// The room: what the library is, how to install it, and a pipeline whose steps the reader can make fail.
+import Command from '@mrbogomips/components/line/Command.astro';
+import Icon from '@mrbogomips/components/line/Icon.astro';
+import { HERO_STEPS, heroRail } from './figures';
+import { INSTALL, NUGET_URL, urlOf } from './links';
+import type { Lang } from './operations';
+import { HOME } from './text';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].opening;
+---
+
+<section class="dh-open on-wall" aria-labelledby="_top">
+  <div class="wrap dh-open__in">
+    <h1 class="dh-open__name" id="_top" data-page-title>Monads</h1>
+    <p class="dh-open__tag">{t.tagline}</p>
+    <div class="dh-open__side">
+      <p set:html={t.leadHtml} />
+      <Command lang={lang} command={INSTALL} />
+      <p class="dh-open__meta"><a href={NUGET_URL}>{t.nuget}<Icon name="out" /></a><span>{t.platforms}</span><a href={urlOf('changelog/')}>{t.changelog}</a></p>
+    </div>
+  </div>
+  <div class="dh-open__rail" data-rail data-rail-hero>
+    <Fragment set:html={heroRail(t)} />
+    <div class="wrap dh-open__ctl" data-parity-ignore>
+      <p><span class="vh">{t.makeFail}</span>{t.press}</p>
+      <div class="pick" role="group" aria-label={t.choose}>
+        <button type="button" data-fail="ok" aria-pressed="true">{t.nothingFails}</button>
+        {HERO_STEPS.map((step, i) => <button type="button" data-fail={`f${i}`} aria-pressed="false">{step.label}</button>)}
+      </div>
+    </div>
+  </div>
+</section>
