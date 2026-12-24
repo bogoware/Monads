@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - rel/prod
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
