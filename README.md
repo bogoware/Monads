@@ -23,6 +23,7 @@ _A functional programming library for C# providing `Result<T>` and `Maybe<T>` mo
   - [Converting to Result&lt;T&gt;](#converting-maybet-to-resultt)
 - [Working with Collections](#working-with-collections)
   - [IEnumerable&lt;Maybe&lt;T&gt;&gt; Extensions](#manipulating-ienumerablemaybet)
+  - [IAsyncEnumerable&lt;Maybe&lt;T&gt;&gt; Extensions](#manipulating-iasyncenumerablemaybet)
   - [IEnumerable&lt;Result&lt;T&gt;&gt; Extensions](#manipulating-ienumerableresultt)
 - [Error Types and Management](#error-types-and-management)
   - [Built-in Error Types](#built-in-error-types)
@@ -510,6 +511,26 @@ var longNames = names.WhereNot(n => n.Length <= 3); // Maybe<string>[] with Some
 var allHaveValues = names.AllSome(); // false (contains None)
 var allEmpty = names.AllNone(); // false (contains Some values)
 ```
+
+### Manipulating `IAsyncEnumerable<Maybe<T>>`
+
+Use the same operations on an asynchronous stream of optional values. The stream stays lazy and keeps the original order.
+`MapEach` and `BindEach` preserve `None` entries. `Where`, `WhereNot` and `SelectValues` discard them.
+
+```csharp
+static async Task PrintNames(IAsyncEnumerable<Maybe<string>> names, CancellationToken cancellationToken)
+{
+    var trimmed = names.MapEach(name => name.Trim()).Where(name => name.Length > 0);
+    await foreach (var name in trimmed.SelectValues().WithCancellation(cancellationToken))
+    {
+        Console.WriteLine(name);
+    }
+}
+```
+
+Use `MatchEach` to supply a fallback for missing values. The predicates `AllSome`, `AllNone`, `AnySome` and `AnyNone`
+stop reading as soon as they know the result, for example `await names.AnyNone(cancellationToken)`.
+If a filter could match several overloads, specify the value type in the lambda, as in `names.Where((string _) => true)`.
 
 ### Manipulating `IEnumerable<Result<T>>`
 
