@@ -44,7 +44,17 @@ To be released as 12.0.0. See *Migrating from 11* at the end of this entry.
 - The message of `MaybeNoneException` is `The Maybe is None`
 
 ### Migrating from 11
-- `if (maybe.Value is { } value)` becomes `if (maybe.IsSome)`, or `Match`, `IfSome` or `GetValue`
+**Check every `.Value` of a `Maybe<T>` first.** From 9.3.0 to 11 it returned `null` on a `None`, so a null check on it still compiles, but now throws a `MaybeNoneException` when the `Maybe` is empty. Say what to do in both cases instead of extracting the value:
+
+| Instead of | Write |
+|---|---|
+| `maybe.Value ?? "default"` | `maybe.GetValue("default")` |
+| `maybe.Value?.Length` | `maybe.Map(s => s.Length)` |
+| `if (maybe.Value is { } value) Use(value);` | `maybe.IfSome(value => Use(value))` |
+| `maybe.Value is null ? "none" : maybe.Value` | `maybe.Match(value => value, "none")` |
+
+The other changes:
+
 - `value.Where(...)` on a single value becomes `value.SomeIf(...)`, and `WhereNot` becomes `SomeUnless`; a call on a sequence now reaches LINQ. Look for `Where` on a `string` first: it compiles, but it now filters the characters
 - `task.Map(() => error)`, which changed the error of a `Task<Result<T>>`, no longer compiles: use `MapError`
 - `maybes.Where(m => m == Maybe.Some(1))` on a sequence of `Maybe<int>` is now ambiguous, as it was for reference types: write the type, `(Maybe<int> m) => ...`

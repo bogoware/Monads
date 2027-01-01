@@ -100,6 +100,18 @@ var result = maybe
     .Bind(ValidateValue);
 ```
 
+## Avoid extracting the value
+
+`Value` and `GetValueOrThrow()` throw a `MaybeNoneException` on a `None`. Prefer the operations that say what happens in
+both cases:
+
+| Instead of | Write |
+|---|---|
+| `maybe.Value ?? "default"` | `maybe.GetValue("default")` |
+| `maybe.Value?.Length` | `maybe.Map(s => s.Length)` |
+| `if (maybe.Value is { } value) Use(value);` | `maybe.IfSome(value => Use(value))` |
+| `maybe.Value is null ? "none" : maybe.Value` | `maybe.Match(value => value, "none")` |
+
 ## See Also
 
 <LinkCard title={'Result&lt;T&gt; Monad'} description="Model operations that can fail with Result" href="/Monads/concepts/result-monad/" />

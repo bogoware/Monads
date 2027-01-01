@@ -62,7 +62,8 @@ public bool IsNone { get; }
 ### **Value**
 
 Gets the value if the maybe is some, otherwise throws a [MaybeNoneException](/Monads/api/bogowaremonadsmaybenoneexception/).
- This property should be avoided in favor of pure functional composition style.
+ This property is unsafe: prefer `Match`, `Map`, `IfSome` or `GetValue`, which say what
+ happens on a `None`.
 
 ```csharp
 public TValue Value { get; }

@@ -75,7 +75,8 @@ public readonly struct Maybe<TValue> : IMaybe<TValue>, IEquatable<Maybe<TValue>>
 
     /// <summary>
     /// Gets the value if the maybe is some, otherwise throws a <see cref="MaybeNoneException"/>.
-    /// This property should be avoided in favor of pure functional composition style.
+    /// This property is unsafe: prefer <c>Match</c>, <c>Map</c>, <c>IfSome</c> or <c>GetValue</c>, which say what
+    /// happens on a <c>None</c>.
     /// </summary>
     /// <exception cref="MaybeNoneException">The maybe is none.</exception>
     public TValue Value => IsSome ? _value! : throw new MaybeNoneException();
