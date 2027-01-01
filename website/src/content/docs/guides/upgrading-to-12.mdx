@@ -285,6 +285,7 @@ The arguments have one name for each idea. This matters only if your code writes
 | `MatchEach` on results | `mapSuccesses`, `mapFailures` or `failure` | `success`, `failure` |
 | `MatchEach` on maybes | `mapSuccesses`, `none` | `value`, `none` |
 | `Map`, `Bind`, `MapEach`, `BindEach` | `functor` | `map` |
+| `Map` and `Bind` with a value that is ready | `newValue`, `newResult` | `value`, `next` |
 | `RecoverWith` | `functor` or `newValue` | `value` |
 | `MapError` | `newError` or `newErrorFunctor` | `error` or `map` |
 | `MapToResult` | `errorFunc` | `error` |

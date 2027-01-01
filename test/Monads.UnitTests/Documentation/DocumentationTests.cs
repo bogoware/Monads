@@ -114,7 +114,7 @@ public partial class DocumentationTests
     [GeneratedRegex(@"\$\{\w+\}")]
     private static partial Regex Placeholder();
 
-    [GeneratedRegex(@"```(cs|c#|C#)\b")]
+    [GeneratedRegex(@"```(cs|c#|C#)(?!\w)")]
     private static partial Regex OtherFence();
 
     [GeneratedRegex(@"(?<before>[^\n]*)\n(?<indent> *)```csharp[^\n]*\n(?<code>.*?)\n *```", RegexOptions.Singleline)]
