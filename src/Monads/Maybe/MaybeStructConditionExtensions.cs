@@ -6,15 +6,16 @@ namespace Bogoware.Monads;
 /// </summary>
 public static class MaybeStructConditionExtensions
 {
-    /// <summary>
-    /// Returns <c>Some</c> if the value satisfies the predicate, otherwise <c>None</c>.
-    /// </summary>
-    public static Maybe<TValue> SomeIf<TValue>(this TValue value, Func<TValue, bool> predicate) where TValue : struct
-        => predicate(value) ? new(value) : Maybe<TValue>.None;
+    extension<TValue>(TValue value) where TValue : struct
+    {
+        /// <summary>
+        /// Returns <c>Some</c> if the value satisfies the predicate, otherwise <c>None</c>.
+        /// </summary>
+        public Maybe<TValue> SomeIf(Func<TValue, bool> predicate) => predicate(value) ? new(value) : default;
 
-    /// <summary>
-    /// Returns <c>Some</c> if the value does not satisfy the predicate, otherwise <c>None</c>.
-    /// </summary>
-    public static Maybe<TValue> SomeUnless<TValue>(this TValue value, Func<TValue, bool> predicate) where TValue : struct
-        => predicate(value) ? Maybe<TValue>.None : new(value);
+        /// <summary>
+        /// Returns <c>Some</c> if the value does not satisfy the predicate, otherwise <c>None</c>.
+        /// </summary>
+        public Maybe<TValue> SomeUnless(Func<TValue, bool> predicate) => predicate(value) ? default : new(value);
+    }
 }

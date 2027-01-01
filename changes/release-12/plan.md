@@ -28,6 +28,15 @@ updates the changelog and the upgrade guide.
   `default` and of `null`, and no bytes allocated by a match.
 - 1.6 The monad laws hold. Proof: the property tests pass.
 
+## Increment 2
+- 2.1 Every operation has the names and the forms of the design, `Match` included. Proof: new calls of the binding matrix,
+  the lost tasks among them, fail before and pass after, also with the C# 14 compiler.
+- 2.2 `Try` lets the cancellation of its token through, and no error is lost (`ThrowIfFailure`, `Try` with `null`).
+  Proof: a test for each.
+- 2.3 A LINQ query works on tasks, and on a value together with a task. Proof: tests against the chain of `Bind`.
+- 2.4 `Maybe` is read and written by `System.Text.Json`, `Result` is refused. Proof: tests on .NET 10 and .NET 11.
+- 2.5 One test covers the forms of each operation. Proof: coverage is not lower than before, with fewer lines.
+
 ## Constraints
 - Targets net10.0 and net11.0; C# 15 (owner, 2027-01-01).
 - No runtime dependency (requirements.md).

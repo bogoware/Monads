@@ -9,29 +9,23 @@ namespace Bogoware.Monads;
 
 public static class Maybe
 {
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Maybe<T> From<T>(T? value) => new(value);
 
     /// <summary>
     /// Lifts a nullable value type: <c>null</c> becomes <c>None</c>.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Maybe<T> From<T>(T? value) where T : struct => value.HasValue ? new(value.Value) : Maybe<T>.None;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Maybe<T> From<T>(Maybe<T> maybe) => new(maybe);
 
     /// <summary>
     /// Creates a <c>Some</c>. A <c>null</c> becomes <c>None</c>, as everywhere in the library.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Maybe<T> Some<T>(T? value) => new(value);
 
     /// <inheritdoc cref="Some{T}(T)"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Maybe<T> Some<T>(T? value) where T : struct => From(value);
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Maybe<T> Some<T>(Maybe<T> maybe)
     {
         if (maybe.IsNone) throw new MaybeNoneException();
@@ -39,10 +33,8 @@ public static class Maybe
         return new(maybe);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Maybe<T> None<T>() => Maybe<T>.None;
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Maybe<Unit> None() => Maybe<Unit>.None;
 }
 
@@ -59,6 +51,9 @@ public static class Maybe
 public readonly partial struct Maybe<TValue> : IMaybe, IEquatable<Maybe<TValue>>, Maybe<TValue>.IUnionMembers
 {
     private readonly TValue? _value;
+
+    /// <summary>The value, meaningful only on a <c>Some</c>.</summary>
+    internal TValue SomeValue => _value!;
 
     /// <summary>
     /// Is <c>true</c> if the maybe is some, otherwise <c>false</c>.
@@ -93,112 +88,137 @@ public readonly partial struct Maybe<TValue> : IMaybe, IEquatable<Maybe<TValue>>
 
     /// <summary>Maps the value to a new one; <c>null</c> becomes <c>None</c>.</summary>
     public Maybe<TNewValue> Map<TNewValue>(Func<TValue, TNewValue?> map)
-        => IsSome ? Maybe.From(map(_value!)) : Maybe<TNewValue>.None;
+        => IsSome ? Maybe.From(map(_value!)) : default;
 
     /// <summary>Maps the value to a new one; <c>null</c> becomes <c>None</c>.</summary>
+    [OverloadResolutionPriority(1)]
     public async Task<Maybe<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue?>> map)
-        => IsSome ? Maybe.From(await map(_value!)) : Maybe<TNewValue>.None;
+        => IsSome ? Maybe.From(await map(_value!)) : default;
+
+    /// <summary>Maps the value to a new one; <c>null</c> becomes <c>None</c>.</summary>
+    public async Task<Maybe<TNewValue>> Map<TNewValue>(Func<TValue, ValueTask<TNewValue?>> map)
+        => IsSome ? Maybe.From(await map(_value!)) : default;
 
     /// <summary>Maps the value to a new one; <c>null</c> becomes <c>None</c>.</summary>
     public Maybe<TNewValue> Map<TNewValue>(Func<TValue, TNewValue?> map) where TNewValue : struct
-        => IsSome ? Maybe.From(map(_value!)) : Maybe<TNewValue>.None;
+        => IsSome ? Maybe.From(map(_value!)) : default;
 
     /// <summary>Maps the value to a new one; <c>null</c> becomes <c>None</c>.</summary>
+    [OverloadResolutionPriority(1)]
     public async Task<Maybe<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue?>> map) where TNewValue : struct
-        => IsSome ? Maybe.From(await map(_value!)) : Maybe<TNewValue>.None;
+        => IsSome ? Maybe.From(await map(_value!)) : default;
+
+    /// <summary>Maps the value to a new one; <c>null</c> becomes <c>None</c>.</summary>
+    public async Task<Maybe<TNewValue>> Map<TNewValue>(Func<TValue, ValueTask<TNewValue?>> map) where TNewValue : struct
+        => IsSome ? Maybe.From(await map(_value!)) : default;
 
     /// <summary>Runs the action on <c>Some</c>, and returns <c>Some(Unit)</c>; <c>None</c> stays <c>None</c>.</summary>
     public Maybe<Unit> Map(Action<TValue> action)
     {
-        if (IsNone) return Maybe<Unit>.None;
+        if (IsNone) return default;
         action(_value!);
-        return Maybe.Some(Unit.Instance);
+        return Unit.Instance;
     }
 
     /// <summary>Runs the action on <c>Some</c>, and returns <c>Some(Unit)</c>; <c>None</c> stays <c>None</c>.</summary>
+    [OverloadResolutionPriority(1)]
     public async Task<Maybe<Unit>> Map(Func<TValue, Task> action)
     {
-        if (IsNone) return Maybe<Unit>.None;
+        if (IsNone) return default;
         await action(_value!);
-        return Maybe.Some(Unit.Instance);
+        return Unit.Instance;
     }
 
-    /// <summary>
-    /// Bind the maybe and, possibly, to a new one.
-    /// </summary> 
+    /// <summary>Runs the action on <c>Some</c>, and returns <c>Some(Unit)</c>; <c>None</c> stays <c>None</c>.</summary>
+    public async Task<Maybe<Unit>> Map(Func<TValue, ValueTask> action)
+    {
+        if (IsNone) return default;
+        await action(_value!);
+        return Unit.Instance;
+    }
+
+    /// <summary>Goes on with the operation that gives another <see cref="Maybe{T}"/>, if there is a value.</summary>
     public Maybe<TNewValue> Bind<TNewValue>(Func<TValue, Maybe<TNewValue>> map)
-        => IsSome ? map(_value!) : Maybe<TNewValue>.None;
+        => IsSome ? map(_value!) : default;
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.Bind``1(System.Func{`0,Bogoware.Monads.Maybe{``0}})"/>
+    /// <summary>Goes on with the operation that gives another <see cref="Maybe{T}"/>, if there is a value.</summary>
     public Task<Maybe<TNewValue>> Bind<TNewValue>(Func<TValue, Task<Maybe<TNewValue>>> map)
-        => IsSome ? map(_value!) : Task.FromResult(Maybe<TNewValue>.None);
+        => IsSome ? map(_value!) : Task.FromResult(default(Maybe<TNewValue>));
 
-    /// <summary>
-    /// Maps a new value for both state of a <see cref="Maybe{T}"/> 
-    /// </summary>
-    public TResult Match<TResult>(Func<TValue, TResult> mapValue, TResult none)
-        => IsSome ? mapValue(_value!) : none;
+    /// <summary>Gives the result of the first function on the value, or the second argument if there is none.</summary>
+    public TResult Match<TResult>(Func<TValue, TResult> value, TResult none)
+        => IsSome ? value(_value!) : none;
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.Match``1(System.Func{`0,``0},``0)"/>
-    public TResult Match<TResult>(Func<TValue, TResult> mapValue, Func<TResult> none)
-        => IsSome ? mapValue(_value!) : none();
+    /// <summary>Gives the result of the first function on the value, or the second argument if there is none.</summary>
+    public TResult Match<TResult>(Func<TValue, TResult> value, Func<TResult> none)
+        => IsSome ? value(_value!) : none();
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.Match``1(System.Func{`0,``0},``0)"/>
-    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> mapValue, TResult none)
-        => IsSome ? mapValue(_value!) : Task.FromResult(none);
+    /// <summary>Gives the result of the first function on the value, or the second argument if there is none.</summary>
+    public Task<TResult> Match<TResult>(Func<TValue, TResult> value, Func<Task<TResult>> none)
+        => IsSome ? Task.FromResult(value(_value!)) : none();
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.Match``1(System.Func{`0,``0},``0)"/>
-    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> mapValue, Func<TResult> none)
-        => IsSome ? mapValue(_value!) : Task.FromResult(none());
+    /// <summary>Gives the result of the first function on the value, or the second argument if there is none.</summary>
+    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> value, TResult none)
+        => IsSome ? value(_value!) : Task.FromResult(none);
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.Match``1(System.Func{`0,``0},``0)"/>
-    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> mapValue, Func<Task<TResult>> none)
-        => IsSome ? mapValue(_value!) : none();
+    /// <summary>Gives the result of the first function on the value, or the second argument if there is none.</summary>
+    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> value, Func<TResult> none)
+        => IsSome ? value(_value!) : Task.FromResult(none());
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.Match``1(System.Func{`0,``0},``0)"/>
-    public Task<TResult> Match<TResult>(Func<TValue, TResult> mapValue, Func<Task<TResult>> none)
-        => IsSome ? Task.FromResult(mapValue(_value!)) : none();
+    /// <summary>Gives the result of the first function on the value, or the second argument if there is none.</summary>
+    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> value, Func<Task<TResult>> none)
+        => IsSome ? value(_value!) : none();
 
-    /// <summary>
-    /// Execute the action if the <see cref="Maybe{T}"/> is <c>Some</c>.
-    /// </summary>
+    /// <summary>Runs the action if there is a value, and returns the same <see cref="Maybe{T}"/>.</summary>
     public Maybe<TValue> OnSome(Action<TValue> action)
     {
         if (IsSome) action(_value!);
         return this;
     }
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.OnSome(System.Action{`0})"/>
+    /// <summary>Runs the action if there is a value, and returns the same <see cref="Maybe{T}"/>.</summary>
+    [OverloadResolutionPriority(1)]
     public async Task<Maybe<TValue>> OnSome(Func<TValue, Task> action)
     {
         if (IsSome) await action(_value!);
         return this;
     }
 
-    /// <summary>
-    /// Retrieve the value if present or return the <c>defaultValue</c> if missing.
-    /// </summary>
-    public TValue GetValue(TValue defaultValue)
+    /// <summary>Runs the action if there is a value, and returns the same <see cref="Maybe{T}"/>.</summary>
+    public async Task<Maybe<TValue>> OnSome(Func<TValue, ValueTask> action)
     {
-        if (defaultValue is null) throw new ArgumentNullException(nameof(defaultValue));
-
-        return IsSome ? _value! : defaultValue;
+        if (IsSome) await action(_value!);
+        return this;
     }
 
-    /// <inheritdoc cref="GetValue(TValue)"/>
-    public TValue GetValue(Func<TValue> defaultValue)
+    /// <summary>Runs the action in both cases, and returns the same <see cref="Maybe{T}"/>.</summary>
+    public Maybe<TValue> OnEither(Action<Maybe<TValue>> action)
     {
-        ArgumentNullException.ThrowIfNull(defaultValue);
-
-        return IsSome ? _value! : defaultValue();
+        action(this);
+        return this;
     }
 
-    /// <inheritdoc cref="GetValue(TValue)"/>
-    public async Task<TValue> GetValue(Func<Task<TValue>> defaultValue)
+    /// <summary>Runs the action in both cases, and returns the same <see cref="Maybe{T}"/>.</summary>
+    [OverloadResolutionPriority(1)]
+    public async Task<Maybe<TValue>> OnEither(Func<Maybe<TValue>, Task> action)
     {
-        ArgumentNullException.ThrowIfNull(defaultValue);
-        return IsSome ? _value! : await defaultValue();
+        await action(this);
+        return this;
     }
+
+    /// <summary>Runs the action in both cases, and returns the same <see cref="Maybe{T}"/>.</summary>
+    public async Task<Maybe<TValue>> OnEither(Func<Maybe<TValue>, ValueTask> action)
+    {
+        await action(this);
+        return this;
+    }
+
+    /// <summary>Tells if there is a value and it satisfies the predicate.</summary>
+    public bool Satisfy(Func<TValue, bool> predicate) => IsSome && predicate(_value!);
+
+    /// <summary>Tells if there is a value and it satisfies the predicate.</summary>
+    public Task<bool> Satisfy(Func<TValue, Task<bool>> predicate)
+        => IsSome ? predicate(_value!) : Task.FromResult(false);
 
     /// <summary>
     /// Returns the value as a <typeparamref name="TNewValue"/> if it is one, be it a derived type, a base type
@@ -215,8 +235,7 @@ public readonly partial struct Maybe<TValue> : IMaybe, IEquatable<Maybe<TValue>>
 
     public bool Equals(Maybe<TValue> other)
     {
-        if (IsSome) return other.IsSome && _value!.Equals(other._value);
-        return other.IsNone;
+        return IsSome == other.IsSome && EqualityComparer<TValue?>.Default.Equals(_value, other._value);
     }
 
     public override int GetHashCode() => _value?.GetHashCode() ?? 0;

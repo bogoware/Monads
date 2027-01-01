@@ -39,6 +39,8 @@ internal static class SnippetBinder
             static Task<Maybe<string>> maybeTask = null!;
             static Result<int> result;
             static Task<Result<int>> resultTask = null!;
+            static Result<string> resultText;
+            static List<Result<int>> results = null!;
             static int? nullableInt = null;
             static string? nullableString = null;
 

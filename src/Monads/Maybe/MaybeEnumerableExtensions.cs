@@ -1,113 +1,65 @@
-using System.Runtime.CompilerServices;
-
-// ReSharper disable MemberCanBePrivate.Global
-
 namespace Bogoware.Monads;
 
+/// <summary>The operations on a sequence of <see cref="Maybe{T}"/>s.</summary>
 public static class MaybeEnumerableExtensions
 {
-    /// <summary>
-    /// Determines if all <see cref="Maybe{T}"/>s of a sequence are <c>Some</c>s.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AllSome(this IEnumerable<IMaybe> maybes)
-        => maybes.All(m => m.IsSome);
+    extension<TValue>(IEnumerable<Maybe<TValue>> maybes)
+    {
+        /// <summary>Takes the values out, and drops the <c>None</c>s.</summary>
+        public IEnumerable<TValue> SelectValues()
+            => Enumerable.Where(maybes, maybe => maybe.IsSome).Select(maybe => maybe.SomeValue);
 
-    /// <inheritdoc cref="AllSome"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AllSome<TValue>(this IEnumerable<Maybe<TValue>> maybes)
-        => maybes.All(m => m.IsSome);
+        /// <summary>Maps the values to new ones; <c>null</c> becomes <c>None</c>.</summary>
+        public IEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, TNewValue?> map) => maybes.Select(maybe => maybe.Map(map));
 
-    /// <summary>
-    /// Determines if all <see cref="Maybe{T}"/>s of a sequence are <c>None</c>s.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AllNone(this IEnumerable<IMaybe> maybes)
-        => maybes.All(m => m.IsNone);
+        /// <summary>Maps the values to new ones; <c>null</c> becomes <c>None</c>.</summary>
+        public IEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, TNewValue?> map) where TNewValue : struct
+            => maybes.Select(maybe => maybe.Map(map));
 
-    /// <inheritdoc cref="AllNone"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AllNone<TValue>(this IEnumerable<Maybe<TValue>> maybes)
-        => maybes.All(m => m.IsNone);
+        /// <summary>Goes on from each value with the operation that gives another <see cref="Maybe{T}"/>; a <c>None</c> stays so.</summary>
+        public IEnumerable<Maybe<TNewValue>> BindEach<TNewValue>(Func<TValue, Maybe<TNewValue>> map)
+            => maybes.Select(maybe => maybe.Bind(map));
 
-    /// <summary>
-    /// Determines if any <see cref="Maybe{T}"/> of a sequence is <c>Some</c>.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AnySome(this IEnumerable<IMaybe> maybes)
-        => maybes.Any(m => m.IsSome);
+        /// <summary>Gives the result of the function on each value, or the second argument where there is none.</summary>
+        public IEnumerable<TResult> MatchEach<TResult>(Func<TValue, TResult> value, TResult none)
+            => maybes.Select(maybe => maybe.Match(value, none));
 
-    /// <inheritdoc cref="AnySome"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AnySome<TValue>(this IEnumerable<Maybe<TValue>> maybes)
-        => maybes.Any(m => m.IsSome);
+        /// <summary>Keeps the values that satisfy the predicate, and drops the <c>None</c>s.</summary>
+        public IEnumerable<Maybe<TValue>> Where(Func<TValue, bool> predicate)
+            => Enumerable.Where(maybes, maybe => maybe.Satisfy(predicate));
 
-    /// <summary>
-    /// Determines if any <see cref="Maybe{T}"/> of a sequence is <c>None</c>.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AnyNone(this IEnumerable<IMaybe> maybes)
-        => maybes.Any(m => m.IsNone);
+        /// <summary>Keeps the values that do not satisfy the predicate, and drops the <c>None</c>s.</summary>
+        public IEnumerable<Maybe<TValue>> WhereNot(Func<TValue, bool> predicate)
+            => Enumerable.Where(maybes, maybe => maybe.IsSome && !predicate(maybe.SomeValue));
+    }
 
-    /// <inheritdoc cref="AnyNone"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AnyNone<TValue>(this IEnumerable<Maybe<TValue>> maybes) => maybes.Any(m => m.IsNone);
+    extension(IEnumerable<IMaybe> maybes)
+    {
+        /// <summary>Tells if every element has a value.</summary>
+        public bool AllSome() => maybes.All(m => m.IsSome);
 
-    /// <summary>
-    /// Extract values from <see cref="Maybe{T}"/>s.
-    /// <c>None</c>s are discarded.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static IEnumerable<TValue> SelectValues<TValue>(this IEnumerable<Maybe<TValue>> maybes)
-        => Enumerable.Where(maybes, m => m.IsSome).Select(m => m.GetValueOrThrow());
+        /// <summary>Tells if no element has a value.</summary>
+        public bool AllNone() => maybes.All(m => m.IsNone);
 
-    /// <summary>
-    /// Bind values via the functor.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static IEnumerable<Maybe<TNewValue>> BindEach<TValue, TNewValue>(
-        this IEnumerable<Maybe<TValue>> maybes, Func<TValue, Maybe<TNewValue>> functor)
-        => maybes.Select(m => m.Bind(functor));
+        /// <summary>Tells if at least one element has a value.</summary>
+        public bool AnySome() => maybes.Any(m => m.IsSome);
 
-    /// <summary>
-    /// Maps values via the functor.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static IEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(
-        this IEnumerable<Maybe<TValue>> maybes, Func<TValue, TNewValue?> functor)
-        => maybes.Select(m => m.Map(functor));
+        /// <summary>Tells if at least one element has no value.</summary>
+        public bool AnyNone() => maybes.Any(m => m.IsNone);
+    }
 
-    /// <inheritdoc cref="MapEach{TValue,TNewValue}(IEnumerable{Maybe{TValue}},Func{TValue,TNewValue})"/>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static IEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(
-        this IEnumerable<Maybe<TValue>> maybes, Func<TValue, TNewValue?> functor) where TNewValue : struct
-        => maybes.Select(m => m.Map(functor));
+    extension<TValue>(IEnumerable<Maybe<TValue>> maybes)
+    {
+        /// <summary>Tells if every element has a value.</summary>
+        public bool AllSome() => maybes.All(m => m.IsSome);
 
-    /// <summary>
-    /// Matches maybes via the two functors.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static IEnumerable<TResult> MatchEach<TValue, TResult>(
-        this IEnumerable<Maybe<TValue>> maybes,
-        Func<TValue, TResult> mapSuccesses,
-        TResult none)
-        => maybes.Select(maybe => maybe.Match(mapSuccesses, none));
+        /// <summary>Tells if no element has a value.</summary>
+        public bool AllNone() => maybes.All(m => m.IsNone);
 
-    /// <summary>
-    /// Filters <c>Some</c>s via the predicate.
-    /// <c>None</c>s are discarded.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static IEnumerable<Maybe<TValue>> Where<TValue>(
-        this IEnumerable<Maybe<TValue>> maybes, Func<TValue, bool> predicate)
-        => maybes.SelectValues().Where(predicate).Select(v => new Maybe<TValue>(v));
+        /// <summary>Tells if at least one element has a value.</summary>
+        public bool AnySome() => maybes.Any(m => m.IsSome);
 
-    /// <summary>
-    /// Filters <c>Some</c>s via negated predicate.
-    /// <c>None</c>s are discarded.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static IEnumerable<Maybe<TValue>> WhereNot<TValue>(
-        this IEnumerable<Maybe<TValue>> maybes, Func<TValue, bool> predicate)
-        => maybes.SelectValues().Where(v => !predicate(v)).Select(v => new Maybe<TValue>(v));
+        /// <summary>Tells if at least one element has no value.</summary>
+        public bool AnyNone() => maybes.Any(m => m.IsNone);
+    }
 }

@@ -113,9 +113,9 @@ public class UnionTests
     {
         string? missing = null;
 
-        Result.Execute(() => missing).GetErrorOrThrow().Should().BeOfType<RuntimeError>();
-        (await Result.Execute(() => Task.FromResult(missing))).GetErrorOrThrow().Should().BeOfType<RuntimeError>();
-        (await Result.Execute(() => ValueTask.FromResult(missing))).GetErrorOrThrow().Should().BeOfType<RuntimeError>();
+        Result.Try(() => missing).GetErrorOrThrow().Should().BeOfType<RuntimeError>();
+        (await Result.Try(() => Task.FromResult(missing))).GetErrorOrThrow().Should().BeOfType<RuntimeError>();
+        (await Result.Try(() => ValueTask.FromResult(missing))).GetErrorOrThrow().Should().BeOfType<RuntimeError>();
     }
 
     [Fact]
