@@ -25,21 +25,25 @@ public static class Books
         Console.WriteLine(mathematicalTables.GetPrintableTitle());
 
 
-        IEnumerable<string> none =
+        Maybe<string> none =
             from b in bourbaki.Surname
             from e in euler.Surname
             select $"{b} {e}";
 
-        Debug.Assert(!none.Any());
+        Debug.Assert(none.IsNone);
 
-        IEnumerable<string> superMather =
+        Maybe<string> superMather =
             from b in erdos.Surname
             from e in euler.Surname
             select $"{b} {e}";
 
-        Debug.Assert(superMather.Count() == 1);
+        Debug.Assert(superMather.IsSome);
 
-        Console.WriteLine($"Super Mathematician: {superMather.First()}");
+        Console.WriteLine(superMather switch
+        {
+            string name => $"Super Mathematician: {name}",
+            None => "No Super Mathematician"
+        });
 
 
         // Processing a list of Maybe<>s

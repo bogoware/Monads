@@ -35,7 +35,7 @@ public class ResultMapActionTests
     {
         var task = Task.FromResult(Result.Failure<int>("failed"));
 
-        (await task.MapError(e => new LogicError(e.Message + "!"))).Error!.Message.Should().Be("failed!");
-        (await task.MapError(() => new LogicError("new"))).Error!.Message.Should().Be("new");
+        (await task.MapError(e => new LogicError(e.Message + "!"))).GetErrorOrThrow().Message.Should().Be("failed!");
+        (await task.MapError(() => new LogicError("new"))).GetErrorOrThrow().Message.Should().Be("new");
     }
 }

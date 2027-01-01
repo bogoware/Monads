@@ -63,7 +63,7 @@ public class MaybeExtensionsTests
             yield return new(reads);
         }
 
-        Source().ToMaybe().Should().Equal(new Value(1));
+        Source().ToMaybe().Should().Be(Maybe.Some(new Value(1)));
         reads.Should().Be(1);
     }
 

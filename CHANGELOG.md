@@ -10,22 +10,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/Monads/guides/upgrading-to-12/) says what to change, and which changes the compiler does not report.
 
 ### Added
+- `Result<T>` and `Maybe<T>` are C# 15 unions: a `switch` takes the value out, and the compiler reports a case you forgot. `result switch { int value => ..., Error error => ... }`, `maybe switch { string value => ..., None => ... }`. It allocates no memory, for a value type too
+- `None`, a type of its own: `None.Instance` converts to every `Maybe<T>`
+- `AggregateError` is built with a collection expression: `[with("Invalid order"), first, second]`
+- A LINQ query on a `Maybe<T>` gives a `Maybe`, and one on a `Result<T>` gives a `Result` that keeps the error
 - Operations on `IAsyncEnumerable<Maybe<T>>`: `MapEach`, `BindEach`, `MatchEach`, `Where`, `WhereNot`, `SelectValues`, `AllSome`, `AllNone`, `AnySome` and `AnyNone`. Those that take a function also accept an asynchronous one, `async x => ...` or `async (x, token) => ...`
 - `Maybe<T>` supports value types in every operation: `Maybe.Some("hello").Map(s => s.Length)` is a `Maybe<int>`
 - `Maybe.From`, `Maybe.Some`, `Map`, `MapEach` and `ToMaybe` turn a nullable value type into a `Maybe` of its value: an `int?` gives a `Maybe<int>`
 - `Map` with an action on `Maybe<T>`, and with an action that takes no value on `Result<T>`, which give a `Unit`
-- `Map` and `Execute` of `Result`, and of a `Task<Result<T>>`, await a function that returns a `ValueTask`, on .NET 9 and later
+- `Map` and `Execute` of `Result`, and of a `Task<Result<T>>`, await a function that returns a `ValueTask`
 - `SomeIf` and `SomeUnless`, which lift a value to a `Maybe` under a condition
 
 ### Changed
+- **Breaking:** the library targets .NET 10 and .NET 11, and no longer .NET Standard 2.1, .NET 8 and .NET 9. C# 14 is enough, except for `switch` on a `Result` or a `Maybe`, which needs C# 15
+- **Breaking:** `Error` is closed: `LogicError`, `RuntimeError` and `AggregateError` are its only direct subclasses, so a `switch` on the three is complete. Your errors extend `LogicError`
+- **Breaking:** a success is never `null`: `Result.Success(null)`, the implicit conversion and a function that gives `null` to `Map` throw an `ArgumentNullException`, and in `Result.Execute` it is a failure. An optional success is a `Result<Maybe<T>>`. `Result.Failure(null)` throws too
+- **Breaking:** `Maybe.Some(null)` is a `None`, as with `Maybe.From(null)`; it used to throw
+- **Breaking:** `AggregateError` is sealed, and its `Errors` are a read-only list that nobody can change
+- **Breaking:** `AggregateResults` gives a `Result<IEnumerable<T>>`, where the values are not nullable
 - **Breaking:** `Where` and `WhereNot` on a single value are now `SomeIf` and `SomeUnless`. They applied to every class, so `list.Where(x => x.Equals("a"))` tested the list itself instead of calling LINQ
 - **Breaking:** `IfSuccess`, `IfFailure`, `IfSome` and `IfNone` are now `OnSuccess`, `OnFailure`, `OnSome` and `OnNone`: they run a side effect and return the same value, and are not a condition to check
 - **Breaking:** two `LogicError`s are equal only if they have the same type
 - **Breaking:** on `Task<Result<T>>`, the overloads of `Map` that changed the error are now `MapError`, and the one of `RecoverWith` that took a predicate is now `Ensure`
 - **Breaking:** `ToMaybe` is in the class `MaybeConditionExtensions`, and the `Map` of `Maybe<T>` and `Task<Maybe<T>>` in `MaybeMapExtensions` and `MaybeMapAsyncExtensions`; this only concerns the calls that name the class
-- **Breaking:** on .NET 9 and later the library needs C# 13, the default there: with an older `LangVersion`, `Map` and `Execute` with an `async` lambda are ambiguous
 
 ### Removed
+- **Breaking:** `Result<T>.Value` and `Result<T>.Error`, which threw in the wrong case without saying so in their name. Use `switch`, `Match` or `GetValue`, or `GetValueOrThrow()` and `GetErrorOrThrow()`
+- **Breaking:** `Result<T>` and `Maybe<T>` are no longer an `IEnumerable<T>`, which lost the error of a `Result`. `SelectValues()` takes the values out of a sequence of them
+- **Breaking:** the interfaces `IMaybe<T>` and `IResult<T>`; `IMaybe` and `IResult` stay
 - **Breaking:** `Maybe<T>.Value`, which returned `null` on a `None`. Use `Match`, `Map`, `OnSome` or `GetValue`, or `GetValueOrThrow()`, which throws
 - **Breaking:** `RecoverWith<TValue, TError>` on `Result<T>`, which did the same as `RecoverWith` with a type argument that could not be inferred
 

@@ -1,8 +1,7 @@
-// ReSharper disable UnusedTypeParameter
 namespace Bogoware.Monads;
 
 /// <summary>
-/// Generic interface for <see cref="Maybe{TValue}"/>.
+/// What a <see cref="Maybe{TValue}"/> says without its type of value.
 /// </summary>
 public interface IMaybe
 {
@@ -10,6 +9,3 @@ public interface IMaybe
     bool IsNone { get; }
 }
 
-public interface IMaybe<in TValue> : IMaybe
-{
-}

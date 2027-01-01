@@ -11,14 +11,14 @@ public class MaybeMapActionTests
         var some = Maybe.Some("a");
         var task = Task.FromResult(some);
 
-        some.Map(() => { log.Add("1"); }).Should().Equal(_done);
-        some.Map(v => { log.Add(v + "2"); }).Should().Equal(_done);
-        (await some.Map(async () => { await Task.Yield(); log.Add("3"); })).Should().Equal(_done);
-        (await some.Map(async v => { await Task.Yield(); log.Add(v + "4"); })).Should().Equal(_done);
-        (await task.Map(() => { log.Add("5"); })).Should().Equal(_done);
-        (await task.Map(v => { log.Add(v + "6"); })).Should().Equal(_done);
-        (await task.Map(async () => { await Task.Yield(); log.Add("7"); })).Should().Equal(_done);
-        (await task.Map(async v => { await Task.Yield(); log.Add(v + "8"); })).Should().Equal(_done);
+        some.Map(() => { log.Add("1"); }).Should().Be(_done);
+        some.Map(v => { log.Add(v + "2"); }).Should().Be(_done);
+        (await some.Map(async () => { await Task.Yield(); log.Add("3"); })).Should().Be(_done);
+        (await some.Map(async v => { await Task.Yield(); log.Add(v + "4"); })).Should().Be(_done);
+        (await task.Map(() => { log.Add("5"); })).Should().Be(_done);
+        (await task.Map(v => { log.Add(v + "6"); })).Should().Be(_done);
+        (await task.Map(async () => { await Task.Yield(); log.Add("7"); })).Should().Be(_done);
+        (await task.Map(async v => { await Task.Yield(); log.Add(v + "8"); })).Should().Be(_done);
 
         log.Should().Equal("1", "a2", "3", "a4", "5", "a6", "7", "a8");
     }
@@ -47,6 +47,7 @@ public class MaybeMapActionTests
         Maybe.From((int?)null).IsNone.Should().BeTrue();
         new int?[] { null, 1 }.ToMaybe().IsNone.Should().BeTrue();
         new[] { some }.MapEach(_ => (int?)null).Should().Equal(Maybe.None<int>());
-        FluentActions.Invoking(() => Maybe.Some((int?)null)).Should().Throw<ArgumentNullException>();
+        Maybe.Some((int?)null).IsNone.Should().BeTrue();
+        Maybe.Some((string?)null).IsNone.Should().BeTrue();
     }
 }

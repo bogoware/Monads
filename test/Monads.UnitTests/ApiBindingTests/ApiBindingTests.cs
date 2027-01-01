@@ -220,6 +220,37 @@ public class ApiBindingTests
         SnippetBinder.NullabilityWarnings(call).Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData("result switch { int value => 1, Error => 2 }", true)]
+    [InlineData("result switch { int value => 1, LogicError => 2, RuntimeError => 3, AggregateError => 4 }", true)]
+    [InlineData("maybe switch { string value => 1, None => 2 }", true)]
+    [InlineData("maybeInt switch { int value => 1, None => 2 }", true)]
+    [InlineData("result switch { int value => 1 }", false)]
+    [InlineData("result switch { int value => 1, LogicError => 2, RuntimeError => 3 }", false)]
+    [InlineData("maybe switch { string value => 1 }", false)]
+    public void Switch_that_forgets_a_case_has_a_warning(string call, bool exhaustive)
+    {
+        SnippetBinder.Bind(call, LanguageVersion.CSharp15).Should().Be("int");
+        SnippetBinder.ExhaustivenessWarnings(call).Any().Should().Be(!exhaustive);
+    }
+
+    [Fact]
+    public void Errors_of_an_application_extend_LogicError()
+    {
+        SnippetBinder.DeclarationErrors("class Mine() : LogicError(\"mine\");").Should().BeEmpty();
+        SnippetBinder.DeclarationErrors("class Mine : Error { public override string Message => \"\"; }").Should().NotBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("result.Value")]
+    [InlineData("result.Error")]
+    public void Result_does_not_expose_its_content_as_a_property(string call) => ShouldBind(call, "CS1061");
+
+    [Theory]
+    [InlineData("(IEnumerable<int>)result")]
+    [InlineData("(IEnumerable<string>)maybe")]
+    public void Maybe_and_Result_are_not_sequences(string call) => ShouldBind(call, "CS0030");
+
     private static void ShouldBind(string call, string expected)
     {
         SnippetBinder.Bind(call, _defaultLanguageVersion).Should().Be(expected, "of {0} in the default C#", call);

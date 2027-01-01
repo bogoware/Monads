@@ -44,7 +44,6 @@ public class ResultEqualityTests
     public void Success_with_the_default_value_differs_from_an_uninitialized_result()
     {
         (Result.Success(0) == default).Should().BeFalse();
-        (Result.Success<string>(null!) == default).Should().BeFalse();
         (default(Result<int>) == default).Should().BeTrue();
     }
 }

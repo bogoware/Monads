@@ -11,25 +11,25 @@ public static class ResultEnsureExtensions
     public static Result<TValue> Ensure<TValue, TError>(
         this Result<TValue> result, Func<TValue, bool> predicate, Func<TError> error)
         where TError : Error
-        => result.IsFailure || predicate(result.Value!) ? result : new(error());
+        => result.IsFailure || predicate(result.GetValueOrThrow()) ? result : new(error());
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static async Task<Result<TValue>> Ensure<TValue, TError>(
         this Result<TValue> result, Func<TValue, bool> predicate, Func<Task<TError>> error)
         where TError : Error
-        => result.IsFailure || predicate(result.Value!) ? result : new(await error());
+        => result.IsFailure || predicate(result.GetValueOrThrow()) ? result : new(await error());
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static async Task<Result<TValue>> Ensure<TValue, TError>(
         this Result<TValue> result, Func<TValue, Task<bool>> predicate, Func<TError> error)
         where TError : Error
-        => result.IsFailure || await predicate(result.Value!) ? result : new(error());
+        => result.IsFailure || await predicate(result.GetValueOrThrow()) ? result : new(error());
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static async Task<Result<TValue>> Ensure<TValue, TError>(
         this Result<TValue> result, Func<TValue, Task<bool>> predicate, Func<Task<TError>> error)
         where TError : Error
-        => result.IsFailure || await predicate(result.Value!) ? result : new(await error());
+        => result.IsFailure || await predicate(result.GetValueOrThrow()) ? result : new(await error());
 
     #endregion Functional Closure Extensions
 

@@ -61,7 +61,7 @@ public static partial class ResultMapExtensions
     {
         var result = await resultTask;
         if (result.IsFailure) return Result.Failure<Unit>(result.GetErrorOrThrow());
-        functor(result.Value!);
+        functor(result.GetValueOrThrow());
         return Result.Unit;
     }
 
@@ -73,7 +73,7 @@ public static partial class ResultMapExtensions
     {
         var result = await resultTask;
         if (result.IsFailure) return Result.Failure<Unit>(result.GetErrorOrThrow());
-        await functor(result.Value!);
+        await functor(result.GetValueOrThrow());
         return Result.Unit;
     }
 }

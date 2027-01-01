@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
@@ -125,18 +124,14 @@ public static partial class Result
     /// </summary>
     public static Result<TValue> Execute<TValue>(Func<TValue> function)
     {
-        RuntimeError? error = null;
-        TValue? value = default;
         try
         {
-            value = function();
+            return new(function());
         }
         catch (Exception ex)
         {
-            error = new RuntimeError(ex);
+            return new(new RuntimeError(ex));
         }
-
-        return error ?? new Result<TValue>(value!);
     }
 
     /// <summary>
@@ -146,18 +141,14 @@ public static partial class Result
     [OverloadResolutionPriority(1)]
     public static async Task<Result<TValue>> Execute<TValue>(Func<Task<TValue>> function)
     {
-        RuntimeError? error = null;
-        TValue? value = default;
         try
         {
-            value = await function();
+            return new(await function());
         }
         catch (Exception ex)
         {
-            error = new RuntimeError(ex);
+            return new(new RuntimeError(ex));
         }
-
-        return error ?? new Result<TValue>(value!);
     }
 }
 
@@ -165,7 +156,8 @@ public static partial class Result
 /// Represents the result of an operation that may fail.
 /// </summary>
 /// <typeparam name="TValue"></typeparam>
-public readonly partial struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValue>>, IEnumerable<TValue>
+[Union]
+public readonly partial struct Result<TValue> : IResult, IEquatable<Result<TValue>>, Result<TValue>.IUnionMembers
 {
     private readonly TValue? _value;
     private readonly Error? _error;
@@ -176,48 +168,25 @@ public readonly partial struct Result<TValue> : IResult<TValue>, IEquatable<Resu
     private Error FailureError => _error ?? Result.UninitializedError;
 
     /// <summary>
-    /// Returns the value if the <see cref="Result{TValue}"/>.<see cref="IsSuccess"/>
-    /// otherwise throw an <see cref="ResultFailedException"/>.
-    /// This method should be avoided in favor of pure functional composition style.
-    /// </summary>
-    /// <returns></returns>
-    /// <exception cref="ResultFailedException"></exception>
-    public TValue? Value
-    {
-        get
-        {
-            if (IsFailure) throw new ResultFailedException(Error!);
-            return _value;
-        }
-    }
-
-    /// <summary>
-    /// Returns the error if the <see cref="Result{TValue}"/>.<see cref="IsFailure"/>
-    /// otherwise throw an <see cref="ResultSuccessException"/>.
-    /// This method should be avoided in favor of pure functional composition style.
-    /// </summary>
-    /// <returns></returns>
-    /// <exception cref="ResultFailedException"></exception>
-    public Error? Error
-    {
-        get
-        {
-            if (IsSuccess) throw new ResultSuccessException();
-            return FailureError;
-        }
-    }
-
-    /// <summary>
     /// Initializes a successful instance of the <see cref="Result{TValue}"/> with the given <paramref name="value"/>.
     /// </summary>
-    public Result(TValue value) => 
+    /// <exception cref="ArgumentNullException">The value is <c>null</c>: an optional success is a <c>Result&lt;Maybe&lt;T&gt;&gt;</c>.</exception>
+    public Result(TValue value)
+    {
+        if (value is null) throw new ArgumentNullException(nameof(value));
         (_value, IsSuccess) = (value, true);
+    }
 
     /// <summary>
     /// Initializes a failed instance of the <see cref="Result{TValue}"/> with the given <paramref name="error"/>.
     /// </summary>
     /// <param name="error"></param>
-    public Result(Error error) => (_error, IsSuccess) = (error, false);
+    /// <exception cref="ArgumentNullException">The error is <c>null</c>.</exception>
+    public Result(Error error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        (_error, IsSuccess) = (error, false);
+    }
 
     public Result(Result<TValue> result) =>
         (_value, _error, IsSuccess) = (result._value, result._error, result.IsSuccess);
@@ -235,11 +204,19 @@ public readonly partial struct Result<TValue> : IResult<TValue>, IEquatable<Resu
     public static implicit operator Result<TValue>(TValue value) => new(value);
     public static implicit operator Result<TValue>(Error error) => new(error);
 
-    /// <inheritdoc cref="Value"/>
-    public TValue GetValueOrThrow() => Value!;
+    /// <summary>
+    /// Returns the value of a success, otherwise throws a <see cref="ResultFailedException"/>.
+    /// This method is unsafe: prefer a <c>switch</c>, <c>Match</c> or <c>GetValue</c>, which say what happens on a failure.
+    /// </summary>
+    /// <exception cref="ResultFailedException">The result is a failure.</exception>
+    public TValue GetValueOrThrow() => IsSuccess ? _value! : throw new ResultFailedException(FailureError);
 
-    /// <inheritdoc cref="Error"/>
-    public Error GetErrorOrThrow() => Error!;
+    /// <summary>
+    /// Returns the error of a failure, otherwise throws a <see cref="ResultSuccessException"/>.
+    /// This method is unsafe: prefer a <c>switch</c> or <c>Match</c>, which say what happens on a success.
+    /// </summary>
+    /// <exception cref="ResultSuccessException">The result is a success.</exception>
+    public Error GetErrorOrThrow() => IsFailure ? FailureError : throw new ResultSuccessException();
 
     /// <summary>
     /// In case of success returns the <paramref name="newValue"/>..
@@ -469,15 +446,9 @@ public readonly partial struct Result<TValue> : IResult<TValue>, IEquatable<Resu
            && EqualityComparer<TValue?>.Default.Equals(_value, other._value)
            && EqualityComparer<Error?>.Default.Equals(_error, other._error);
 
-    public IEnumerator<TValue> GetEnumerator()
-    {
-        if (IsSuccess) yield return Value!;
-    }
-
     public override bool Equals(object? obj) => obj is Result<TValue> other && Equals(other);
 
     public override int GetHashCode() => HashCode.Combine(IsSuccess, _value, _error);
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     public static bool operator ==(Result<TValue> left, Result<TValue> right) => left.Equals(right);
 

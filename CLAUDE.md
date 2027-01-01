@@ -7,7 +7,7 @@ dotnet build -c Release
 dotnet test
 ```
 
-Multi-targets `netstandard2.1`, `net8.0`, `net9.0`, `net10.0`. SDK pinned in `global.json`.
+Targets `net10.0` and `net11.0` with C# 15. SDK pinned in `global.json`. Tests run on Microsoft.Testing.Platform.
 
 ## Documentation Site (Astro/Starlight)
 

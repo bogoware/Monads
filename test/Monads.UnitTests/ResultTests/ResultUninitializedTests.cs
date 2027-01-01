@@ -19,15 +19,13 @@ public class ResultUninitializedTests
     [Fact]
     public void Error_is_a_LogicError()
     {
-        _uninitialized.Error.Should().BeOfType<LogicError>().Which.Message.Should().Be(MESSAGE);
-        _uninitialized.GetErrorOrThrow().Message.Should().Be(MESSAGE);
+        _uninitialized.GetErrorOrThrow().Should().BeOfType<LogicError>().Which.Message.Should().Be(MESSAGE);
     }
 
     [Fact]
     public void Value_throws_ResultFailedException()
     {
-        _uninitialized.Invoking(r => r.Value).Should().Throw<ResultFailedException>().Which.Error.Message.Should().Be(MESSAGE);
-        _uninitialized.Invoking(r => r.GetValueOrThrow()).Should().Throw<ResultFailedException>();
+        _uninitialized.Invoking(r => r.GetValueOrThrow()).Should().Throw<ResultFailedException>().Which.Error.Message.Should().Be(MESSAGE);
     }
 
     [Fact]
@@ -40,9 +38,9 @@ public class ResultUninitializedTests
     [Fact]
     public async Task Map_carries_the_error()
     {
-        _uninitialized.Map(1).Error!.Message.Should().Be(MESSAGE);
-        _uninitialized.Map(() => 1).Error!.Message.Should().Be(MESSAGE);
-        _uninitialized.Map(v => v.Length).Error!.Message.Should().Be(MESSAGE);
+        _uninitialized.Map(1).GetErrorOrThrow().Message.Should().Be(MESSAGE);
+        _uninitialized.Map(() => 1).GetErrorOrThrow().Message.Should().Be(MESSAGE);
+        _uninitialized.Map(v => v.Length).GetErrorOrThrow().Message.Should().Be(MESSAGE);
         _uninitialized.Map(_ => { }).ToString().Should().Be($"Failure<Unit>({MESSAGE})");
         (await _uninitialized.Map(() => Task.FromResult(1))).ToString().Should().Be($"Failure<Int32>({MESSAGE})");
         (await _uninitialized.Map(v => Task.FromResult(v.Length))).ToString().Should().Be($"Failure<Int32>({MESSAGE})");
@@ -66,10 +64,10 @@ public class ResultUninitializedTests
         (await _uninitialized.Match(Task.FromResult, e => e.Message)).Should().Be(MESSAGE);
         (await _uninitialized.Match(v => v, e => Task.FromResult(e.Message))).Should().Be(MESSAGE);
         (await _uninitialized.Match(Task.FromResult, e => Task.FromResult(e.Message))).Should().Be(MESSAGE);
-        _uninitialized.RecoverWith(e => e.Message).Value.Should().Be(MESSAGE);
-        (await _uninitialized.RecoverWith(e => Task.FromResult(e.Message))).Value.Should().Be(MESSAGE);
-        _uninitialized.MapError(e => new LogicError(e.Message + "!")).Error!.Message.Should().Be(MESSAGE + "!");
-        (await _uninitialized.MapError(e => Task.FromResult(new LogicError(e.Message + "!")))).Error!.Message.Should().Be(MESSAGE + "!");
+        _uninitialized.RecoverWith(e => e.Message).GetValueOrThrow().Should().Be(MESSAGE);
+        (await _uninitialized.RecoverWith(e => Task.FromResult(e.Message))).GetValueOrThrow().Should().Be(MESSAGE);
+        _uninitialized.MapError(e => new LogicError(e.Message + "!")).GetErrorOrThrow().Message.Should().Be(MESSAGE + "!");
+        (await _uninitialized.MapError(e => Task.FromResult(new LogicError(e.Message + "!")))).GetErrorOrThrow().Message.Should().Be(MESSAGE + "!");
     }
 
     [Fact]
@@ -89,7 +87,7 @@ public class ResultUninitializedTests
     public void AggregateResults_collects_the_error()
     {
         var aggregate = new[] { Result.Success("a"), _uninitialized }.AggregateResults();
-        aggregate.Error.Should().BeOfType<AggregateError>().Which.Errors.Should().ContainSingle().Which.Message.Should().Be(MESSAGE);
+        aggregate.GetErrorOrThrow().Should().BeOfType<AggregateError>().Which.Errors.Should().ContainSingle().Which.Message.Should().Be(MESSAGE);
     }
 
     [Fact]

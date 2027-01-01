@@ -10,7 +10,7 @@ public static class ResultThrowIfFailureExtensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void ThrowIfFailure<TValue>(this Result<TValue> result)
     {
-        if (result.IsFailure) throw new ResultFailedException(result.Error!);
+        if (result.IsFailure) throw new ResultFailedException(result.GetErrorOrThrow());
     }
 
     /// <inheritdoc cref="ThrowIfFailure{TValue}(Bogoware.Monads.Result{TValue})"/>
@@ -18,6 +18,6 @@ public static class ResultThrowIfFailureExtensions
     public static async Task ThrowIfFailure<TValue>(this Task<Result<TValue>> resultTask)
     {
         var result = await resultTask;
-        if (result.IsFailure) throw new ResultFailedException(result.Error!);
+        if (result.IsFailure) throw new ResultFailedException(result.GetErrorOrThrow());
     }
 }

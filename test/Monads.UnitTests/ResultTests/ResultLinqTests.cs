@@ -12,7 +12,7 @@ public class ResultLinqTests
             from value2 in success2
             select value1.Val + value2.Val;
 
-        values.Should().BeEquivalentTo(new List<int> { 2 });
+        values.Should().Be(Result.Success(2));
     }
 
     [Fact]
@@ -25,7 +25,7 @@ public class ResultLinqTests
             from value2 in failure
             select value1.Val + value2.Val;
 
-        values.Should().BeEmpty();
+        values.GetErrorOrThrow().Message.Should().Be("something wet wrong");
     }
 
     [Fact]
@@ -40,22 +40,11 @@ public class ResultLinqTests
             Result.Success(new Value(4)),
         };
 
-        // style 1: filter over monads
         var values =
-            from result in results
-            where result.Satisfy(v => v.Val % 2 == 0)
-            from v in result
-            select v.Val;
+            from value in results.SelectValues()
+            where value.Val % 2 == 0
+            select value.Val;
 
         values.Sum().Should().Be(6);
-
-        // style 1: filter in pure linq style
-        var values2 =
-            from result in results
-            from v in result
-            where v.Val % 2 == 0
-            select v.Val;
-
-        values2.Sum().Should().Be(6);
     }
 }

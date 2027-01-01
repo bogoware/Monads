@@ -1,4 +1,4 @@
-using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 // ReSharper disable UnusedMember.Global
@@ -22,20 +22,14 @@ public static class Maybe
     public static Maybe<T> From<T>(Maybe<T> maybe) => new(maybe);
 
     /// <summary>
-    /// Creates a <c>Some</c> from a value that is not <c>null</c>.
+    /// Creates a <c>Some</c>. A <c>null</c> becomes <c>None</c>, as everywhere in the library.
     /// </summary>
-    /// <exception cref="ArgumentNullException">The value is <c>null</c>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Maybe<T> Some<T>(T value)
-    {
-        if (value is null) throw new ArgumentNullException(nameof(value));
-        return new(value);
-    }
+    public static Maybe<T> Some<T>(T? value) => new(value);
 
     /// <inheritdoc cref="Some{T}(T)"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Maybe<T> Some<T>(T? value) where T : struct
-        => new(value ?? throw new ArgumentNullException(nameof(value)));
+    public static Maybe<T> Some<T>(T? value) where T : struct => From(value);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Maybe<T> Some<T>(Maybe<T> maybe)
@@ -54,9 +48,15 @@ public static class Maybe
 
 
 /// <summary>
-/// Represents an optional value.
+/// A value that may be missing: a union of <typeparamref name="TValue"/> and <see cref="Monads.None"/>.
 /// </summary>
-public readonly struct Maybe<TValue> : IMaybe<TValue>, IEquatable<Maybe<TValue>>, IEnumerable<TValue>
+/// <example>
+/// <code>
+/// var title = maybe switch { string found =&gt; found, None =&gt; "missing" };
+/// </code>
+/// </example>
+[Union]
+public readonly partial struct Maybe<TValue> : IMaybe, IEquatable<Maybe<TValue>>, Maybe<TValue>.IUnionMembers
 {
     private readonly TValue? _value;
 
@@ -207,13 +207,6 @@ public readonly struct Maybe<TValue> : IMaybe<TValue>, IEquatable<Maybe<TValue>>
     public Maybe<TNewValue> OfType<TNewValue>()
         => _value is TNewValue value ? new(value) : Maybe<TNewValue>.None;
 
-    IEnumerator<TValue> IEnumerable<TValue>.GetEnumerator()
-    {
-        if (IsSome) yield return _value!;
-    }
-
-    IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable<TValue>)this).GetEnumerator();
-
     public override bool Equals(object? obj)
     {
         if (obj is Maybe<TValue> other) return Equals(other);
@@ -236,4 +229,6 @@ public readonly struct Maybe<TValue> : IMaybe<TValue>, IEquatable<Maybe<TValue>>
         IsNone ? $"None<{typeof(TValue).GetFriendlyTypeName()}>()" : $"Some({_value})";
 
     public static implicit operator Maybe<TValue>(TValue? value) => new(value);
+
+    public static implicit operator Maybe<TValue>(None none) => default;
 }

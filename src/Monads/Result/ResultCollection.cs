@@ -24,11 +24,11 @@ internal class ResultCollection<TValue>
         _error = new(errors);
     }
 
-    internal Result<IEnumerable<TValue?>> ToResult()
+    internal Result<IEnumerable<TValue>> ToResult()
     {
-        if (IsFailure) return Result.Failure<IEnumerable<TValue?>>(_error!);
-        if (_results.Count == 0) return Result.Success(Enumerable.Empty<TValue?>());
-        var values = _results.Select(r => r.Value);
+        if (IsFailure) return Result.Failure<IEnumerable<TValue>>(_error!);
+        if (_results.Count == 0) return Result.Success(Enumerable.Empty<TValue>());
+        var values = _results.Select(r => r.GetValueOrThrow());
         return Result.Success(values);
     }
 }

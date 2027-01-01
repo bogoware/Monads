@@ -110,7 +110,7 @@ public class ResultEnsureTests
         }
 
         calls.Should().Be(0);
-        _success.Ensure(_ => false, () => Factory()).Error.Should().Be(new LogicError("Failed"));
+        _success.Ensure(_ => false, () => Factory()).GetErrorOrThrow().Should().Be(new LogicError("Failed"));
         calls.Should().Be(1);
     }
 }

@@ -1,5 +1,3 @@
-using System.Collections;
-
 namespace Bogoware.Monads.UnitTests.MaybeTests;
 
 public class MaybeLinqTests
@@ -12,7 +10,7 @@ public class MaybeLinqTests
             from v in sut
             select v.Val;
 
-        values.Should().BeEquivalentTo(new List<int> { 1 });
+        values.Should().Be(Maybe.Some(1));
     }
 
     [Fact]
@@ -23,11 +21,11 @@ public class MaybeLinqTests
             from v in sut
             select v.Val;
 
-        values.Should().BeEmpty();
+        values.Should().Be(Maybe.None<int>());
     }
 
     [Fact]
-    public void Where_satisfied_returns_a_nonEmpty_enumerable()
+    public void Where_satisfied_returns_Some()
     {
         var sut = Maybe.Some(new Value(1));
         var values =
@@ -35,11 +33,11 @@ public class MaybeLinqTests
             where v.Val == 1
             select v.Val;
 
-        values.Should().BeEquivalentTo(new List<int> { 1 });
+        values.Should().Be(Maybe.Some(1));
     }
 
     [Fact]
-    public void Where_notSatisfied_returns_an_Empty_enumerable()
+    public void Where_notSatisfied_returns_None()
     {
         var sut = Maybe.Some(new Value(1));
         var values =
@@ -47,11 +45,11 @@ public class MaybeLinqTests
             where v.Val == 0
             select v.Val;
 
-        values.Should().BeEmpty();
+        values.Should().Be(Maybe.None<int>());
     }
 
     [Fact]
-    public void WhereNot_satisfied_returns_a_nonEmpty_enumerable()
+    public void WhereNot_satisfied_returns_Some()
     {
         var sut = Maybe.Some(new Value(1));
         var values =
@@ -59,11 +57,11 @@ public class MaybeLinqTests
             where v.Val != 0
             select v.Val;
 
-        values.Should().BeEquivalentTo(new List<int> { 1 });
+        values.Should().Be(Maybe.Some(1));
     }
 
     [Fact]
-    public void WhereNot_notSatisfied_returns_an_Empty_enumerable()
+    public void WhereNot_notSatisfied_returns_None()
     {
         var sut = Maybe.Some(new Value(1));
         var values =
@@ -71,7 +69,7 @@ public class MaybeLinqTests
             where v.Val != 1
             select v.Val;
 
-        values.Should().BeEmpty();
+        values.Should().Be(Maybe.None<int>());
     }
 
     [Fact]
@@ -86,36 +84,22 @@ public class MaybeLinqTests
             Maybe.Some(new Value(4)),
         };
 
-        // Pure linq style
-        var values1 =
-            from maybe in maybes
-            from value in maybe
+        var values =
+            from value in maybes.SelectValues()
             where value.Val % 2 == 0
             select value.Val;
-        values1.Sum().Should().Be(6);
+        values.Sum().Should().Be(6);
 
-        // filter in pure linq style
-        var values2 =
-            from maybe in maybes.Where(v => v.Val % 2 == 0)
-            from v in maybe
-            select v.Val;
-        values2.Sum().Should().Be(6);
-
-        // filter over monads
-        var values3 =
-            from maybe in maybes
-            where maybe.Satisfy(v => v.Val % 2 == 0)
-            from v in maybe
-            select v.Val;
-        values3.Sum().Should().Be(6);
-
-
+        maybes.Where(v => v.Val % 2 == 0).SelectValues().Sum(v => v.Val).Should().Be(6);
     }
 
     [Fact]
-    public void IEnumerable_coverage()
+    public void Two_sources_give_Some_only_when_both_are()
     {
-        var sut = (IEnumerable)Maybe.Some(new Value(1));
-        sut.GetEnumerator().Should().NotBeNull();
+        var sum = from a in Maybe.Some(1) from b in Maybe.Some(2) select a + b;
+        var none = from a in Maybe.Some(1) from b in Maybe.None<int>() select a + b;
+
+        sum.Should().Be(Maybe.Some(3));
+        none.Should().Be(Maybe.None<int>());
     }
 }

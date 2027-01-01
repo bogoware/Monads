@@ -31,12 +31,11 @@ public class MaybeCreationTests
     }
 
     [Fact]
-    public void Some_with_null_is_failure()
+    public void Some_with_null_is_None()
     {
         string value = null!;
-        Action act = () => Maybe.Some(value);
 
-        act.Should().Throw<ArgumentNullException>();
+        Maybe.Some(value).IsNone.Should().BeTrue();
     }
 
     [Fact]

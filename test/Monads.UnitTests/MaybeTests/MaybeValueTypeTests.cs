@@ -43,9 +43,6 @@ public class MaybeValueTypeTests
         => Maybe.None<int>().Match(_ => "some", "none").Should().Be("none");
 
     [Fact]
-    public void None_enumerates_nothing() => Maybe.None<int>().Should().BeEmpty();
-
-    [Fact]
     public void None_ToString() => Maybe.None<int>().ToString().Should().Be("None<Int32>()");
 
     [Fact]

@@ -75,8 +75,8 @@ public class ResultValueTaskTests
     {
         (await Result.Execute(() => Twice(2))).GetValueOrThrow().Should().Be(4);
         ((await Result.Execute(() => Save("saved"))) == Result.Unit).Should().BeTrue();
-        (await Result.Execute(() => Fail())).Error.Should().BeOfType<RuntimeError>();
-        (await Result.Execute(() => FailWithValue())).Error.Should().BeOfType<RuntimeError>();
+        (await Result.Execute(() => Fail())).GetErrorOrThrow().Should().BeOfType<RuntimeError>();
+        (await Result.Execute(() => FailWithValue())).GetErrorOrThrow().Should().BeOfType<RuntimeError>();
         (await Result.Execute(ValueTask () => throw new InvalidOperationException())).IsFailure.Should().BeTrue();
 
         _log.Should().Equal("saved");

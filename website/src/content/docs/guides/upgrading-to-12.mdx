@@ -17,9 +17,10 @@ compile and behave differently. This page lists both.
 2. Update the package, and correct what stops compiling with the help of [Changes that stop the build](#changes-that-stop-the-build).
 3. Run your tests.
 
-The supported frameworks are the same as in version 11. You need the default C# of your framework, or a later one: if a
-project on .NET 9 or later sets `LangVersion` to 12 or less, remove that line, or `Map` and `Execute` with an `async`
-lambda do not compile (`CS0121`).
+You need .NET 10 or .NET 11, and the default C# of your framework, or a later one. On older frameworks stay on version 11.
+
+To use `switch` on a `Result` or a `Maybe` you need C# 15, the default on .NET 11. On .NET 10, install the .NET 11 SDK and
+set `<LangVersion>15</LangVersion>`. Everything else works with C# 14.
 
 ## Changes the compiler does not report
 
@@ -65,6 +66,19 @@ var saved = result.Map(() => { Save(); }); // 11: Result<Action>, nothing saved.
 An `async` action is awaited, so its exceptions reach you. **Look for** `.Map(() =>` and `.Map(async () =>`, and
 remove what you wrote to run the action yourself.
 
+### A success that is `null`
+
+`Result.Success(null)` was a success. It now throws an `ArgumentNullException`, and so do a `null` converted to a
+`Result` and a function that gives `null` to `Map`. In `Result.Execute` a `null` is a failure.
+
+```csharp
+Result<User> user = repository.Find(id);               // throws if Find gives null
+Result<Maybe<User>> user = Maybe.From(repository.Find(id)); // the absence is part of the success
+Result<User> user = Maybe.From(repository.Find(id)).MapToResult(() => new LogicError("No such user")); // it is an error
+```
+
+**Look for** `Result<T>` of a value that can be `null`. The compiler warns where nullable reference types are on.
+
 ### Equality
 
 - Two `LogicError`s are equal only if they have the same type. Errors with other data override the comparison:
@@ -89,6 +103,7 @@ remove what you wrote to run the action yourself.
 | `result.Ensure(predicate, () => CreateError())` | Created the error every time | Creates it only if the predicate fails |
 | `values.ToMaybe()` when the first value is `null` | Threw an exception | `None` |
 | `maybe.OfType<TBase>()`, with a base type or an interface | `None` | `Some` |
+| `Maybe.Some(null)` | Threw an exception | `None` |
 | Message of `MaybeNoneException` | `Value cannot be null. (Parameter 'The Maybe is None')` | `The Maybe is None` |
 
 ## Changes that stop the build
@@ -104,8 +119,47 @@ It returned `null` on a `None`, so it was easy to forget the empty case. Say wha
 | `if (maybe.Value is { } value) Use(value);` | `maybe.OnSome(value => Use(value))` |
 | `maybe.Value is null ? "none" : maybe.Value` | `maybe.Match(value => value, "none")` |
 
-If a `None` is a bug at that point, `GetValueOrThrow()` throws a `MaybeNoneException`. `Result<T>.Value` does not
-change.
+If a `None` is a bug at that point, `GetValueOrThrow()` throws a `MaybeNoneException`.
+
+### `Result<T>.Value` and `Result<T>.Error` are gone
+
+They threw an exception in the wrong case. Say what happens in both, with a `switch` or with `Match`:
+
+```csharp
+// 11
+if (result.IsSuccess) Show(result.Value); else Show(result.Error.Message);
+
+// 12
+Show(result switch { string value => value, Error error => error.Message }); // C# 15
+Show(result.Match(value => value, error => error.Message));                  // C# 14
+```
+
+Where you already know the case, in a test for example, `GetValueOrThrow()` and `GetErrorOrThrow()` do what the two
+properties did.
+
+### `Result<T>` and `Maybe<T>` are not sequences
+
+You could write `foreach` on a single `Maybe`, and a query on a `Result` lost its error. Now a query gives a `Maybe` or a
+`Result`, and a sequence of them gives its values with `SelectValues()`:
+
+```csharp
+IEnumerable<string> before = from a in first from b in second select a + b; // 11
+Maybe<string> after = from a in first from b in second select a + b;        // 12
+
+var before = from maybe in maybes from value in maybe select value.Name; // 11
+var after = from value in maybes.SelectValues() select value.Name;       // 12
+```
+
+`foreach (var value in maybe)` becomes `maybe.OnSome(value => ...)`. A query on a `Result` has no `where`, because a
+condition that fails needs an error: use `Ensure`.
+
+### Your errors extend `LogicError`
+
+`Error` has only three direct subclasses, so that a `switch` can be complete. Change `class MyError : Error` to
+`class MyError(...) : LogicError(message)`, and override `Equals` if it has data of its own
+([Equality](#equality)).
+
+`AggregateError` is sealed. `IMaybe<T>` and `IResult<T>` are gone: use `IMaybe` and `IResult`, or the types themselves.
 
 ### Renamed methods
 
@@ -143,8 +197,8 @@ ages.Where((Maybe<int> age) => age == Maybe.Some(1)); // on the Maybes
 
 ### Functions that return a `ValueTask`
 
-`Map` and `Execute` of `Result` did not await a `ValueTask`, and its exceptions were lost. On .NET 9 and later they do, so
-the result is a `Task` to await:
+`Map` and `Execute` of `Result` did not await a `ValueTask`, and its exceptions were lost. They now do, so the result is
+a `Task` to await:
 
 ```csharp
 Result<ValueTask<int>> before = result.Map(x => LoadAsync(x)); // 11
@@ -154,8 +208,6 @@ Result<int> after = await result.Map(x => LoadAsync(x));       // 12
 The compiler reports the old type where you declared it, but not a call whose result you ignore, such as
 `result.Execute(() => SaveAsync());`: **look for** those, and add `await`.
 
-On .NET 8 nothing changes. Write `async x => await LoadAsync(x)`, which is awaited on every framework.
-
 ### Calls that name the extension class
 
 `ToMaybe` is in `MaybeConditionExtensions`, and the `Map` methods of `MaybeExtensions` and `MaybeAsyncExtensions` are in
@@ -163,6 +215,7 @@ On .NET 8 nothing changes. Write `async x => await LoadAsync(x)`, which is await
 
 ## What you can simplify
 
+- A `Match` with long functions reads better as a `switch`, and the compiler tells you when a case is missing.
 - `name.Map(n => n.Length)` gives a `Maybe<int>`: you no longer need a class around a number.
 - `MapEach`, `Where` and the other operations on sequences also work on an `IAsyncEnumerable<Maybe<T>>`.
 

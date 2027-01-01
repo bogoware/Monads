@@ -59,7 +59,7 @@ public static class MaybeEnumerableExtensions
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<TValue> SelectValues<TValue>(this IEnumerable<Maybe<TValue>> maybes)
-        => maybes.SelectMany(m => m);
+        => Enumerable.Where(maybes, m => m.IsSome).Select(m => m.GetValueOrThrow());
 
     /// <summary>
     /// Bind values via the functor.

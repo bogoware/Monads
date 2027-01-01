@@ -1,53 +1,51 @@
-// ReSharper disable MemberCanBePrivate.Global
+using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 
 namespace Bogoware.Monads;
 
 /// <summary>
 /// An error that aggregates multiple errors.
 /// </summary>
-public class AggregateError : Error
+/// <example>
+/// <code>
+/// AggregateError errors = [with("Invalid order"), missingName, missingAddress];
+/// </code>
+/// </example>
+[CollectionBuilder(typeof(AggregateError), nameof(Create))]
+public sealed class AggregateError : Error
 {
-    private const string ERROR_MESSAGE = "Multiple errors occurred";
-    private readonly List<Error> _innerErrors;
+    private const string DEFAULT_MESSAGE = "Multiple errors occurred";
 
     /// <summary>
     /// The errors that were aggregated.
     /// </summary>
-    public IEnumerable<Error> Errors => _innerErrors;
+    public ReadOnlyCollection<Error> Errors { get; }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AggregateError"/> class.
-    /// </summary>
-    /// <param name="message">The error message</param>
-    /// <param name="innerErrors">The inner errors</param>
-    public AggregateError(string message, IEnumerable<Error> innerErrors)
-    {
-        ArgumentNullException.ThrowIfNull(message);
-        ArgumentNullException.ThrowIfNull(innerErrors);
-        Message = message;
-        _innerErrors = [..innerErrors];
-    }
-
-    public AggregateError(string message, Error first, Error second, params Error[] others)
-        : this(message, ConcatenateErrors(first, second, others))
-    {
-    }
-
-    public AggregateError(IEnumerable<Error> innerErrors)
-        : this(ERROR_MESSAGE, innerErrors)
-    {
-    }
-
-    public AggregateError(Error first, Error second, params Error[] others)
-        : this(ConcatenateErrors(first, second, others))
-    {
-    }
-
+    /// <summary>The error message.</summary>
     public override string Message { get; }
 
-    private static IEnumerable<Error> ConcatenateErrors(Error first, Error second, IEnumerable<Error> others)
+    /// <summary>Aggregates the errors under a message.</summary>
+    public AggregateError(string message, params IEnumerable<Error> errors)
     {
-        var errors = new List<Error> { first, second };
-        return errors.Concat(others);
+        ArgumentNullException.ThrowIfNull(message);
+        ArgumentNullException.ThrowIfNull(errors);
+        Message = message;
+        Errors = new([.. errors]);
     }
+
+    /// <summary>Aggregates the errors under a default message.</summary>
+    public AggregateError(params IEnumerable<Error> errors) : this(DEFAULT_MESSAGE, errors)
+    {
+    }
+
+    /// <summary>Aggregates the errors under a default message. A collection expression calls it.</summary>
+    public static AggregateError Create(ReadOnlySpan<Error> errors) => Create(DEFAULT_MESSAGE, errors);
+
+    /// <summary>Aggregates the errors under a message. A collection expression that starts with <c>with(message)</c> calls it.</summary>
+    public static AggregateError Create(string message, ReadOnlySpan<Error> errors) => new(message, errors.ToArray());
+
+    // A collection expression needs a type that foreach accepts. It does not implement IEnumerable<Error>: an
+    // AggregateError given to another one would be taken for the list of its errors.
+    /// <summary>Enumerates the errors.</summary>
+    public IEnumerator<Error> GetEnumerator() => Errors.GetEnumerator();
 }
