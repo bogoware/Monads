@@ -110,15 +110,15 @@ public static class MaybeExtensions
     /// Execute the action if the <see cref="Maybe{T}"/> is <c>Some</c>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ref readonly Maybe<TValue> IfSome<TValue>(in this Maybe<TValue> maybe, Action action)
+    public static ref readonly Maybe<TValue> OnSome<TValue>(in this Maybe<TValue> maybe, Action action)
     {
         if (maybe.IsSome) action();
         return ref maybe;
     }
 
-    /// <inheritdoc cref="M:Bogoware.Monads.MaybeExtensions.IfSome``1(Bogoware.Monads.Maybe{``0}@,System.Action)"/>
+    /// <inheritdoc cref="M:Bogoware.Monads.MaybeExtensions.OnSome``1(Bogoware.Monads.Maybe{``0}@,System.Action)"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Maybe<TNewValue>> IfSome<TNewValue>(this Maybe<TNewValue> maybe, Func<Task> action)
+    public static async Task<Maybe<TNewValue>> OnSome<TNewValue>(this Maybe<TNewValue> maybe, Func<Task> action)
     {
         if (maybe.IsSome) await action();
         return maybe;
@@ -128,15 +128,15 @@ public static class MaybeExtensions
     /// Execute the action if the <see cref="Maybe{T}"/> is <c>None</c>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ref readonly Maybe<TNewValue> IfNone<TNewValue>(in this Maybe<TNewValue> maybe, Action action)
+    public static ref readonly Maybe<TNewValue> OnNone<TNewValue>(in this Maybe<TNewValue> maybe, Action action)
     {
         if (maybe.IsNone) action();
         return ref maybe;
     }
 
-    /// <inheritdoc cref="M:Bogoware.Monads.MaybeExtensions.IfNone``1(Bogoware.Monads.Maybe{``0}@,System.Action)"/> 
+    /// <inheritdoc cref="M:Bogoware.Monads.MaybeExtensions.OnNone``1(Bogoware.Monads.Maybe{``0}@,System.Action)"/> 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Maybe<TNewValue>> IfNone<TNewValue>(this Maybe<TNewValue> maybe, Func<Task> action)
+    public static async Task<Maybe<TNewValue>> OnNone<TNewValue>(this Maybe<TNewValue> maybe, Func<Task> action)
     {
         if (maybe.IsNone) await action();
         return maybe;

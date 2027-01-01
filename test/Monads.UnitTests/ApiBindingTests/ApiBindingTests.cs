@@ -75,8 +75,8 @@ public class ApiBindingTests
     // Other operations on value types
     [InlineData("new List<Maybe<int>>().Where((Maybe<int> m) => m == Maybe.Some(1))", "IEnumerable<Maybe<int>>")]
     [InlineData("maybe.Bind(s => Maybe.Some(s.Length))", "Maybe<int>")]
-    [InlineData("maybeInt.IfSome(() => { })", "Maybe<int>")]
-    [InlineData("maybeInt.IfNone(() => { })", "Maybe<int>")]
+    [InlineData("maybeInt.OnSome(() => { })", "Maybe<int>")]
+    [InlineData("maybeInt.OnNone(() => { })", "Maybe<int>")]
     [InlineData("maybeInt.WithDefault(3)", "Maybe<int>")]
     [InlineData("maybeInt.Satisfy(x => x > 0)", "bool")]
     [InlineData("maybeInt.MapToResult()", "Result<int>")]
@@ -147,6 +147,29 @@ public class ApiBindingTests
 
     [Fact]
     public void Maybe_does_not_expose_its_value_as_a_property() => ShouldBind("maybe.Value", "CS1061");
+
+    [Theory]
+    [InlineData("maybe.IfSome(() => { })")]
+    [InlineData("maybe.IfNone(() => { })")]
+    [InlineData("result.IfSuccess(() => { })")]
+    [InlineData("result.IfFailure(() => { })")]
+    public void Old_name_of_a_side_effect_is_gone(string call) => ShouldBind(call, "CS1061");
+
+    [Theory]
+    [InlineData("maybe.OnSome(() => { })", "Maybe<string>")]
+    [InlineData("maybe.OnSome(s => { })", "Maybe<string>")]
+    [InlineData("maybe.OnSome(async s => { await Task.Yield(); })", "Task<Maybe<string>>")]
+    [InlineData("maybe.OnNone(() => { })", "Maybe<string>")]
+    [InlineData("maybeTask.OnSome(s => { })", "Task<Maybe<string>>")]
+    [InlineData("maybeTask.OnNone(() => { })", "Task<Maybe<string>>")]
+    [InlineData("result.OnSuccess(x => { })", "Result<int>")]
+    [InlineData("result.OnSuccess(() => { })", "Result<int>")]
+    [InlineData("result.OnSuccess(async x => { await Task.Yield(); })", "Task<Result<int>>")]
+    [InlineData("result.OnFailure(e => { })", "Result<int>")]
+    [InlineData("result.OnFailure(() => { })", "Result<int>")]
+    [InlineData("resultTask.OnSuccess(x => { })", "Task<Result<int>>")]
+    [InlineData("resultTask.OnFailure(async e => { await Task.Yield(); })", "Task<Result<int>>")]
+    public void Side_effect_binds_to(string call, string type) => ShouldBind(call, type);
 
     [Theory]
     // In 11 these changed the error; without an error they would change the value instead

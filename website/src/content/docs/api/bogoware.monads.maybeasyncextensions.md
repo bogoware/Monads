@@ -334,10 +334,10 @@ public static Task<TResult> Match<TValue, TResult>(Task<Maybe<TValue>> maybeTask
 
 Task&lt;TResult&gt;<br>
 
-### **IfSome&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Action)**
+### **OnSome&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Action)**
 
 ```csharp
-public static Task<Maybe<TValue>> IfSome<TValue>(Task<Maybe<TValue>> maybeTask, Action action)
+public static Task<Maybe<TValue>> OnSome<TValue>(Task<Maybe<TValue>> maybeTask, Action action)
 ```
 
 #### Type Parameters
@@ -354,10 +354,10 @@ public static Task<Maybe<TValue>> IfSome<TValue>(Task<Maybe<TValue>> maybeTask, 
 
 Task&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-### **IfSome&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Action&lt;TValue&gt;)**
+### **OnSome&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Action&lt;TValue&gt;)**
 
 ```csharp
-public static Task<Maybe<TValue>> IfSome<TValue>(Task<Maybe<TValue>> maybeTask, Action<TValue> action)
+public static Task<Maybe<TValue>> OnSome<TValue>(Task<Maybe<TValue>> maybeTask, Action<TValue> action)
 ```
 
 #### Type Parameters
@@ -374,10 +374,10 @@ public static Task<Maybe<TValue>> IfSome<TValue>(Task<Maybe<TValue>> maybeTask, 
 
 Task&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-### **IfSome&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Func&lt;Task&gt;)**
+### **OnSome&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Func&lt;Task&gt;)**
 
 ```csharp
-public static Task<Maybe<TValue>> IfSome<TValue>(Task<Maybe<TValue>> maybeTask, Func<Task> action)
+public static Task<Maybe<TValue>> OnSome<TValue>(Task<Maybe<TValue>> maybeTask, Func<Task> action)
 ```
 
 #### Type Parameters
@@ -394,10 +394,10 @@ public static Task<Maybe<TValue>> IfSome<TValue>(Task<Maybe<TValue>> maybeTask, 
 
 Task&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-### **IfSome&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Func&lt;TValue, Task&gt;)**
+### **OnSome&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Func&lt;TValue, Task&gt;)**
 
 ```csharp
-public static Task<Maybe<TValue>> IfSome<TValue>(Task<Maybe<TValue>> maybeTask, Func<TValue, Task> action)
+public static Task<Maybe<TValue>> OnSome<TValue>(Task<Maybe<TValue>> maybeTask, Func<TValue, Task> action)
 ```
 
 #### Type Parameters
@@ -414,10 +414,10 @@ public static Task<Maybe<TValue>> IfSome<TValue>(Task<Maybe<TValue>> maybeTask, 
 
 Task&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-### **IfNone&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Action)**
+### **OnNone&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Action)**
 
 ```csharp
-public static Task<Maybe<TValue>> IfNone<TValue>(Task<Maybe<TValue>> maybeTask, Action action)
+public static Task<Maybe<TValue>> OnNone<TValue>(Task<Maybe<TValue>> maybeTask, Action action)
 ```
 
 #### Type Parameters
@@ -434,10 +434,10 @@ public static Task<Maybe<TValue>> IfNone<TValue>(Task<Maybe<TValue>> maybeTask, 
 
 Task&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-### **IfNone&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Func&lt;Task&gt;)**
+### **OnNone&lt;TValue&gt;(Task&lt;Maybe&lt;TValue&gt;&gt;, Func&lt;Task&gt;)**
 
 ```csharp
-public static Task<Maybe<TValue>> IfNone<TValue>(Task<Maybe<TValue>> maybeTask, Func<Task> action)
+public static Task<Maybe<TValue>> OnNone<TValue>(Task<Maybe<TValue>> maybeTask, Func<Task> action)
 ```
 
 #### Type Parameters

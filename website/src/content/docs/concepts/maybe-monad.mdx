@@ -88,8 +88,8 @@ var value2 = maybe.GetValue(() => GetDefaultValue()); // Lazy
 
 ```csharp
 maybe
-    .IfSome(data => Logger.Info($"Got: {data}"))
-    .IfNone(() => Logger.Warn("No data"));
+    .OnSome(data => Logger.Info($"Got: {data}"))
+    .OnNone(() => Logger.Warn("No data"));
 ```
 
 ## Converting to Result
@@ -103,7 +103,7 @@ var result = maybe
 ## Avoid extracting the value
 
 `GetValueOrThrow()` is unsafe: it throws a `MaybeNoneException` on a `None`. Prefer the operations that say what
-happens in both cases: `Match`, `Map`, `IfSome` and `GetValue`.
+happens in both cases: `Match`, `Map`, `OnSome` and `GetValue`.
 
 ## See Also
 

@@ -435,14 +435,14 @@ public readonly partial struct Result<TValue> : IResult<TValue>, IEquatable<Resu
     /// <summary>
     /// Execute the action if the <see cref="Result{TValue}"/>.<see cref="IsSuccess"/> is true.
     /// </summary>
-    public Result<TValue> IfSuccess(Action<TValue> action)
+    public Result<TValue> OnSuccess(Action<TValue> action)
     {
         if (IsSuccess) action(_value!);
         return this;
     }
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.IfSome(System.Action{`0})"/>
-    public async Task<Result<TValue>> IfSuccess(Func<TValue, Task> action)
+    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.OnSome(System.Action{`0})"/>
+    public async Task<Result<TValue>> OnSuccess(Func<TValue, Task> action)
     {
         if (IsSuccess) await action(_value!);
         return this;
@@ -451,14 +451,14 @@ public readonly partial struct Result<TValue> : IResult<TValue>, IEquatable<Resu
     /// <summary>
     /// Execute the action if the <see cref="Result{TValue}"/>.<see cref="IsFailure"/> is true.
     /// </summary>
-    public Result<TValue> IfFailure(Action<Error> action)
+    public Result<TValue> OnFailure(Action<Error> action)
     {
         if (IsFailure) action(FailureError);
         return this;
     }
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.IfFailure(System.Action{Bogoware.Monads.Error})"/>
-    public async Task<Result<TValue>> IfFailure(Func<Error, Task> action)
+    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.OnFailure(System.Action{Bogoware.Monads.Error})"/>
+    public async Task<Result<TValue>> OnFailure(Func<Error, Task> action)
     {
         if (IsFailure) await action(FailureError);
         return this;

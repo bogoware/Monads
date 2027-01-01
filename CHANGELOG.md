@@ -19,13 +19,14 @@ To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/M
 
 ### Changed
 - **Breaking:** `Where` and `WhereNot` on a single value are now `SomeIf` and `SomeUnless`. They applied to every class, so `list.Where(x => x.Equals("a"))` tested the list itself instead of calling LINQ
+- **Breaking:** `IfSuccess`, `IfFailure`, `IfSome` and `IfNone` are now `OnSuccess`, `OnFailure`, `OnSome` and `OnNone`: they run a side effect and return the same value, and are not a condition to check
 - **Breaking:** two `LogicError`s are equal only if they have the same type
 - **Breaking:** on `Task<Result<T>>`, the overloads of `Map` that changed the error are now `MapError`, and the one of `RecoverWith` that took a predicate is now `Ensure`
 - **Breaking:** `ToMaybe` is in the class `MaybeConditionExtensions`, and the `Map` of `Maybe<T>` and `Task<Maybe<T>>` in `MaybeMapExtensions` and `MaybeMapAsyncExtensions`; this only concerns the calls that name the class
 - **Breaking:** on .NET 9 and later the library needs C# 13, the default there: with an older `LangVersion`, `Map` and `Execute` with an `async` lambda are ambiguous
 
 ### Removed
-- **Breaking:** `Maybe<T>.Value`, which returned `null` on a `None`. Use `Match`, `Map`, `IfSome` or `GetValue`, or `GetValueOrThrow()`, which throws
+- **Breaking:** `Maybe<T>.Value`, which returned `null` on a `None`. Use `Match`, `Map`, `OnSome` or `GetValue`, or `GetValueOrThrow()`, which throws
 - **Breaking:** `RecoverWith<TValue, TError>` on `Result<T>`, which did the same as `RecoverWith` with a type argument that could not be inferred
 
 ### Fixed

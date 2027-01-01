@@ -63,7 +63,7 @@ public class ResultThrowIfFailureTests
         try
         {
             await result
-                .IfFailure(() => { })
+                .OnFailure(() => { })
                 .ThrowIfFailure();
         }
         catch (ResultFailedException)

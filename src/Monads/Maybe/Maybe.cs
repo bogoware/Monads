@@ -85,7 +85,7 @@ public readonly struct Maybe<TValue> : IMaybe<TValue>, IEquatable<Maybe<TValue>>
 
     /// <summary>
     /// Returns the value if the maybe is some, otherwise throws a <see cref="MaybeNoneException"/>.
-    /// This method is unsafe: prefer <c>Match</c>, <c>Map</c>, <c>IfSome</c> or <c>GetValue</c>, which say what
+    /// This method is unsafe: prefer <c>Match</c>, <c>Map</c>, <c>OnSome</c> or <c>GetValue</c>, which say what
     /// happens on a <c>None</c>.
     /// </summary>
     /// <exception cref="MaybeNoneException">The maybe is none.</exception>
@@ -162,14 +162,14 @@ public readonly struct Maybe<TValue> : IMaybe<TValue>, IEquatable<Maybe<TValue>>
     /// <summary>
     /// Execute the action if the <see cref="Maybe{T}"/> is <c>Some</c>.
     /// </summary>
-    public Maybe<TValue> IfSome(Action<TValue> action)
+    public Maybe<TValue> OnSome(Action<TValue> action)
     {
         if (IsSome) action(_value!);
         return this;
     }
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.IfSome(System.Action{`0})"/>
-    public async Task<Maybe<TValue>> IfSome(Func<TValue, Task> action)
+    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.OnSome(System.Action{`0})"/>
+    public async Task<Maybe<TValue>> OnSome(Func<TValue, Task> action)
     {
         if (IsSome) await action(_value!);
         return this;

@@ -773,12 +773,12 @@ Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Func<TValue, Tas
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **IfSuccess(Action&lt;TValue&gt;)**
+### **OnSuccess(Action&lt;TValue&gt;)**
 
 Execute the action if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogowaremonadsresult-1/#issuccess) is true.
 
 ```csharp
-Result<TValue> IfSuccess(Action<TValue> action)
+Result<TValue> OnSuccess(Action<TValue> action)
 ```
 
 #### Parameters
@@ -789,10 +789,10 @@ Result<TValue> IfSuccess(Action<TValue> action)
 
 [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
-### **IfSuccess(Func&lt;TValue, Task&gt;)**
+### **OnSuccess(Func&lt;TValue, Task&gt;)**
 
 ```csharp
-Task<Result<TValue>> IfSuccess(Func<TValue, Task> action)
+Task<Result<TValue>> OnSuccess(Func<TValue, Task> action)
 ```
 
 #### Parameters
@@ -803,12 +803,12 @@ Task<Result<TValue>> IfSuccess(Func<TValue, Task> action)
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **IfFailure(Action&lt;Error&gt;)**
+### **OnFailure(Action&lt;Error&gt;)**
 
 Execute the action if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsFailure](/Monads/api/bogowaremonadsresult-1/#isfailure) is true.
 
 ```csharp
-Result<TValue> IfFailure(Action<Error> action)
+Result<TValue> OnFailure(Action<Error> action)
 ```
 
 #### Parameters
@@ -819,10 +819,10 @@ Result<TValue> IfFailure(Action<Error> action)
 
 [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
-### **IfFailure(Func&lt;Error, Task&gt;)**
+### **OnFailure(Func&lt;Error, Task&gt;)**
 
 ```csharp
-Task<Result<TValue>> IfFailure(Func<Error, Task> action)
+Task<Result<TValue>> OnFailure(Func<Error, Task> action)
 ```
 
 #### Parameters

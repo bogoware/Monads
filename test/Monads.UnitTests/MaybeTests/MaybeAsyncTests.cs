@@ -256,7 +256,7 @@ public class MaybeAsyncTests
     {
         var inspector = new Mock<ICallInspector>();
         var sut = Task.FromResult(Maybe.Some(new Value(0)));
-        await sut.IfSome(inspector.Object.MethodVoid);
+        await sut.OnSome(inspector.Object.MethodVoid);
         inspector.Verify(c => c.MethodVoid());
     }
 
@@ -265,7 +265,7 @@ public class MaybeAsyncTests
     {
         var inspector = new Mock<ICallInspector>();
         var sut = Task.FromResult(Maybe.Some(new Value(0)));
-        await sut.IfSome(inspector.Object.MethodWithValueArg);
+        await sut.OnSome(inspector.Object.MethodWithValueArg);
         inspector.Verify(c => c.MethodWithValueArg(It.IsAny<Value>()));
     }
 
@@ -274,7 +274,7 @@ public class MaybeAsyncTests
     {
         var inspector = new Mock<ICallInspector>();
         var sut = Task.FromResult(Maybe.Some(new Value(0)));
-        await sut.IfSome(inspector.Object.MethodVoidAsync);
+        await sut.OnSome(inspector.Object.MethodVoidAsync);
         inspector.Verify(c => c.MethodVoidAsync());
     }
 
@@ -283,7 +283,7 @@ public class MaybeAsyncTests
     {
         var inspector = new Mock<ICallInspector>();
         var sut = Task.FromResult(Maybe.Some(new Value(0)));
-        await sut.IfSome(inspector.Object.MethodWithValueArgAsync);
+        await sut.OnSome(inspector.Object.MethodWithValueArgAsync);
         inspector.Verify(c => c.MethodWithValueArgAsync(It.IsAny<Value>()));
     }
 
@@ -292,7 +292,7 @@ public class MaybeAsyncTests
     {
         var inspector = new Mock<ICallInspector>();
         var sut = Task.FromResult(Maybe.None<Value>());
-        await sut.IfNone(inspector.Object.MethodVoid);
+        await sut.OnNone(inspector.Object.MethodVoid);
         inspector.Verify(c => c.MethodVoid());
     }
     [Fact]
@@ -300,7 +300,7 @@ public class MaybeAsyncTests
     {
         var inspector = new Mock<ICallInspector>();
         var sut = Task.FromResult(Maybe.None<Value>());
-        await sut.IfNone(inspector.Object.MethodVoidAsync);
+        await sut.OnNone(inspector.Object.MethodVoidAsync);
         inspector.Verify(c => c.MethodVoidAsync());
     }
 

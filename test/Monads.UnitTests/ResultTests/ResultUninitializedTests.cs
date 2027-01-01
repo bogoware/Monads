@@ -76,8 +76,8 @@ public class ResultUninitializedTests
     public async Task IfFailure_receives_the_error()
     {
         var received = new List<string>();
-        _uninitialized.IfFailure(e => received.Add(e.Message));
-        await _uninitialized.IfFailure(e =>
+        _uninitialized.OnFailure(e => received.Add(e.Message));
+        await _uninitialized.OnFailure(e =>
         {
             received.Add(e.Message);
             return Task.CompletedTask;

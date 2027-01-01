@@ -101,7 +101,7 @@ It returned `null` on a `None`, so it was easy to forget the empty case. Say wha
 |---|---|
 | `maybe.Value ?? "default"` | `maybe.GetValue("default")` |
 | `maybe.Value?.Length` | `maybe.Map(s => s.Length)` |
-| `if (maybe.Value is { } value) Use(value);` | `maybe.IfSome(value => Use(value))` |
+| `if (maybe.Value is { } value) Use(value);` | `maybe.OnSome(value => Use(value))` |
 | `maybe.Value is null ? "none" : maybe.Value` | `maybe.Match(value => value, "none")` |
 
 If a `None` is a bug at that point, `GetValueOrThrow()` throws a `MaybeNoneException`. `Result<T>.Value` does not
@@ -111,6 +111,8 @@ change.
 
 | 11 | 12 |
 |---|---|
+| `result.IfSuccess(...)`, `result.IfFailure(...)` | `result.OnSuccess(...)`, `result.OnFailure(...)` |
+| `maybe.IfSome(...)`, `maybe.IfNone(...)` | `maybe.OnSome(...)`, `maybe.OnNone(...)` |
 | `value.Where(predicate)`, on a single value | `value.SomeIf(predicate)` |
 | `value.WhereNot(predicate)`, on a single value | `value.SomeUnless(predicate)` |
 | `task.Map(() => error)`, to change the error of a `Task<Result<T>>` | `task.MapError(() => error)` |

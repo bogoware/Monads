@@ -50,15 +50,15 @@ Both `Result<T>` and `Maybe<T>` provide full async support for all major operati
   <TabItem label="Result">
     ```csharp
     var result = await CreateUserAsync(email)
-        .IfSuccess(async user => await SendWelcomeEmailAsync(user))
-        .IfFailure(async error => await LogErrorAsync(error));
+        .OnSuccess(async user => await SendWelcomeEmailAsync(user))
+        .OnFailure(async error => await LogErrorAsync(error));
     ```
   </TabItem>
   <TabItem label="Maybe">
     ```csharp
     await maybe
-        .IfSome(async value => await ProcessValueAsync(value))
-        .IfNone(async () => await HandleMissingValueAsync());
+        .OnSome(async value => await ProcessValueAsync(value))
+        .OnNone(async () => await HandleMissingValueAsync());
     ```
   </TabItem>
 </Tabs>
@@ -90,7 +90,7 @@ public async Task<Result<ProcessedData>> ProcessUserDataAsync(int userId)
     return await GetUserAsync(userId)          // Task<Result<User>>
         .Bind(async user => await GetUserDataAsync(user.Id))
         .Map(async data => await ProcessDataAsync(data))
-        .IfSuccess(async result => await CacheResultAsync(result));
+        .OnSuccess(async result => await CacheResultAsync(result));
 }
 ```
 

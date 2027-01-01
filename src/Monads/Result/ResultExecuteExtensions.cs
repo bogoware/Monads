@@ -11,7 +11,7 @@ public static partial class ResultExecuteExtensions
     #region Functional Closure Extensions
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Result<TValue> IfSuccess<TValue>(
+    public static Result<TValue> OnSuccess<TValue>(
         this Result<TValue> result, Action action)
     {
         if (result.IsSuccess) action();
@@ -19,7 +19,7 @@ public static partial class ResultExecuteExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Result<TValue>> IfSuccess<TValue>(
+    public static async Task<Result<TValue>> OnSuccess<TValue>(
         this Result<TValue> result, Func<Task> action)
     {
         if (result.IsSuccess) await action();
@@ -27,7 +27,7 @@ public static partial class ResultExecuteExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Result<TValue> IfFailure<TValue>(
+    public static Result<TValue> OnFailure<TValue>(
         this Result<TValue> result, Action action)
     {
         if (result.IsFailure) action();
@@ -35,7 +35,7 @@ public static partial class ResultExecuteExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Result<TValue>> IfFailure<TValue>(
+    public static async Task<Result<TValue>> OnFailure<TValue>(
         this Result<TValue> result, Func<Task> action)
     {
         if (result.IsFailure) await action();
@@ -80,44 +80,44 @@ public static partial class ResultExecuteExtensions
     #region Left Async Extensions
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Result<TValue>> IfSuccess<TValue>(
+    public static async Task<Result<TValue>> OnSuccess<TValue>(
         this Task<Result<TValue>> result, Action<TValue> action)
-        => (await result).IfSuccess(action);
+        => (await result).OnSuccess(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Result<TValue>> IfSuccess<TValue>(
+    public static async Task<Result<TValue>> OnSuccess<TValue>(
         this Task<Result<TValue>> result, Func<TValue, Task> action)
-        => await (await result).IfSuccess(action);
+        => await (await result).OnSuccess(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Result<TValue>> IfSuccess<TValue>(
+    public static async Task<Result<TValue>> OnSuccess<TValue>(
         this Task<Result<TValue>> result, Action action)
-        => (await result).IfSuccess(action);
+        => (await result).OnSuccess(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Result<TValue>> IfSuccess<TValue>(
+    public static async Task<Result<TValue>> OnSuccess<TValue>(
         this Task<Result<TValue>> result, Func<Task> action)
-        => await (await result).IfSuccess(action);
+        => await (await result).OnSuccess(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Result<TValue>> IfFailure<TValue>(
+    public static async Task<Result<TValue>> OnFailure<TValue>(
         this Task<Result<TValue>> result, Action<Error> action)
-        => (await result).IfFailure(action);
+        => (await result).OnFailure(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Result<TValue>> IfFailure<TValue>(
+    public static async Task<Result<TValue>> OnFailure<TValue>(
         this Task<Result<TValue>> result, Func<Error, Task> action)
-        => await (await result).IfFailure(action);
+        => await (await result).OnFailure(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Result<TValue>> IfFailure<TValue>(
+    public static async Task<Result<TValue>> OnFailure<TValue>(
         this Task<Result<TValue>> result, Action action)
-        => (await result).IfFailure(action);
+        => (await result).OnFailure(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Result<TValue>> IfFailure<TValue>(
+    public static async Task<Result<TValue>> OnFailure<TValue>(
         this Task<Result<TValue>> result, Func<Task> action)
-        => await (await result).IfFailure(action);
+        => await (await result).OnFailure(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static async Task<Result<TValue>> Execute<TValue>(

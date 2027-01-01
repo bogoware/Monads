@@ -319,12 +319,12 @@ public static Task<Maybe<TValue>> Execute<TValue>(Maybe<TValue> maybe, Func<Mayb
 
 Task&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-### **IfSome&lt;TValue&gt;(Maybe`1&, Action)**
+### **OnSome&lt;TValue&gt;(Maybe`1&, Action)**
 
 Execute the action if the [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/) is `Some`.
 
 ```csharp
-public static Maybe`1& IfSome<TValue>(Maybe`1& maybe, Action action)
+public static Maybe`1& OnSome<TValue>(Maybe`1& maybe, Action action)
 ```
 
 #### Type Parameters
@@ -341,10 +341,10 @@ public static Maybe`1& IfSome<TValue>(Maybe`1& maybe, Action action)
 
 Maybe`1&<br>
 
-### **IfSome&lt;TNewValue&gt;(Maybe&lt;TNewValue&gt;, Func&lt;Task&gt;)**
+### **OnSome&lt;TNewValue&gt;(Maybe&lt;TNewValue&gt;, Func&lt;Task&gt;)**
 
 ```csharp
-public static Task<Maybe<TNewValue>> IfSome<TNewValue>(Maybe<TNewValue> maybe, Func<Task> action)
+public static Task<Maybe<TNewValue>> OnSome<TNewValue>(Maybe<TNewValue> maybe, Func<Task> action)
 ```
 
 #### Type Parameters
@@ -361,12 +361,12 @@ public static Task<Maybe<TNewValue>> IfSome<TNewValue>(Maybe<TNewValue> maybe, F
 
 Task&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 
-### **IfNone&lt;TNewValue&gt;(Maybe`1&, Action)**
+### **OnNone&lt;TNewValue&gt;(Maybe`1&, Action)**
 
 Execute the action if the [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/) is `None`.
 
 ```csharp
-public static Maybe`1& IfNone<TNewValue>(Maybe`1& maybe, Action action)
+public static Maybe`1& OnNone<TNewValue>(Maybe`1& maybe, Action action)
 ```
 
 #### Type Parameters
@@ -383,10 +383,10 @@ public static Maybe`1& IfNone<TNewValue>(Maybe`1& maybe, Action action)
 
 Maybe`1&<br>
 
-### **IfNone&lt;TNewValue&gt;(Maybe&lt;TNewValue&gt;, Func&lt;Task&gt;)**
+### **OnNone&lt;TNewValue&gt;(Maybe&lt;TNewValue&gt;, Func&lt;Task&gt;)**
 
 ```csharp
-public static Task<Maybe<TNewValue>> IfNone<TNewValue>(Maybe<TNewValue> maybe, Func<Task> action)
+public static Task<Maybe<TNewValue>> OnNone<TNewValue>(Maybe<TNewValue> maybe, Func<Task> action)
 ```
 
 #### Type Parameters

@@ -93,40 +93,40 @@ public static class MaybeAsyncExtensions
         => await (await maybeTask).Match(value, none);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Maybe<TValue>> IfSome<TValue>(
+    public static async Task<Maybe<TValue>> OnSome<TValue>(
         this Task<Maybe<TValue>> maybeTask,
         Action action)
-        => (await maybeTask).IfSome(action);
+        => (await maybeTask).OnSome(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Maybe<TValue>> IfSome<TValue>(
+    public static async Task<Maybe<TValue>> OnSome<TValue>(
         this Task<Maybe<TValue>> maybeTask,
         Action<TValue> action)
-        => (await maybeTask).IfSome(action);
+        => (await maybeTask).OnSome(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Maybe<TValue>> IfSome<TValue>(
+    public static async Task<Maybe<TValue>> OnSome<TValue>(
         this Task<Maybe<TValue>> maybeTask,
         Func<Task> action)
-        => await (await maybeTask).IfSome(action);
+        => await (await maybeTask).OnSome(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Maybe<TValue>> IfSome<TValue>(
+    public static async Task<Maybe<TValue>> OnSome<TValue>(
         this Task<Maybe<TValue>> maybeTask,
         Func<TValue, Task> action)
-        => await (await maybeTask).IfSome(action);
+        => await (await maybeTask).OnSome(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Maybe<TValue>> IfNone<TValue>(
+    public static async Task<Maybe<TValue>> OnNone<TValue>(
         this Task<Maybe<TValue>> maybeTask,
         Action action)
-        => (await maybeTask).IfNone(action);
+        => (await maybeTask).OnNone(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Maybe<TValue>> IfNone<TValue>(
+    public static async Task<Maybe<TValue>> OnNone<TValue>(
         this Task<Maybe<TValue>> maybeTask,
         Func<Task> action)
-        => await (await maybeTask).IfNone(action);
+        => await (await maybeTask).OnNone(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static async Task<Maybe<TValue>> Execute<TValue>(

@@ -40,8 +40,8 @@ public async Task<Result<ProcessedOrder>> ProcessOrderAsync(OrderRequest request
         .Bind(CalculatePricing)
         .Bind(async order => await SaveOrderAsync(order))
         .Bind(async order => await ProcessPaymentAsync(order))
-        .IfSuccess(async order => await SendConfirmationAsync(order))
-        .IfFailure(async error => await LogErrorAsync(error));
+        .OnSuccess(async order => await SendConfirmationAsync(order))
+        .OnFailure(async error => await LogErrorAsync(error));
 }
 ```
 
@@ -58,7 +58,7 @@ public Result<Unit> Publish()
 
     return ValidateCostComponents()
         .Bind(ValidateTimingComponents)
-        .IfSuccess(() => PublishingStatus = PublishingStatus.Published);
+        .OnSuccess(() => PublishingStatus = PublishingStatus.Published);
 }
 
 // Prefer:
@@ -67,7 +67,7 @@ public Result<Unit> Publish() => Result
             () => new InvalidOperationError("Already published"))
     .Bind(ValidateCostComponents)
     .Bind(ValidateTimingComponents)
-    .IfSuccess(() => PublishingStatus = PublishingStatus.Published);
+    .OnSuccess(() => PublishingStatus = PublishingStatus.Published);
 ```
 
 ## Error Recovery

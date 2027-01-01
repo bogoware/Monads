@@ -189,7 +189,7 @@ public Result<User> ProcessUserRegistration(string email, string password, strin
         .Bind(() => CheckEmailNotExists(email))
         .Map(() => new User(email, password))
         .Bind(SaveUser)
-        .IfSuccess(user => SendWelcomeEmail(user))
+        .OnSuccess(user => SendWelcomeEmail(user))
         .Match(
             user => Result.Success(user),
             error => LogError(error)
@@ -248,8 +248,8 @@ It is a generic type, with `T` representing the type of the value returned by th
 * `Match`: Facilitates handling of the operation's result by providing separate paths for the "happy" and "unhappy" flows.
 * `RecoverWith`: Provides a way to recover from an error by returning a `Result<T>`
 * `Ensure`: Allows asserting a condition on the value returned by the operation.
-* `IfSuccess`: Executes if the operation succeeds. It is typically used to generate side effects.
-* `IfFailure`: Executes if the operation fails. It is typically used to generate side effects.
+* `OnSuccess`: Executes if the operation succeeds. It is typically used to generate side effects.
+* `OnFailure`: Executes if the operation fails. It is typically used to generate side effects.
 
 There are also some unsafe methods intended to support developers who are less familiar with the functional approach
 and may need to resort to a procedural style to achieve their goals.
@@ -336,13 +336,13 @@ var result = Result.Success("john@example.com")
     .Ensure(email => email.Contains("@"), new ValidationError("Invalid email format"));
 ```
 
-##### Side Effects: IfSuccess and IfFailure
+##### Side Effects: OnSuccess and OnFailure
 Execute actions without changing the result:
 
 ```csharp
 var result = CreateUser("john@example.com")
-    .IfSuccess(user => Logger.Info($"User created: {user.Id}"))
-    .IfFailure(error => Logger.Error($"Creation failed: {error.Message}"));
+    .OnSuccess(user => Logger.Info($"User created: {user.Id}"))
+    .OnFailure(error => Logger.Error($"Creation failed: {error.Message}"));
 ```
 
 ##### Satisfy
@@ -446,7 +446,7 @@ public Result<Unit> Publish() {
     return ValidateCostComponents() // Note the explicit invocation of the method
         .Bind(ValidateTimingComponents)
         // ... more binding to validation methods
-        .IfSuccess(() => PublishingStatus = PublishingStatus.Published);
+        .OnSuccess(() => PublishingStatus = PublishingStatus.Published);
 }
 ```
 
@@ -458,7 +458,7 @@ public Result<Unit> Publish() => Result
     .Bind(ValidateCostComponents)
     .Bind(ValidateTimingComponents)
     // ... more binding to validation methods
-    .IfSuccess(() => PublishingStatus = PublishingStatus.Published);
+    .OnSuccess(() => PublishingStatus = PublishingStatus.Published);
 ```
 
 ## Working with Collections
@@ -781,8 +781,8 @@ public async Task<Result<User>> GetUserAsync(int id) =>
 
 // Async side effects
 var result = await CreateUserAsync(email)
-    .IfSuccess(async user => await SendWelcomeEmailAsync(user))
-    .IfFailure(async error => await LogErrorAsync(error));
+    .OnSuccess(async user => await SendWelcomeEmailAsync(user))
+    .OnFailure(async error => await LogErrorAsync(error));
 
 // Async Match
 var message = await result.Match(
@@ -809,8 +809,8 @@ var result = await Maybe.Some(userId)
 
 // Async side effects
 await maybe
-    .IfSome(async value => await ProcessValueAsync(value))
-    .IfNone(async () => await HandleMissingValueAsync());
+    .OnSome(async value => await ProcessValueAsync(value))
+    .OnNone(async () => await HandleMissingValueAsync());
 
 // Async WithDefault
 var withDefault = await Maybe.None<string>()
@@ -828,7 +828,7 @@ public async Task<Result<ProcessedData>> ProcessUserDataAsync(int userId)
     return await GetUserAsync(userId)          // Task<Result<User>>
         .Bind(async user => await GetUserDataAsync(user.Id))  // Chain with async
         .Map(async data => await ProcessDataAsync(data))      // Async transform
-        .IfSuccess(async result => await CacheResultAsync(result)); // Async side effect
+        .OnSuccess(async result => await CacheResultAsync(result)); // Async side effect
 }
 
 // Using Result.Execute for async operations
@@ -850,7 +850,7 @@ public async Task<Result<ProcessedOrder>> ProcessOrderAsync(OrderRequest request
         .Bind(CalculatePricing)
         .Bind(async order => await SaveOrderAsync(order))
         .Bind(async order => await ProcessPaymentAsync(order))
-        .IfSuccess(async order => await SendConfirmationAsync(order))
+        .OnSuccess(async order => await SendConfirmationAsync(order))
         .Match(
             order => Result.Success(order),
             async error => await HandleOrderErrorAsync(error)
@@ -984,7 +984,7 @@ var value2 = maybe.GetValue(() => GetDefaultValue()); // Lazy evaluation
 ##### GetValueOrThrow
 
 `GetValueOrThrow()` is unsafe: it throws a `MaybeNoneException` on a `None`. Prefer the operations that say what
-happens in both cases: `Match`, `Map`, `IfSome` and `GetValue`.
+happens in both cases: `Match`, `Map`, `OnSome` and `GetValue`.
 
 ##### OfType
 Safe type casting, to a derived type, a base type or an interface of the value:
@@ -995,13 +995,13 @@ var stringMaybe = maybe.OfType<string>(); // Maybe<string> with "hello"
 var number = maybe.OfType<int>(); // Maybe<int> as None
 ```
 
-##### Side Effects: IfSome and IfNone
+##### Side Effects: OnSome and OnNone
 
 ```csharp
 var maybe = Maybe.Some("important data");
 maybe
-    .IfSome(data => Logger.Info($"Processing: {data}"))
-    .IfNone(() => Logger.Warn("No data to process"));
+    .OnSome(data => Logger.Info($"Processing: {data}"))
+    .OnNone(() => Logger.Warn("No data to process"));
 ```
 
 ##### Execute

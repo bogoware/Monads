@@ -90,7 +90,7 @@ Maybe(Maybe<TValue> maybe)
 ### **GetValueOrThrow()**
 
 Returns the value if the maybe is some, otherwise throws a [MaybeNoneException](/Monads/api/bogowaremonadsmaybenoneexception/).
- This method is unsafe: prefer `Match`, `Map`, `IfSome` or `GetValue`, which say what
+ This method is unsafe: prefer `Match`, `Map`, `OnSome` or `GetValue`, which say what
  happens on a `None`.
 
 ```csharp
@@ -378,12 +378,12 @@ Task<TResult> Match<TResult>(Func<TValue, TResult> mapValue, Func<Task<TResult>>
 
 Task&lt;TResult&gt;<br>
 
-### **IfSome(Action&lt;TValue&gt;)**
+### **OnSome(Action&lt;TValue&gt;)**
 
 Execute the action if the [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/) is `Some`.
 
 ```csharp
-Maybe<TValue> IfSome(Action<TValue> action)
+Maybe<TValue> OnSome(Action<TValue> action)
 ```
 
 #### Parameters
@@ -394,10 +394,10 @@ Maybe<TValue> IfSome(Action<TValue> action)
 
 [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/)<br>
 
-### **IfSome(Func&lt;TValue, Task&gt;)**
+### **OnSome(Func&lt;TValue, Task&gt;)**
 
 ```csharp
-Task<Maybe<TValue>> IfSome(Func<TValue, Task> action)
+Task<Maybe<TValue>> OnSome(Func<TValue, Task> action)
 ```
 
 #### Parameters

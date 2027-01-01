@@ -18,10 +18,10 @@ Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/ap
 
 ## Methods
 
-### **IfSuccess&lt;TValue&gt;(Result&lt;TValue&gt;, Action)**
+### **OnSuccess&lt;TValue&gt;(Result&lt;TValue&gt;, Action)**
 
 ```csharp
-public static Result<TValue> IfSuccess<TValue>(Result<TValue> result, Action action)
+public static Result<TValue> OnSuccess<TValue>(Result<TValue> result, Action action)
 ```
 
 #### Type Parameters
@@ -38,10 +38,10 @@ public static Result<TValue> IfSuccess<TValue>(Result<TValue> result, Action act
 
 Result&lt;TValue&gt;<br>
 
-### **IfSuccess&lt;TValue&gt;(Result&lt;TValue&gt;, Func&lt;Task&gt;)**
+### **OnSuccess&lt;TValue&gt;(Result&lt;TValue&gt;, Func&lt;Task&gt;)**
 
 ```csharp
-public static Task<Result<TValue>> IfSuccess<TValue>(Result<TValue> result, Func<Task> action)
+public static Task<Result<TValue>> OnSuccess<TValue>(Result<TValue> result, Func<Task> action)
 ```
 
 #### Type Parameters
@@ -58,10 +58,10 @@ public static Task<Result<TValue>> IfSuccess<TValue>(Result<TValue> result, Func
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **IfFailure&lt;TValue&gt;(Result&lt;TValue&gt;, Action)**
+### **OnFailure&lt;TValue&gt;(Result&lt;TValue&gt;, Action)**
 
 ```csharp
-public static Result<TValue> IfFailure<TValue>(Result<TValue> result, Action action)
+public static Result<TValue> OnFailure<TValue>(Result<TValue> result, Action action)
 ```
 
 #### Type Parameters
@@ -78,10 +78,10 @@ public static Result<TValue> IfFailure<TValue>(Result<TValue> result, Action act
 
 Result&lt;TValue&gt;<br>
 
-### **IfFailure&lt;TValue&gt;(Result&lt;TValue&gt;, Func&lt;Task&gt;)**
+### **OnFailure&lt;TValue&gt;(Result&lt;TValue&gt;, Func&lt;Task&gt;)**
 
 ```csharp
-public static Task<Result<TValue>> IfFailure<TValue>(Result<TValue> result, Func<Task> action)
+public static Task<Result<TValue>> OnFailure<TValue>(Result<TValue> result, Func<Task> action)
 ```
 
 #### Type Parameters
@@ -178,10 +178,10 @@ public static Task<Result<TValue>> Execute<TValue>(Result<TValue> result, Func<R
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **IfSuccess&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Action&lt;TValue&gt;)**
+### **OnSuccess&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Action&lt;TValue&gt;)**
 
 ```csharp
-public static Task<Result<TValue>> IfSuccess<TValue>(Task<Result<TValue>> result, Action<TValue> action)
+public static Task<Result<TValue>> OnSuccess<TValue>(Task<Result<TValue>> result, Action<TValue> action)
 ```
 
 #### Type Parameters
@@ -198,10 +198,10 @@ public static Task<Result<TValue>> IfSuccess<TValue>(Task<Result<TValue>> result
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **IfSuccess&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Func&lt;TValue, Task&gt;)**
+### **OnSuccess&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Func&lt;TValue, Task&gt;)**
 
 ```csharp
-public static Task<Result<TValue>> IfSuccess<TValue>(Task<Result<TValue>> result, Func<TValue, Task> action)
+public static Task<Result<TValue>> OnSuccess<TValue>(Task<Result<TValue>> result, Func<TValue, Task> action)
 ```
 
 #### Type Parameters
@@ -218,10 +218,10 @@ public static Task<Result<TValue>> IfSuccess<TValue>(Task<Result<TValue>> result
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **IfSuccess&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Action)**
+### **OnSuccess&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Action)**
 
 ```csharp
-public static Task<Result<TValue>> IfSuccess<TValue>(Task<Result<TValue>> result, Action action)
+public static Task<Result<TValue>> OnSuccess<TValue>(Task<Result<TValue>> result, Action action)
 ```
 
 #### Type Parameters
@@ -238,10 +238,10 @@ public static Task<Result<TValue>> IfSuccess<TValue>(Task<Result<TValue>> result
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **IfSuccess&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Func&lt;Task&gt;)**
+### **OnSuccess&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Func&lt;Task&gt;)**
 
 ```csharp
-public static Task<Result<TValue>> IfSuccess<TValue>(Task<Result<TValue>> result, Func<Task> action)
+public static Task<Result<TValue>> OnSuccess<TValue>(Task<Result<TValue>> result, Func<Task> action)
 ```
 
 #### Type Parameters
@@ -258,10 +258,10 @@ public static Task<Result<TValue>> IfSuccess<TValue>(Task<Result<TValue>> result
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **IfFailure&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Action&lt;Error&gt;)**
+### **OnFailure&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Action&lt;Error&gt;)**
 
 ```csharp
-public static Task<Result<TValue>> IfFailure<TValue>(Task<Result<TValue>> result, Action<Error> action)
+public static Task<Result<TValue>> OnFailure<TValue>(Task<Result<TValue>> result, Action<Error> action)
 ```
 
 #### Type Parameters
@@ -278,10 +278,10 @@ public static Task<Result<TValue>> IfFailure<TValue>(Task<Result<TValue>> result
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **IfFailure&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Func&lt;Error, Task&gt;)**
+### **OnFailure&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Func&lt;Error, Task&gt;)**
 
 ```csharp
-public static Task<Result<TValue>> IfFailure<TValue>(Task<Result<TValue>> result, Func<Error, Task> action)
+public static Task<Result<TValue>> OnFailure<TValue>(Task<Result<TValue>> result, Func<Error, Task> action)
 ```
 
 #### Type Parameters
@@ -298,10 +298,10 @@ public static Task<Result<TValue>> IfFailure<TValue>(Task<Result<TValue>> result
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **IfFailure&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Action)**
+### **OnFailure&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Action)**
 
 ```csharp
-public static Task<Result<TValue>> IfFailure<TValue>(Task<Result<TValue>> result, Action action)
+public static Task<Result<TValue>> OnFailure<TValue>(Task<Result<TValue>> result, Action action)
 ```
 
 #### Type Parameters
@@ -318,10 +318,10 @@ public static Task<Result<TValue>> IfFailure<TValue>(Task<Result<TValue>> result
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **IfFailure&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Func&lt;Task&gt;)**
+### **OnFailure&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Func&lt;Task&gt;)**
 
 ```csharp
-public static Task<Result<TValue>> IfFailure<TValue>(Task<Result<TValue>> result, Func<Task> action)
+public static Task<Result<TValue>> OnFailure<TValue>(Task<Result<TValue>> result, Func<Task> action)
 ```
 
 #### Type Parameters
