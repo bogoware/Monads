@@ -5,7 +5,7 @@ internal static class TypeHelper
 {
     public static string GetFriendlyTypeName(this Type type)
     {
-        Guard.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(type);
 
         if (type.IsArray)
             return $"{type.GetElementType()!.GetFriendlyTypeName()}[{new string(',', type.GetArrayRank() - 1)}]";

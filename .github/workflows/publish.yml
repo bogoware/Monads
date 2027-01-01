@@ -34,9 +34,12 @@ jobs:
           ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
           fetch-depth: 0 # Get all history to allow automatic versioning using MinVer
       
-      # Install the .NET SDK indicated in the global.json file
+      # Install the .NET SDK indicated in the global.json file, and the .NET 10 runtime that the tests need
       - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
       
       # Restore dependencies
       - name: Restore dependencies
@@ -48,7 +51,7 @@ jobs:
         
       # Test
       - name: Test
-        run: dotnet test --no-build --verbosity normal -c Release
+        run: dotnet test --no-build -c Release
       
       # Create the NuGet packages in the folder from the environment variable NuGetDirectory
       - run: dotnet pack src/Monads --output ${{ env.NuGetDirectory }} -c Release
@@ -92,7 +95,10 @@ jobs:
         with:
           ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
       - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
       - name: Run tests
         run: dotnet test --configuration Release
 

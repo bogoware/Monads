@@ -188,7 +188,7 @@ public readonly struct Maybe<TValue> : IMaybe<TValue>, IEquatable<Maybe<TValue>>
     /// <inheritdoc cref="GetValue(TValue)"/>
     public TValue GetValue(Func<TValue> defaultValue)
     {
-        Guard.ThrowIfNull(defaultValue);
+        ArgumentNullException.ThrowIfNull(defaultValue);
 
         return IsSome ? _value! : defaultValue();
     }
@@ -196,7 +196,7 @@ public readonly struct Maybe<TValue> : IMaybe<TValue>, IEquatable<Maybe<TValue>>
     /// <inheritdoc cref="GetValue(TValue)"/>
     public async Task<TValue> GetValue(Func<Task<TValue>> defaultValue)
     {
-        Guard.ThrowIfNull(defaultValue);
+        ArgumentNullException.ThrowIfNull(defaultValue);
         return IsSome ? _value! : await defaultValue();
     }
 

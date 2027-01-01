@@ -1,9 +1,7 @@
-#if NET9_0_OR_GREATER
 namespace Bogoware.Monads;
 
 // The functions that return a ValueTask. Without these overloads they bind to the synchronous ones, and nobody awaits
-// them. An async lambda fits both Task and ValueTask: the overloads for Task have OverloadResolutionPriority, which
-// needs C# 13. C# 12, the default of .NET 8, would find every async lambda ambiguous, so .NET 8 does not have these.
+// them. An async lambda fits both Task and ValueTask: the overloads for Task have a higher OverloadResolutionPriority.
 
 public static partial class Result
 {
@@ -104,4 +102,3 @@ public static partial class ResultExecuteExtensions
         this Task<Result<TValue>> resultTask, Func<Result<TValue>, ValueTask> action)
         => await (await resultTask).Execute(action);
 }
-#endif

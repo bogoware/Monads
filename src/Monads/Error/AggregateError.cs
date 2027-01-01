@@ -22,8 +22,8 @@ public class AggregateError : Error
     /// <param name="innerErrors">The inner errors</param>
     public AggregateError(string message, IEnumerable<Error> innerErrors)
     {
-        Guard.ThrowIfNull(message);
-        Guard.ThrowIfNull(innerErrors);
+        ArgumentNullException.ThrowIfNull(message);
+        ArgumentNullException.ThrowIfNull(innerErrors);
         Message = message;
         _innerErrors = [..innerErrors];
     }

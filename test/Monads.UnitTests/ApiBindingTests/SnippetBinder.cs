@@ -88,7 +88,7 @@ internal static class SnippetBinder
 
     /// <summary>Returns the IDs of the nullability warnings of the expression.</summary>
     public static IEnumerable<string> NullabilityWarnings(string expression)
-        => Compile(expression, LanguageVersion.Latest).GetDiagnostics().Select(d => d.Id).Where(id => id.StartsWith("CS86"));
+        => Compile(expression, LanguageVersion.CSharp15).GetDiagnostics().Select(d => d.Id).Where(id => id.StartsWith("CS86"));
 
     private static CSharpCompilation Compile(string expression, LanguageVersion languageVersion)
     {

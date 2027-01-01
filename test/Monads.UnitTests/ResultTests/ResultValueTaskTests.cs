@@ -1,4 +1,3 @@
-#if NET9_0_OR_GREATER
 namespace Bogoware.Monads.UnitTests.ResultTests;
 
 public class ResultValueTaskTests
@@ -83,4 +82,3 @@ public class ResultValueTaskTests
         _log.Should().Equal("saved");
     }
 }
-#endif

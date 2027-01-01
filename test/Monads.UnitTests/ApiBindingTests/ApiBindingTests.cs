@@ -10,12 +10,8 @@ public class ApiBindingTests
 {
     private const string AMBIGUOUS = "CS0121";
 
-    private static readonly LanguageVersion _defaultLanguageVersion = Environment.Version.Major switch
-    {
-        8 => LanguageVersion.CSharp12,
-        9 => LanguageVersion.CSharp13,
-        _ => LanguageVersion.Latest
-    };
+    private static readonly LanguageVersion _defaultLanguageVersion =
+        Environment.Version.Major >= 11 ? LanguageVersion.CSharp15 : LanguageVersion.CSharp14;
 
     [Theory]
     // LINQ on ordinary sequences is left alone
@@ -139,11 +135,7 @@ public class ApiBindingTests
     [InlineData("stream.Where(_ => true)")]
     [InlineData("stream.Where(s => s != \"a\")")]
     public void Filter_of_a_stream_that_LINQ_matches_too_is_never_a_silent_choice(string call)
-    {
-        // LINQ has asynchronous streams from .NET 10
-        var expected = Environment.Version.Major >= 10 ? AMBIGUOUS : "IAsyncEnumerable<Maybe<string>>";
-        ShouldBind(call, expected);
-    }
+        => ShouldBind(call, AMBIGUOUS);
 
     [Fact]
     public void Maybe_does_not_expose_its_value_as_a_property() => ShouldBind("maybe.Value", "CS1061");
@@ -193,11 +185,7 @@ public class ApiBindingTests
     [InlineData("Result.Execute(() => Save(1))", "Task<Result<Unit>>")]
     [InlineData("result.Execute(() => Save(1))", "Task<Result<int>>")]
     [InlineData("result.Execute(r => SaveResult(r))", "Task<Result<int>>")]
-    public void Function_that_returns_a_ValueTask_is_awaited_from_NET_9(string call, string type)
-    {
-        // C# 12 cannot tell Task from ValueTask in an async lambda, so .NET 8 has no such overloads
-        if (Environment.Version.Major >= 9) ShouldBind(call, type);
-    }
+    public void Function_that_returns_a_ValueTask_is_awaited(string call, string type) => ShouldBind(call, type);
 
     [Theory]
     [InlineData("result.Map(x => Task.FromResult(x))", "Task<Result<int>>")]
@@ -235,6 +223,6 @@ public class ApiBindingTests
     private static void ShouldBind(string call, string expected)
     {
         SnippetBinder.Bind(call, _defaultLanguageVersion).Should().Be(expected, "of {0} in the default C#", call);
-        SnippetBinder.Bind(call, LanguageVersion.Latest).Should().Be(expected, "of {0} in the latest C#", call);
+        SnippetBinder.Bind(call, LanguageVersion.CSharp15).Should().Be(expected, "of {0} in C# 15", call);
     }
 }

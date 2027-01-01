@@ -34,7 +34,7 @@ public static class MaybeAsyncEnumerableExtensions
         /// <summary>Extracts the values, discarding the <c>None</c>s.</summary>
         public IAsyncEnumerable<TValue> SelectValues()
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
             return Values(maybes);
         }
 
@@ -42,8 +42,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="functor">The function to apply to each value.</param>
         public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, TNewValue?> functor)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, m => m.Map(functor));
         }
 
@@ -51,8 +51,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="functor">The function to apply to each value, awaited before the next element is read.</param>
         public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, Task<TNewValue>> functor)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, (m, _) => new ValueTask<Maybe<TNewValue>>(m.Map(functor!)));
         }
 
@@ -60,8 +60,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="functor">The function to apply to each value; it receives the token given to <c>WithCancellation</c>.</param>
         public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, CancellationToken, ValueTask<TNewValue>> functor)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, async (m, token) =>
                 m.IsSome ? Maybe.From(await functor(m.GetValueOrThrow(), token)) : Maybe<TNewValue>.None);
         }
@@ -70,8 +70,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="functor">The function to apply to each value.</param>
         public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, TNewValue?> functor) where TNewValue : struct
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, m => m.Map(functor));
         }
 
@@ -79,8 +79,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="functor">The function to apply to each value, awaited before the next element is read.</param>
         public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, Task<TNewValue?>> functor) where TNewValue : struct
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, (m, _) => new ValueTask<Maybe<TNewValue>>(m.Map(functor)));
         }
 
@@ -88,8 +88,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="functor">The function to apply to each value; it receives the token given to <c>WithCancellation</c>.</param>
         public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, CancellationToken, ValueTask<TNewValue?>> functor) where TNewValue : struct
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, async (m, token) =>
                 m.IsSome ? Maybe.From(await functor(m.GetValueOrThrow(), token)) : Maybe<TNewValue>.None);
         }
@@ -98,8 +98,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="functor">The function to apply to each value.</param>
         public IAsyncEnumerable<Maybe<TNewValue>> BindEach<TNewValue>(Func<TValue, Maybe<TNewValue>> functor)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, m => m.Bind(functor));
         }
 
@@ -107,8 +107,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="functor">The function to apply to each value, awaited before the next element is read.</param>
         public IAsyncEnumerable<Maybe<TNewValue>> BindEach<TNewValue>(Func<TValue, Task<Maybe<TNewValue>>> functor)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, (m, _) => new ValueTask<Maybe<TNewValue>>(m.Bind(functor)));
         }
 
@@ -116,8 +116,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="functor">The function to apply to each value; it receives the token given to <c>WithCancellation</c>.</param>
         public IAsyncEnumerable<Maybe<TNewValue>> BindEach<TNewValue>(Func<TValue, CancellationToken, ValueTask<Maybe<TNewValue>>> functor)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, async (m, token) =>
                 m.IsSome ? await functor(m.GetValueOrThrow(), token) : Maybe<TNewValue>.None);
         }
@@ -127,8 +127,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="none">The result for a <c>None</c>.</param>
         public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, TResult> mapSuccesses, TResult none)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
             return Select(maybes, m => m.Match(mapSuccesses, none));
         }
 
@@ -137,8 +137,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="none">The result for a <c>None</c>.</param>
         public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, Task<TResult>> mapSuccesses, TResult none)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
             return Select(maybes, (m, _) => new ValueTask<TResult>(m.Match(mapSuccesses, none)));
         }
 
@@ -146,8 +146,8 @@ public static class MaybeAsyncEnumerableExtensions
         public IAsyncEnumerable<TResult> MatchEach<TResult>(
             Func<TValue, CancellationToken, ValueTask<TResult>> mapSuccesses, TResult none)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
             return Select(maybes, async (m, token) => m.IsSome ? await mapSuccesses(m.GetValueOrThrow(), token) : none);
         }
 
@@ -155,8 +155,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="predicate">The condition on the value.</param>
         public IAsyncEnumerable<Maybe<TValue>> Where(Func<TValue, bool> predicate)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(predicate, nameof(predicate));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(predicate, nameof(predicate));
             return Filter(maybes, (value, _) => new ValueTask<bool>(predicate(value)), true);
         }
 
@@ -164,8 +164,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="predicate">The condition on the value, awaited before the next element is read.</param>
         public IAsyncEnumerable<Maybe<TValue>> Where(Func<TValue, Task<bool>> predicate)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(predicate, nameof(predicate));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(predicate, nameof(predicate));
             return Filter(maybes, (value, _) => new ValueTask<bool>(predicate(value)), true);
         }
 
@@ -173,8 +173,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="predicate">The condition on the value; it receives the token given to <c>WithCancellation</c>.</param>
         public IAsyncEnumerable<Maybe<TValue>> Where(Func<TValue, CancellationToken, ValueTask<bool>> predicate)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(predicate, nameof(predicate));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(predicate, nameof(predicate));
             return Filter(maybes, predicate, true);
         }
 
@@ -182,8 +182,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="predicate">The condition on the value.</param>
         public IAsyncEnumerable<Maybe<TValue>> WhereNot(Func<TValue, bool> predicate)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(predicate, nameof(predicate));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(predicate, nameof(predicate));
             return Filter(maybes, (value, _) => new ValueTask<bool>(predicate(value)), false);
         }
 
@@ -191,8 +191,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="predicate">The condition on the value, awaited before the next element is read.</param>
         public IAsyncEnumerable<Maybe<TValue>> WhereNot(Func<TValue, Task<bool>> predicate)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(predicate, nameof(predicate));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(predicate, nameof(predicate));
             return Filter(maybes, (value, _) => new ValueTask<bool>(predicate(value)), false);
         }
 
@@ -200,8 +200,8 @@ public static class MaybeAsyncEnumerableExtensions
         /// <param name="predicate">The condition on the value; it receives the token given to <c>WithCancellation</c>.</param>
         public IAsyncEnumerable<Maybe<TValue>> WhereNot(Func<TValue, CancellationToken, ValueTask<bool>> predicate)
         {
-            Guard.ThrowIfNull(maybes, nameof(maybes));
-            Guard.ThrowIfNull(predicate, nameof(predicate));
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(predicate, nameof(predicate));
             return Filter(maybes, predicate, false);
         }
     }
@@ -227,7 +227,7 @@ public static class MaybeAsyncEnumerableExtensions
 
     private static Task<bool> All<T>(IAsyncEnumerable<T> source, Func<T, bool> predicate, CancellationToken token)
     {
-        Guard.ThrowIfNull(source, "maybes");
+        ArgumentNullException.ThrowIfNull(source, "maybes");
         return Read();
 
         async Task<bool> Read()
@@ -241,7 +241,7 @@ public static class MaybeAsyncEnumerableExtensions
 
     private static Task<bool> Any<T>(IAsyncEnumerable<T> source, Func<T, bool> predicate, CancellationToken token)
     {
-        Guard.ThrowIfNull(source, "maybes");
+        ArgumentNullException.ThrowIfNull(source, "maybes");
         return Read();
 
         async Task<bool> Read()
