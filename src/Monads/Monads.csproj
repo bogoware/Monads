@@ -36,8 +36,9 @@
         <MinVerTagPrefix>v</MinVerTagPrefix>
         <MinVerSkip Condition="'$(Configuration)' == 'Debug'">true</MinVerSkip>
         <MinVerVerbosity>detailed</MinVerVerbosity>
-        <!-- The package is compared with the last one of version 11: each difference that is accepted is in the suppression file -->
-        <EnablePackageValidation>true</EnablePackageValidation>
+        <!-- The package is compared with the last one of version 11: each difference that is accepted is in the suppression file.
+             A Debug build has no real version to compare -->
+        <EnablePackageValidation Condition="'$(Configuration)' != 'Debug'">true</EnablePackageValidation>
         <PackageValidationBaselineVersion>11.5.2</PackageValidationBaselineVersion>
     </PropertyGroup>
     

@@ -1,4 +1,5 @@
 #nullable enable
+Bogoware.Monads.AggregateError.Errors.get -> System.Collections.ObjectModel.ReadOnlyCollection<Bogoware.Monads.Error!>!
 abstract Bogoware.Monads.Error.Message.get -> string!
 Bogoware.Monads.AggregateError
 Bogoware.Monads.AggregateError.AggregateError(params System.Collections.Generic.IEnumerable<Bogoware.Monads.Error!>! errors) -> void

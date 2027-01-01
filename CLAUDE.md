@@ -9,6 +9,12 @@ dotnet test
 
 Targets `net10.0` and `net11.0` with C# 15. SDK pinned in `global.json`. Tests run on Microsoft.Testing.Platform.
 
+- The public API is on record in `src/Monads/PublicAPI.*.txt`: a change is an error until it is written there
+  (`dotnet format analyzers src/Monads/Monads.csproj --diagnostics RS0016 --severity warn`)
+- The package is compared with the last version: accept a break with `-p:ApiCompatGenerateSuppressionFile=true`, and write it in
+  the upgrade guide. At each release, move the API to `PublicAPI.Shipped.txt` and raise `PackageValidationBaselineVersion`
+- Measures: `benchmarks/Monads.Benchmarks`, against the published version; the Performance page gives its figures
+
 ## Documentation Site (Astro/Starlight)
 
 ```bash

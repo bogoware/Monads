@@ -187,7 +187,7 @@ condition that fails needs an error: use `Ensure`.
 `class MyError(...) : LogicError(message)`, and override `Equals` if it has data of its own
 ([Equality](#equality)).
 
-`AggregateError` is sealed. `IMaybe<T>` and `IResult<T>` are gone: use `IMaybe` and `IResult`, or the types themselves.
+`AggregateError` is sealed, and its `Errors` are a `ReadOnlyCollection<Error>`. `IMaybe<T>` and `IResult<T>` are gone: use `IMaybe` and `IResult`, or the types themselves.
 
 ### Renamed methods
 
@@ -260,6 +260,11 @@ extension methods. If the compiler does not find one, add `using Bogoware.Monads
 
 They are in `MaybeExtensions` and `ResultExtensions`, and those on a task in `MaybeAsyncExtensions` and
 `ResultAsyncExtensions`. Only calls that name the class, such as `ResultMapExtensions.Map(...)`, have to change.
+
+### Libraries compiled with version 11
+
+A library of yours that was compiled with version 11 has to be compiled again with version 12: the methods are the same in the
+source, and many are in another class.
 
 ## What you can simplify
 
