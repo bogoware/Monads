@@ -23,7 +23,7 @@ To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/M
 - A [LINQ query](https://bogoware.github.io/Monads/guides/linq-queries/) on a `Maybe<T>` gives a `Maybe`, and one on a `Result<T>` gives a `Result` that keeps the error. The sources can be tasks, all of them or some: the result is a task of the same type
 - `Maybe<T>` is read and written by [`System.Text.Json`](https://bogoware.github.io/Monads/concepts/maybe-monad/#json) as its value or `null`. With the source generator, list the type of the value too if nothing else uses it: `[JsonSerializable(typeof(int))]`. A `Result<T>` is refused, with a message that says to match it first
 - `Result.Try` takes a [`CancellationToken`](https://bogoware.github.io/Monads/concepts/async-programming/#cancellation): its cancellation is thrown, and every other exception is a failure
-- Every operation has the same forms on a value and on a task of it. New on a task: `GetValue`, `GetValueOrThrow`, `GetErrorOrThrow`, `Map(value)`, and `Ensure` with an error made from the value; new on `Result<T>`: `Satisfy` on a value type; new on `Maybe<T>`: `OnEither(() => ...)` and an asynchronous `Where`; new on a sequence: a function for the other case in `MatchEach`
+- The operations have the [same forms on a value and on a task](https://bogoware.github.io/Monads/concepts/async-programming/) of it, except `OfType`. New on a task: `GetValue`, `GetValueOrThrow`, `GetErrorOrThrow`, `Map(value)`, and `Ensure` with an error made from the value; new on `Result<T>`: `Satisfy` on a value type; new on `Maybe<T>`: `OnEither(() => ...)` and an asynchronous `Where`; new on a sequence: a function for the other case in `MatchEach`
 - Operations on [`IAsyncEnumerable<Maybe<T>>`](https://bogoware.github.io/Monads/guides/working-with-collections/#asynchronous-streams): `MapEach`, `BindEach`, `MatchEach`, `Where`, `WhereNot`, `SelectValues`, `AllSome`, `AllNone`, `AnySome` and `AnyNone`. Those that take a function also accept an asynchronous one, `async x => ...` or `async (x, token) => ...`
 - `Maybe<T>` supports value types in every operation: `Maybe.Some("hello").Map(s => s.Length)` is a `Maybe<int>`
 - `Maybe.From`, `Maybe.Some`, `Map`, `MapEach` and `FirstOrNone` turn a nullable value type into a `Maybe` of its value: an `int?` gives a `Maybe<int>`
@@ -32,7 +32,7 @@ To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/M
 - `SomeIf` and `SomeUnless`, which lift a value to a `Maybe` under a condition
 
 ### Changed
-- **Breaking:** the library targets .NET 10 and .NET 11, and no longer .NET Standard 2.1, .NET 8 and .NET 9. C# 14 is enough, except for a `switch` on a `Result` or a `Maybe` and for `[with(...), ...]`, which need C# 15
+- **Breaking:** the library targets .NET 10 and .NET 11, and no longer .NET Standard 2.1, .NET 8 and .NET 9. C# 14 is enough, except for a `switch` on a `Result` or a `Maybe` and for `[with(...), ...]`, which need C# 15, as a `switch` on an `Error` with no default does
 - **Breaking:** `Error` is closed: `LogicError`, `RuntimeError` and `AggregateError` are its only direct subclasses, so a `switch` on the three is complete. Your errors extend `LogicError`
 - **Breaking:** a success is never `null`: `Result.Success(null)`, the implicit conversion and a function that gives `null` to `Map` throw an `ArgumentNullException`, and in `Result.Try` it is a failure. An optional success is a `Result<Maybe<T>>`. `Result.Failure(null)` throws too
 - **Breaking:** `Maybe.Some(null)` is a `None`, as with `Maybe.From(null)`; it used to throw
@@ -47,7 +47,8 @@ To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/M
 - **Breaking:** `IfSuccess`, `IfFailure`, `IfSome` and `IfNone` are now `OnSuccess`, `OnFailure`, `OnSome` and `OnNone`: they run a side effect and return the same value, and are not a condition to check
 - **Breaking:** two `LogicError`s are equal only if they have the same type
 - **Breaking:** on `Task<Result<T>>`, the overloads of `Map` that changed the error are now `MapError`, and the one of `RecoverWith` that took a predicate is now `Ensure`
-- **Breaking:** the operations that do not take the value are extension methods in `MaybeExtensions` and `ResultExtensions`, and those on a task in `MaybeAsyncExtensions` and `ResultAsyncExtensions`: a file that calls them needs `using Bogoware.Monads;`
+- **Breaking:** the operations that do not take the value are extension methods in `MaybeExtensions` and `ResultExtensions`, and those on a task in `MaybeAsyncExtensions` and `ResultAsyncExtensions`: a file that calls them needs `using Bogoware.Monads;`, and a call that writes the type of the result, such as `Map<object>(() => ...)`, becomes `Map<object>(_ => ...)`
+- **Breaking:** the arguments have one name for each idea, such as `success` instead of `successful` and `map` instead of `functor`: see the [upgrade guide](https://bogoware.github.io/Monads/guides/upgrading-to-12/#names-of-the-arguments)
 
 ### Performance
 Measured against 11.5.2 on .NET 10, with the project in `benchmarks/`. All the figures are in [Performance](https://bogoware.github.io/Monads/guides/performance/):

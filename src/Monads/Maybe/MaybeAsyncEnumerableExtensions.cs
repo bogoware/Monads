@@ -39,169 +39,169 @@ public static class MaybeAsyncEnumerableExtensions
         }
 
         /// <summary>Maps each value; the <c>None</c>s keep their position, and <c>null</c> becomes <c>None</c>.</summary>
-        /// <param name="functor">The function to apply to each value.</param>
-        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, TNewValue?> functor)
+        /// <param name="map">The function to apply to each value.</param>
+        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, TNewValue?> map)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
-            return Select(maybes, m => m.Map(functor));
+            ArgumentNullException.ThrowIfNull(map, nameof(map));
+            return Select(maybes, m => m.Map(map));
         }
 
         /// <summary>Maps each value; the <c>None</c>s keep their position, and <c>null</c> becomes <c>None</c>.</summary>
-        /// <param name="functor">The function to apply to each value, awaited before the next element is read.</param>
-        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, Task<TNewValue>> functor)
+        /// <param name="map">The function to apply to each value, awaited before the next element is read.</param>
+        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, Task<TNewValue>> map)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
-            return Select(maybes, (m, _) => new ValueTask<Maybe<TNewValue>>(m.Map(functor!)));
+            ArgumentNullException.ThrowIfNull(map, nameof(map));
+            return Select(maybes, (m, _) => new ValueTask<Maybe<TNewValue>>(m.Map(map!)));
         }
 
         /// <summary>Maps each value; the <c>None</c>s keep their position, and <c>null</c> becomes <c>None</c>.</summary>
-        /// <param name="functor">The function to apply to each value; it receives the token given to <c>WithCancellation</c>.</param>
-        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, CancellationToken, ValueTask<TNewValue>> functor)
+        /// <param name="map">The function to apply to each value; it receives the token given to <c>WithCancellation</c>.</param>
+        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, CancellationToken, ValueTask<TNewValue>> map)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(map, nameof(map));
             return Select(maybes, async (m, token) =>
-                m.IsSome ? Maybe.From(await functor(m.GetValueOrThrow(), token)) : Maybe<TNewValue>.None);
+                m.IsSome ? Maybe.From(await map(m.GetValueOrThrow(), token)) : Maybe<TNewValue>.None);
         }
 
         /// <summary>Maps each value; the <c>None</c>s keep their position, and <c>null</c> becomes <c>None</c>.</summary>
-        /// <param name="functor">The function to apply to each value.</param>
-        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, TNewValue?> functor) where TNewValue : struct
+        /// <param name="map">The function to apply to each value.</param>
+        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, TNewValue?> map) where TNewValue : struct
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
-            return Select(maybes, m => m.Map(functor));
+            ArgumentNullException.ThrowIfNull(map, nameof(map));
+            return Select(maybes, m => m.Map(map));
         }
 
         /// <summary>Maps each value; the <c>None</c>s keep their position, and <c>null</c> becomes <c>None</c>.</summary>
-        /// <param name="functor">The function to apply to each value, awaited before the next element is read.</param>
-        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, Task<TNewValue?>> functor) where TNewValue : struct
+        /// <param name="map">The function to apply to each value, awaited before the next element is read.</param>
+        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, Task<TNewValue?>> map) where TNewValue : struct
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
-            return Select(maybes, (m, _) => new ValueTask<Maybe<TNewValue>>(m.Map(functor)));
+            ArgumentNullException.ThrowIfNull(map, nameof(map));
+            return Select(maybes, (m, _) => new ValueTask<Maybe<TNewValue>>(m.Map(map)));
         }
 
         /// <summary>Maps each value; the <c>None</c>s keep their position, and <c>null</c> becomes <c>None</c>.</summary>
-        /// <param name="functor">The function to apply to each value; it receives the token given to <c>WithCancellation</c>.</param>
-        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, CancellationToken, ValueTask<TNewValue?>> functor) where TNewValue : struct
+        /// <param name="map">The function to apply to each value; it receives the token given to <c>WithCancellation</c>.</param>
+        public IAsyncEnumerable<Maybe<TNewValue>> MapEach<TNewValue>(Func<TValue, CancellationToken, ValueTask<TNewValue?>> map) where TNewValue : struct
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(map, nameof(map));
             return Select(maybes, async (m, token) =>
-                m.IsSome ? Maybe.From(await functor(m.GetValueOrThrow(), token)) : Maybe<TNewValue>.None);
+                m.IsSome ? Maybe.From(await map(m.GetValueOrThrow(), token)) : Maybe<TNewValue>.None);
         }
 
         /// <summary>Binds each value; the <c>None</c>s keep their position.</summary>
-        /// <param name="functor">The function to apply to each value.</param>
-        public IAsyncEnumerable<Maybe<TNewValue>> BindEach<TNewValue>(Func<TValue, Maybe<TNewValue>> functor)
+        /// <param name="map">The function to apply to each value.</param>
+        public IAsyncEnumerable<Maybe<TNewValue>> BindEach<TNewValue>(Func<TValue, Maybe<TNewValue>> map)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
-            return Select(maybes, m => m.Bind(functor));
+            ArgumentNullException.ThrowIfNull(map, nameof(map));
+            return Select(maybes, m => m.Bind(map));
         }
 
         /// <summary>Binds each value; the <c>None</c>s keep their position.</summary>
-        /// <param name="functor">The function to apply to each value, awaited before the next element is read.</param>
-        public IAsyncEnumerable<Maybe<TNewValue>> BindEach<TNewValue>(Func<TValue, Task<Maybe<TNewValue>>> functor)
+        /// <param name="map">The function to apply to each value, awaited before the next element is read.</param>
+        public IAsyncEnumerable<Maybe<TNewValue>> BindEach<TNewValue>(Func<TValue, Task<Maybe<TNewValue>>> map)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
-            return Select(maybes, (m, _) => new ValueTask<Maybe<TNewValue>>(m.Bind(functor)));
+            ArgumentNullException.ThrowIfNull(map, nameof(map));
+            return Select(maybes, (m, _) => new ValueTask<Maybe<TNewValue>>(m.Bind(map)));
         }
 
         /// <summary>Binds each value; the <c>None</c>s keep their position.</summary>
-        /// <param name="functor">The function to apply to each value; it receives the token given to <c>WithCancellation</c>.</param>
-        public IAsyncEnumerable<Maybe<TNewValue>> BindEach<TNewValue>(Func<TValue, CancellationToken, ValueTask<Maybe<TNewValue>>> functor)
+        /// <param name="map">The function to apply to each value; it receives the token given to <c>WithCancellation</c>.</param>
+        public IAsyncEnumerable<Maybe<TNewValue>> BindEach<TNewValue>(Func<TValue, CancellationToken, ValueTask<Maybe<TNewValue>>> map)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(functor, nameof(functor));
+            ArgumentNullException.ThrowIfNull(map, nameof(map));
             return Select(maybes, async (m, token) =>
-                m.IsSome ? await functor(m.GetValueOrThrow(), token) : Maybe<TNewValue>.None);
+                m.IsSome ? await map(m.GetValueOrThrow(), token) : Maybe<TNewValue>.None);
         }
 
         /// <summary>Maps each value, and replaces each <c>None</c> with <paramref name="none"/>.</summary>
-        /// <param name="mapSuccesses">The function to apply to each value.</param>
+        /// <param name="value">The function to apply to each value.</param>
         /// <param name="none">The result for a <c>None</c>.</param>
-        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, TResult> mapSuccesses, TResult none)
+        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, TResult> value, TResult none)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
-            return Select(maybes, m => m.Match(mapSuccesses, none));
+            ArgumentNullException.ThrowIfNull(value, nameof(value));
+            return Select(maybes, m => m.Match(value, none));
         }
 
         /// <summary>Maps each value, and replaces each <c>None</c> with <paramref name="none"/>.</summary>
-        /// <param name="mapSuccesses">The function to apply to each value, awaited before the next element is read.</param>
+        /// <param name="value">The function to apply to each value, awaited before the next element is read.</param>
         /// <param name="none">The result for a <c>None</c>.</param>
-        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, Task<TResult>> mapSuccesses, TResult none)
+        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, Task<TResult>> value, TResult none)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
-            return Select(maybes, (m, _) => new ValueTask<TResult>(m.Match(mapSuccesses, none)));
+            ArgumentNullException.ThrowIfNull(value, nameof(value));
+            return Select(maybes, (m, _) => new ValueTask<TResult>(m.Match(value, none)));
         }
 
         /// <summary>Maps each value, and replaces each <c>None</c> with <paramref name="none"/>.</summary>
         public IAsyncEnumerable<TResult> MatchEach<TResult>(
-            Func<TValue, CancellationToken, ValueTask<TResult>> mapSuccesses, TResult none)
+            Func<TValue, CancellationToken, ValueTask<TResult>> value, TResult none)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
-            return Select(maybes, async (m, token) => m.IsSome ? await mapSuccesses(m.GetValueOrThrow(), token) : none);
+            ArgumentNullException.ThrowIfNull(value, nameof(value));
+            return Select(maybes, async (m, token) => m.IsSome ? await value(m.GetValueOrThrow(), token) : none);
         }
 
         /// <summary>Maps each value, and replaces each <c>None</c> with the result of <paramref name="none"/>.</summary>
-        /// <param name="mapSuccesses">The function to apply to each value.</param>
+        /// <param name="value">The function to apply to each value.</param>
         /// <param name="none">The function to call for each <c>None</c>.</param>
-        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, TResult> mapSuccesses, Func<TResult> none)
+        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, TResult> value, Func<TResult> none)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
+            ArgumentNullException.ThrowIfNull(value, nameof(value));
             ArgumentNullException.ThrowIfNull(none, nameof(none));
-            return Select(maybes, m => m.Match(mapSuccesses, none));
+            return Select(maybes, m => m.Match(value, none));
         }
 
         /// <summary>Maps each value, and replaces each <c>None</c> with the result of <paramref name="none"/>.</summary>
-        /// <param name="mapSuccesses">The function to apply to each value, awaited before the next element is read.</param>
+        /// <param name="value">The function to apply to each value, awaited before the next element is read.</param>
         /// <param name="none">The function to call for each <c>None</c>.</param>
-        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, Task<TResult>> mapSuccesses, Func<TResult> none)
+        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, Task<TResult>> value, Func<TResult> none)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
+            ArgumentNullException.ThrowIfNull(value, nameof(value));
             ArgumentNullException.ThrowIfNull(none, nameof(none));
-            return Select(maybes, (m, _) => new ValueTask<TResult>(m.Match(mapSuccesses, none)));
+            return Select(maybes, (m, _) => new ValueTask<TResult>(m.Match(value, none)));
         }
 
         /// <summary>Maps each value, and replaces each <c>None</c> with the result of <paramref name="none"/>.</summary>
         public IAsyncEnumerable<TResult> MatchEach<TResult>(
-            Func<TValue, CancellationToken, ValueTask<TResult>> mapSuccesses, Func<TResult> none)
+            Func<TValue, CancellationToken, ValueTask<TResult>> value, Func<TResult> none)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
+            ArgumentNullException.ThrowIfNull(value, nameof(value));
             ArgumentNullException.ThrowIfNull(none, nameof(none));
-            return Select(maybes, async (m, token) => m.IsSome ? await mapSuccesses(m.GetValueOrThrow(), token) : none());
+            return Select(maybes, async (m, token) => m.IsSome ? await value(m.GetValueOrThrow(), token) : none());
         }
 
         /// <summary>Maps each value, and replaces each <c>None</c> with the result of <paramref name="none"/>.</summary>
-        /// <param name="mapSuccesses">The function to apply to each value, awaited before the next element is read.</param>
+        /// <param name="value">The function to apply to each value, awaited before the next element is read.</param>
         /// <param name="none">The function to call for each <c>None</c>, awaited before the next element is read.</param>
-        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, Task<TResult>> mapSuccesses, Func<Task<TResult>> none)
+        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, Task<TResult>> value, Func<Task<TResult>> none)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
+            ArgumentNullException.ThrowIfNull(value, nameof(value));
             ArgumentNullException.ThrowIfNull(none, nameof(none));
-            return Select(maybes, (m, _) => new ValueTask<TResult>(m.Match(mapSuccesses, none)));
+            return Select(maybes, (m, _) => new ValueTask<TResult>(m.Match(value, none)));
         }
 
         /// <summary>Maps each value, and replaces each <c>None</c> with the result of <paramref name="none"/>.</summary>
         public IAsyncEnumerable<TResult> MatchEach<TResult>(
-            Func<TValue, CancellationToken, ValueTask<TResult>> mapSuccesses, Func<Task<TResult>> none)
+            Func<TValue, CancellationToken, ValueTask<TResult>> value, Func<Task<TResult>> none)
         {
             ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
-            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
+            ArgumentNullException.ThrowIfNull(value, nameof(value));
             ArgumentNullException.ThrowIfNull(none, nameof(none));
-            return Select(maybes, async (m, token) => m.IsSome ? await mapSuccesses(m.GetValueOrThrow(), token) : await none());
+            return Select(maybes, async (m, token) => m.IsSome ? await value(m.GetValueOrThrow(), token) : await none());
         }
 
         /// <summary>Keeps the values that satisfy the predicate, discarding the <c>None</c>s.</summary>

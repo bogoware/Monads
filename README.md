@@ -47,7 +47,7 @@ It targets .NET 10 and .NET 11 and has no dependencies. The `switch` needs C# 15
 
 - **[Made for C# 15](https://bogoware.github.io/Monads/concepts/csharp-15/)**: unions, a closed hierarchy of errors, collection expressions.
 - **[Fast](https://bogoware.github.io/Monads/guides/performance/)**: up to eight times faster than version 11 on sequences, half the time and
-  memory on a task, and nothing allocated by a `switch`.
+  memory for an asynchronous `Map`, and nothing allocated by a `switch`.
 - **[Asynchronous all the way](https://bogoware.github.io/Monads/concepts/async-programming/)**: one `await` for a chain of synchronous and asynchronous steps.
 - **[At home with LINQ](https://bogoware.github.io/Monads/guides/linq-queries/)**: queries on a `Result`, a `Maybe` and their tasks, which keep the error.
 - **[An analyzer in the package](https://bogoware.github.io/Monads/guides/analyzer-rules/)**: it reports lost tasks and ignored results, and upgrades your code.

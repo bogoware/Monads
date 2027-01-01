@@ -22,7 +22,8 @@ string Greeting(int customerId)
 The customer may not exist, may have no phone, or may have a foreign one. The code says it once, at the end.
 
 <Aside type="tip">
-Use `Maybe<T>` for what a method returns or takes. For the absence of something that had to be there, use a
+Use `Maybe<T>` for what a method returns or takes. For the properties of an entity that Entity Framework maps, keep the nullable
+type of C#: `Maybe.From(entity.Age)` turns it into a maybe. For the absence of something that had to be there, use a
 [`Result<T>`](/Monads/concepts/result-monad/), which says why.
 </Aside>
 
@@ -39,8 +40,8 @@ Maybe<string> nobody = None.Instance;
 | Method | Gives |
 |---|---|
 | `Maybe.Some(value)`, `Maybe.From(value)` | The value, or `None` if it is `null` |
-| `Maybe.None<T>()`, `None.Instance` | `None` |
-| `value.SomeIf(condition)`, `value.SomeUnless(condition)` | The value, under a condition |
+| `Maybe.None<T>()`, `None.Instance` (new in 12) | `None` |
+| `value.SomeIf(condition)`, `value.SomeUnless(condition)` (new in 12) | The value, under a condition |
 | `values.FirstOrNone()` | The first element of a sequence, or `None` if it is empty |
 
 ```csharp
@@ -70,6 +71,8 @@ Maybe<int> age = Maybe.From(stored); // None
 | `OfType<T>` | Becomes `None` if the value is not a `T` | `None` |
 | `WithDefault` | Keeps the value | Becomes `Some` with another value |
 | `OnSome`, `OnNone`, `OnEither` | Run a side effect, and give back the same maybe | The same |
+
+`Map` also takes an action, and gives a `Maybe<Unit>` (new in 12).
 
 Every function can be asynchronous, and every operation that takes one works on a `Task<Maybe<T>>` too: see
 [Async programming](/Monads/concepts/async-programming/).

@@ -31,7 +31,7 @@ lost tasks and ignored results while you write.
 | Platform | C# | What you can use |
 |---|---|---|
 | .NET 11 | 15, the default | Everything |
-| .NET 10 | 14, the default | Everything, except `switch` on a `Result` or a `Maybe` and the `with(...)` of a collection expression |
+| .NET 10 | 14, the default | Everything, except the [three things that need C# 15](/Monads/concepts/csharp-15/#with-c-14): a `switch` on a `Result` or a `Maybe`, one on an `Error` with no default, and the `with(...)` of a collection expression |
 | .NET 10 | 15, with the .NET 11 SDK | Everything |
 
 To use C# 15 in a .NET 10 project, install the .NET 11 SDK and add this to the project file. The project still runs on .NET 10:

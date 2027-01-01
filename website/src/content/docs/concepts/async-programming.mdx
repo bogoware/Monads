@@ -25,10 +25,13 @@ Synchronous and asynchronous steps follow one another, and you do not mark which
 
 <Badge text="Improved in 12" variant="tip" />
 
-- **Each function can be asynchronous.** Where you can write `x => Compute(x)`, you can write `async x => await ComputeAsync(x)`, or
+- **The function of each operation can be asynchronous.** Where you can write `x => Compute(x)`, you can write `async x => await ComputeAsync(x)`, or
   pass a function that returns a task.
 - **Each operation that goes on works on a task.** What you can call on a `Result<T>` you can call on a `Task<Result<T>>`, and the
-  same goes for `Maybe<T>`.
+  same goes for `Maybe<T>`. The one exception is `OfType`, which you call after the `await`.
+
+For many values, use an [asynchronous stream](/Monads/guides/working-with-collections/#asynchronous-streams): the operations on an
+`IEnumerable` take synchronous functions.
 
 ```csharp
 Maybe<Author> author = await FindAuthorAsync(1).Where(async found => await IsActiveAsync(found));

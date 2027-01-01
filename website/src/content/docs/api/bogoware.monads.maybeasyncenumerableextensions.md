@@ -140,7 +140,7 @@ IAsyncEnumerable&lt;TValue&gt;<br>
 Maps each value; the `None`s keep their position, and `null` becomes `None`.
 
 ```csharp
-public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, TNewValue> functor)
+public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, TNewValue> map)
 ```
 
 #### Type Parameters
@@ -153,7 +153,7 @@ public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsy
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`functor` Func&lt;TValue, TNewValue&gt;<br>
+`map` Func&lt;TValue, TNewValue&gt;<br>
 The function to apply to each value.
 
 #### Returns
@@ -165,7 +165,7 @@ IAsyncEnumerable&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 Maps each value; the `None`s keep their position, and `null` becomes `None`.
 
 ```csharp
-public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<TNewValue>> functor)
+public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<TNewValue>> map)
 ```
 
 #### Type Parameters
@@ -178,7 +178,7 @@ public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsy
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`functor` Func&lt;TValue, Task&lt;TNewValue&gt;&gt;<br>
+`map` Func&lt;TValue, Task&lt;TNewValue&gt;&gt;<br>
 The function to apply to each value, awaited before the next element is read.
 
 #### Returns
@@ -190,7 +190,7 @@ IAsyncEnumerable&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 Maps each value; the `None`s keep their position, and `null` becomes `None`.
 
 ```csharp
-public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<TNewValue>> functor)
+public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<TNewValue>> map)
 ```
 
 #### Type Parameters
@@ -203,7 +203,7 @@ public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsy
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`functor` Func&lt;TValue, CancellationToken, ValueTask&lt;TNewValue&gt;&gt;<br>
+`map` Func&lt;TValue, CancellationToken, ValueTask&lt;TNewValue&gt;&gt;<br>
 The function to apply to each value; it receives the token given to `WithCancellation`.
 
 #### Returns
@@ -215,7 +215,7 @@ IAsyncEnumerable&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 Maps each value; the `None`s keep their position, and `null` becomes `None`.
 
 ```csharp
-public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, TNewValue?> functor) where TNewValue : struct
+public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, TNewValue?> map) where TNewValue : struct
 ```
 
 #### Type Parameters
@@ -228,7 +228,7 @@ public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsy
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`functor` Func&lt;TValue, TNewValue?&gt;<br>
+`map` Func&lt;TValue, TNewValue?&gt;<br>
 The function to apply to each value.
 
 #### Returns
@@ -240,7 +240,7 @@ IAsyncEnumerable&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 Maps each value; the `None`s keep their position, and `null` becomes `None`.
 
 ```csharp
-public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<TNewValue?>> functor) where TNewValue : struct
+public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<TNewValue?>> map) where TNewValue : struct
 ```
 
 #### Type Parameters
@@ -253,7 +253,7 @@ public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsy
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`functor` Func&lt;TValue, Task&lt;TNewValue?&gt;&gt;<br>
+`map` Func&lt;TValue, Task&lt;TNewValue?&gt;&gt;<br>
 The function to apply to each value, awaited before the next element is read.
 
 #### Returns
@@ -265,7 +265,7 @@ IAsyncEnumerable&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 Maps each value; the `None`s keep their position, and `null` becomes `None`.
 
 ```csharp
-public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<TNewValue?>> functor) where TNewValue : struct
+public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<TNewValue?>> map) where TNewValue : struct
 ```
 
 #### Type Parameters
@@ -278,7 +278,7 @@ public static IAsyncEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IAsy
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`functor` Func&lt;TValue, CancellationToken, ValueTask&lt;TNewValue?&gt;&gt;<br>
+`map` Func&lt;TValue, CancellationToken, ValueTask&lt;TNewValue?&gt;&gt;<br>
 The function to apply to each value; it receives the token given to `WithCancellation`.
 
 #### Returns
@@ -290,7 +290,7 @@ IAsyncEnumerable&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 Binds each value; the `None`s keep their position.
 
 ```csharp
-public static IAsyncEnumerable<Maybe<TNewValue>> BindEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Maybe<TNewValue>> functor)
+public static IAsyncEnumerable<Maybe<TNewValue>> BindEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Maybe<TNewValue>> map)
 ```
 
 #### Type Parameters
@@ -303,7 +303,7 @@ public static IAsyncEnumerable<Maybe<TNewValue>> BindEach<TValue, TNewValue>(IAs
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`functor` Func&lt;TValue, Maybe&lt;TNewValue&gt;&gt;<br>
+`map` Func&lt;TValue, Maybe&lt;TNewValue&gt;&gt;<br>
 The function to apply to each value.
 
 #### Returns
@@ -315,7 +315,7 @@ IAsyncEnumerable&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 Binds each value; the `None`s keep their position.
 
 ```csharp
-public static IAsyncEnumerable<Maybe<TNewValue>> BindEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<Maybe<TNewValue>>> functor)
+public static IAsyncEnumerable<Maybe<TNewValue>> BindEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<Maybe<TNewValue>>> map)
 ```
 
 #### Type Parameters
@@ -328,7 +328,7 @@ public static IAsyncEnumerable<Maybe<TNewValue>> BindEach<TValue, TNewValue>(IAs
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`functor` Func&lt;TValue, Task&lt;Maybe&lt;TNewValue&gt;&gt;&gt;<br>
+`map` Func&lt;TValue, Task&lt;Maybe&lt;TNewValue&gt;&gt;&gt;<br>
 The function to apply to each value, awaited before the next element is read.
 
 #### Returns
@@ -340,7 +340,7 @@ IAsyncEnumerable&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 Binds each value; the `None`s keep their position.
 
 ```csharp
-public static IAsyncEnumerable<Maybe<TNewValue>> BindEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<Maybe<TNewValue>>> functor)
+public static IAsyncEnumerable<Maybe<TNewValue>> BindEach<TValue, TNewValue>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<Maybe<TNewValue>>> map)
 ```
 
 #### Type Parameters
@@ -353,7 +353,7 @@ public static IAsyncEnumerable<Maybe<TNewValue>> BindEach<TValue, TNewValue>(IAs
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`functor` Func&lt;TValue, CancellationToken, ValueTask&lt;Maybe&lt;TNewValue&gt;&gt;&gt;<br>
+`map` Func&lt;TValue, CancellationToken, ValueTask&lt;Maybe&lt;TNewValue&gt;&gt;&gt;<br>
 The function to apply to each value; it receives the token given to `WithCancellation`.
 
 #### Returns
@@ -365,7 +365,7 @@ IAsyncEnumerable&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 Maps each value, and replaces each `None` with `none`.
 
 ```csharp
-public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, TResult> mapSuccesses, TResult none)
+public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, TResult> value, TResult none)
 ```
 
 #### Type Parameters
@@ -378,7 +378,7 @@ public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumera
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`mapSuccesses` Func&lt;TValue, TResult&gt;<br>
+`value` Func&lt;TValue, TResult&gt;<br>
 The function to apply to each value.
 
 `none` TResult<br>
@@ -393,7 +393,7 @@ IAsyncEnumerable&lt;TResult&gt;<br>
 Maps each value, and replaces each `None` with `none`.
 
 ```csharp
-public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<TResult>> mapSuccesses, TResult none)
+public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<TResult>> value, TResult none)
 ```
 
 #### Type Parameters
@@ -406,7 +406,7 @@ public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumera
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`mapSuccesses` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
+`value` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
 The function to apply to each value, awaited before the next element is read.
 
 `none` TResult<br>
@@ -421,7 +421,7 @@ IAsyncEnumerable&lt;TResult&gt;<br>
 Maps each value, and replaces each `None` with `none`.
 
 ```csharp
-public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<TResult>> mapSuccesses, TResult none)
+public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<TResult>> value, TResult none)
 ```
 
 #### Type Parameters
@@ -434,7 +434,7 @@ public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumera
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`mapSuccesses` Func&lt;TValue, CancellationToken, ValueTask&lt;TResult&gt;&gt;<br>
+`value` Func&lt;TValue, CancellationToken, ValueTask&lt;TResult&gt;&gt;<br>
 
 `none` TResult<br>
 
@@ -447,7 +447,7 @@ IAsyncEnumerable&lt;TResult&gt;<br>
 Maps each value, and replaces each `None` with the result of `none`.
 
 ```csharp
-public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, TResult> mapSuccesses, Func<TResult> none)
+public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, TResult> value, Func<TResult> none)
 ```
 
 #### Type Parameters
@@ -460,7 +460,7 @@ public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumera
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`mapSuccesses` Func&lt;TValue, TResult&gt;<br>
+`value` Func&lt;TValue, TResult&gt;<br>
 The function to apply to each value.
 
 `none` Func&lt;TResult&gt;<br>
@@ -475,7 +475,7 @@ IAsyncEnumerable&lt;TResult&gt;<br>
 Maps each value, and replaces each `None` with the result of `none`.
 
 ```csharp
-public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<TResult>> mapSuccesses, Func<TResult> none)
+public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<TResult>> value, Func<TResult> none)
 ```
 
 #### Type Parameters
@@ -488,7 +488,7 @@ public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumera
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`mapSuccesses` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
+`value` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
 The function to apply to each value, awaited before the next element is read.
 
 `none` Func&lt;TResult&gt;<br>
@@ -503,7 +503,7 @@ IAsyncEnumerable&lt;TResult&gt;<br>
 Maps each value, and replaces each `None` with the result of `none`.
 
 ```csharp
-public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<TResult>> mapSuccesses, Func<TResult> none)
+public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<TResult>> value, Func<TResult> none)
 ```
 
 #### Type Parameters
@@ -516,7 +516,7 @@ public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumera
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`mapSuccesses` Func&lt;TValue, CancellationToken, ValueTask&lt;TResult&gt;&gt;<br>
+`value` Func&lt;TValue, CancellationToken, ValueTask&lt;TResult&gt;&gt;<br>
 
 `none` Func&lt;TResult&gt;<br>
 
@@ -529,7 +529,7 @@ IAsyncEnumerable&lt;TResult&gt;<br>
 Maps each value, and replaces each `None` with the result of `none`.
 
 ```csharp
-public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<TResult>> mapSuccesses, Func<Task<TResult>> none)
+public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, Task<TResult>> value, Func<Task<TResult>> none)
 ```
 
 #### Type Parameters
@@ -542,7 +542,7 @@ public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumera
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`mapSuccesses` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
+`value` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
 The function to apply to each value, awaited before the next element is read.
 
 `none` Func&lt;Task&lt;TResult&gt;&gt;<br>
@@ -557,7 +557,7 @@ IAsyncEnumerable&lt;TResult&gt;<br>
 Maps each value, and replaces each `None` with the result of `none`.
 
 ```csharp
-public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<TResult>> mapSuccesses, Func<Task<TResult>> none)
+public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumerable<Maybe<TValue>> maybes, Func<TValue, CancellationToken, ValueTask<TResult>> value, Func<Task<TResult>> none)
 ```
 
 #### Type Parameters
@@ -570,7 +570,7 @@ public static IAsyncEnumerable<TResult> MatchEach<TValue, TResult>(IAsyncEnumera
 
 `maybes` IAsyncEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
 
-`mapSuccesses` Func&lt;TValue, CancellationToken, ValueTask&lt;TResult&gt;&gt;<br>
+`value` Func&lt;TValue, CancellationToken, ValueTask&lt;TResult&gt;&gt;<br>
 
 `none` Func&lt;Task&lt;TResult&gt;&gt;<br>
 

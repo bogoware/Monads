@@ -94,6 +94,7 @@ jobs:
       - uses: actions/checkout@v3
         with:
           ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          fetch-depth: 0 # The version comes from the tags, and is compared with the published package
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:

@@ -74,3 +74,8 @@
   and 1.5 ns. The page says that neither allocates memory.
 - The API pages leave out what only the compiler or the serializer uses: the extension blocks, `IUnionMembers`, the converters.
 - The package is compared with 11.5.2 in Release only: a Debug build has no real version.
+- Review of increment 5: 0 critical, 6 serious, 7 minor, all confirmed (the calls were compiled) and corrected, apart from one left:
+  the examples are compiled as C# 15 only and without the analyzers, so a comment such as `// BMON002` on a page is not checked.
+- The operations on asynchronous streams still had the argument names of version 11 (`functor`, `mapSuccesses`): now `map` and `value`.
+- The comparison with 11.5.2 failed on GitHub only: the package was not restored, and a shallow clone has no version. The workflows
+  now read the whole history, and Debug ignores the version number instead of skipping the comparison.

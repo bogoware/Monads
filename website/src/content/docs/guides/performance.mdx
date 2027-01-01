@@ -1,6 +1,6 @@
 ---
 title: "Performance: version 12 against 11"
-description: "Version 12 measured against version 11: up to eight times faster on sequences, half the time and memory on tasks, no allocation in a switch."
+description: "Version 12 measured against version 11: up to eight times faster on sequences, half the time for an async Map, no allocation in a switch."
 sidebar:
   label: Performance
   order: 5
@@ -12,8 +12,8 @@ import { Badge, LinkCard } from '@astrojs/starlight/components';
 Code that says what it does should not be slower for it. Version 12 was rewritten with this in mind, and every change was
 measured against version 11: a change that gave no gain was dropped.
 
-- **Sequences are up to eight times faster**, and the memory they use no longer grows with the number of elements.
-- **Tasks take half the time and half the memory.**
+- **Sequences are up to eight times faster**, and the memory of `SelectValues` no longer grows with the number of elements.
+- **`Map` with an asynchronous function takes half the time and half the memory.**
 - **A `switch`, a chain and a comparison allocate nothing**, for value types too.
 
 You get all this from the update of the package, except for the `switch`, which you have to write.
@@ -58,8 +58,8 @@ On .NET 11 that chain takes 1.3 ns.
 A chain of three operations on a task takes the same time, 30 ns, and 192 bytes instead of 200. Comparing two `Maybe<string>`
 takes as long as comparing the two strings, as before.
 
-A `Match`, or a `switch`, takes less than a nanosecond in both versions: too little to say which is faster. What counts is that
-neither allocates memory.
+A `Match`, or a `switch`, takes about a nanosecond in both versions. `Match` measured a third slower in version 12, but times this
+short change as much from one run to the next. What counts is that neither allocates memory.
 
 ## Where the gains come from
 
@@ -73,8 +73,8 @@ neither allocates memory.
 
 ## Repeat the measures
 
-The figures come from an Apple M3 Max with .NET 10.0.16. Yours will differ, and the ratios less. This command takes about
-three minutes, and compares the published package of version 11 with the source:
+The figures come from an Apple M3 Max with .NET 10.0.16. Yours will differ, and the ratios less. With the .NET 11 SDK
+and the .NET 10 runtime, this command takes about three minutes, and compares the published package of version 11 with the source:
 
 ```bash
 git clone https://github.com/bogoware/Monads && cd Monads

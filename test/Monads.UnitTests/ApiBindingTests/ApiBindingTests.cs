@@ -318,6 +318,17 @@ public class ApiBindingTests
     [InlineData("result.OnEither(r => SaveResult(r))", "Task<Result<int>>")]
     public void Function_that_returns_a_ValueTask_is_awaited(string call, string type) => ShouldBind(call, type);
 
+    [Fact]
+    public void Argument_names_of_version_11_are_gone()
+        => typeof(Maybe).Assembly.GetExportedTypes().SelectMany(type => type.GetMethods()).SelectMany(method => method.GetParameters())
+            .Where(parameter => parameter.Name is "functor" or "mapSuccesses" or "mapFailures" or "mapValue" or "newValue" or "recoverValue" or "successful")
+            .Select(parameter => $"{parameter.Member.Name}({parameter.Name})").Should().BeEmpty();
+
+    [Theory]
+    [InlineData("result.Map<object>(_ => \"a\")", "Result<object>")]
+    [InlineData("result.Bind<int>(_ => Result.Success(1))", "Result<int>")]
+    public void Call_that_writes_the_type_of_the_result_takes_the_value(string call, string type) => ShouldBind(call, type);
+
     [Theory]
     [InlineData("result.Map(x => Task.FromResult(x))", "Task<Result<int>>")]
     [InlineData("result.Map(async x => { await Task.Yield(); })", "Task<Result<Unit>>")]

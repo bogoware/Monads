@@ -78,7 +78,7 @@ var message = CreateUser("bad-email", "short") switch
 const en: HomeText = {
   opening: {
     tagline: 'Bring the elegance of functional error handling to your C# codebase.',
-    leadHtml: 'Composable <code>Result&lt;T&gt;</code> and <code>Maybe&lt;T&gt;</code> monads that replace exceptions with explicit, chainable pipelines — so your code reads like intent, not accident. Version 12 is written on the unions of C# 15, and is up to eight times faster.',
+    leadHtml: 'Composable <code>Result&lt;T&gt;</code> and <code>Maybe&lt;T&gt;</code> monads that replace exceptions with explicit, chainable pipelines — so your code reads like intent, not accident. Version 12 is written on the unions of C# 15, and is up to eight times faster on sequences.',
     nuget: 'NuGet package',
     platforms: '.NET 10 and .NET 11, C# 15',
     changelog: 'Changelog',
@@ -127,8 +127,8 @@ const en: HomeText = {
       { title: 'Maybe Monad', text: 'Handle optional values safely with chainable operations — a superior alternative to null checks, for numbers and dates too.' },
       { title: 'Railway-Oriented Programming', text: 'Chain operations fluently along success and failure tracks for clean, readable pipelines.' },
       { title: 'Typed Error Hierarchy', text: 'Distinguish between logic errors and runtime errors with three kinds of error and no fourth one: a switch on them is complete.' },
-      { title: 'Collection Extensions', text: 'Work with sequences of monadic values and asynchronous streams of them, using MapEach, BindEach, MatchEach and AggregateResults.' },
-      { title: 'Full Async Support', text: 'Put synchronous and asynchronous steps in one chain, with a single await. Every operation takes an async function, and works on a task.' },
+      { title: 'Collection Extensions', text: 'Work with sequences of monadic values, using MapEach, BindEach, MatchEach and AggregateResults, and with asynchronous streams of Maybe.' },
+      { title: 'Full Async Support', text: 'Put synchronous and asynchronous steps in one chain, with a single await. The operations take async functions, and work on a task.' },
     ],
   },
   operations: {
@@ -154,7 +154,7 @@ const en: HomeText = {
 const it: HomeText = {
   opening: {
     tagline: 'La gestione funzionale degli errori, con tutta la sua eleganza, nel tuo codice C#.',
-    leadHtml: 'Le monadi <code>Result&lt;T&gt;</code> e <code>Maybe&lt;T&gt;</code> sostituiscono le eccezioni con pipeline esplicite e concatenabili: il codice esprime ciò che vuoi fare, non tutto quello che può andare storto. La versione 12 è scritta sulle union di C# 15 ed è fino a otto volte più veloce.',
+    leadHtml: 'Le monadi <code>Result&lt;T&gt;</code> e <code>Maybe&lt;T&gt;</code> sostituiscono le eccezioni con pipeline esplicite e concatenabili: il codice esprime ciò che vuoi fare, non tutto quello che può andare storto. La versione 12 è scritta sulle union di C# 15 ed è fino a otto volte più veloce sulle sequenze.',
     nuget: 'Pacchetto NuGet',
     platforms: '.NET 10 e .NET 11, C# 15',
     changelog: 'Changelog (in inglese)',
@@ -203,8 +203,8 @@ const it: HomeText = {
       { title: 'La monade Maybe', text: 'Gestisce in modo sicuro i valori facoltativi con operazioni concatenabili: un’alternativa migliore ai controlli su null, anche per numeri e date.' },
       { title: 'Railway-oriented programming', text: 'Concatena le operazioni sui binari del successo e dell’errore in pipeline pulite e leggibili.' },
       { title: 'Gerarchia di errori tipizzata', text: 'Distingue gli errori di logica da quelli di runtime con tre tipi di errore e nessun quarto: uno switch che li elenca è completo.' },
-      { title: 'Estensioni per le collezioni', text: 'Opera su sequenze di valori monadici, anche asincrone, con MapEach, BindEach, MatchEach e AggregateResults.' },
-      { title: 'Supporto completo ad async', text: 'Passi sincroni e asincroni stanno nella stessa catena, con un solo await. Ogni operazione accetta una funzione asincrona e lavora su un task.' },
+      { title: 'Estensioni per le collezioni', text: 'Opera su sequenze di valori monadici con MapEach, BindEach, MatchEach e AggregateResults, e su stream asincroni di Maybe.' },
+      { title: 'Supporto completo ad async', text: 'Passi sincroni e asincroni stanno nella stessa catena, con un solo await. Le operazioni accettano funzioni asincrone e lavorano su un task.' },
     ],
   },
   operations: {

@@ -40,10 +40,11 @@ Result<decimal> Discount(string code) => code switch
 
 | Method | Gives |
 |---|---|
-| `Result.Success(value)` | A success |
+| `Result.Success(value)`, `Result.From(value)` | A success |
 | `Result.Failure<T>(error)`, `Result.Failure<T>("message")` | A failure |
 | `Result.Unit` | The success of an operation that returns nothing, a `Result<Unit>` |
-| `Result.Ensure(condition, () => error)` | A success if the condition holds: a good start for a chain |
+| `Result.Ensure(condition, () => error)` | A success if the condition holds: a good start for a chain. The condition can be a function, asynchronous too |
+| `Result.Bind(() => First())` | The result of the first step, written as the ones that follow |
 | `Result.Try(() => ...)` | The value of a function, or a failure with its exception |
 
 A success is never `null`. If a success can have no value, say so with a `Result<Maybe<T>>`.
@@ -78,7 +79,9 @@ Result<string> label = FindOrder(1).Map(order => $"Order {order.Id}");
 Result<Order> ready = FindOrder(1).Bind(order => CheckStock(order));
 ```
 
-The error of an `Ensure` can use the value, and is created only if the condition fails:
+When the value does not matter any more, `MapToUnit()` turns the result into a `Result<Unit>`, and so does `Map` with an action.
+
+The error of an `Ensure` can use the value, and is created only if the condition fails (improved in 12):
 
 ```csharp
 Result<Order> affordable = FindOrder(1)
@@ -108,7 +111,7 @@ var text = FindOrder(1) switch
 var total = FindOrder(1).Map(order => order.Total).Match(value => value.ToString("C"), "not available");
 ```
 
-If all you need is a value to fall back on, `GetValue` is shorter. `Satisfy` answers a question about the value:
+If all you need is a value to fall back on, `GetValue` is shorter. `Satisfy` answers a question about the value, of a value type too (new in 12):
 
 ```csharp
 decimal total = FindOrder(1).Map(order => order.Total).GetValue(0);

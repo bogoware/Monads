@@ -55,6 +55,21 @@ public partial class DocumentationTests
         string.Join("\n", problems).Should().BeEmpty();
     }
 
+    [Fact]
+    public void Examples_of_the_home_compile()
+    {
+        var text = File.ReadAllText(Path.Combine(_repository, "website/src/components/home/text.ts"));
+        var examples = HomeExample().Matches(text).Select(match => Placeholder().Replace(match.Groups["code"].Value, "text")).ToArray();
+
+        examples.Should().HaveCount(2);
+        examples.SelectMany(code => Compile(AsProgram(code), OutputKind.ConsoleApplication)).Should().BeEmpty();
+    }
+
+    [Theory]
+    [MemberData(nameof(Pages))]
+    public void Examples_are_marked_as_csharp(string page)
+        => OtherFence().IsMatch(File.ReadAllText(Path.Combine(_repository, page))).Should().BeFalse("the examples marked as cs or c# are not compiled");
+
     /// <summary>An example can be statements, members of a class or types: it is right if it compiles as one of them.</summary>
     private static string[] Errors(string code, string members, string types)
         => new[] { AsStatements(code, members, types), AsMembers(code, members, types), AsTypes(code, members, types) }
@@ -67,12 +82,23 @@ public partial class DocumentationTests
 
     private static string AsTypes(string code, string members, string types) => $"{USINGS} partial class Shop {{ {members} }} {types}\n{code}";
 
-    private static string[] Compile(string file)
+    /// <summary>The examples of the home hold statements and declarations together, as a file with top-level statements does.</summary>
+    private static string AsProgram(string code)
+        => USINGS + code.Replace("using Bogoware.Monads;", "").Replace("public Result<User>", "Result<User>") + (code.Contains("public record") ? "" : """
+
+            Result<string> ValidateEmail(string email) => email;
+            Result<string> ValidatePassword(string password) => password;
+            public record User(string Email, string Password);
+            """);
+
+    private static string[] Compile(string file) => Compile(file, OutputKind.DynamicallyLinkedLibrary);
+
+    private static string[] Compile(string file, OutputKind kind)
     {
         var options = new CSharpParseOptions(LanguageVersion.CSharp15);
         var compilation = CSharpCompilation.Create("Example",
             [CSharpSyntaxTree.ParseText(file, options), CSharpSyntaxTree.ParseText(USINGS + _shop, options)],
-            _references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            _references, new CSharpCompilationOptions(kind));
         // CS8509 is a switch that forgets a case
         return [.. compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error || d.Id is "CS8509" or "CS8524").Select(d => $"{d.Id} {d.GetMessage()}")];
     }
@@ -81,6 +107,15 @@ public partial class DocumentationTests
         => match.Groups["code"].Value.Replace("\n" + match.Groups["indent"].Value, "\n");
 
     private static string ThisFolder([CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
+
+    [GeneratedRegex(@"const \w+Code = [^`]*=> `(?<code>[^`]*)`")]
+    private static partial Regex HomeExample();
+
+    [GeneratedRegex(@"\$\{\w+\}")]
+    private static partial Regex Placeholder();
+
+    [GeneratedRegex(@"```(cs|c#|C#)\b")]
+    private static partial Regex OtherFence();
 
     [GeneratedRegex(@"(?<before>[^\n]*)\n(?<indent> *)```csharp[^\n]*\n(?<code>.*?)\n *```", RegexOptions.Singleline)]
     private static partial Regex Example();

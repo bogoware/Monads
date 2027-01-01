@@ -112,11 +112,13 @@ The first step that fails ends the query, and its error is in the result. See [L
 
 ## With C# 14
 
-The same package works with C# 14 on .NET 10. Only two things need C# 15, and both have another form:
+The same package works with C# 14 on .NET 10. What needs C# 15 has another form:
 
 | C# 15 | C# 14 |
 |---|---|
 | `result switch { int value => ..., Error error => ... }` | `result.Match(value => ..., error => ...)` |
+| `result is Order order` | `result.Match(order => ..., _ => ...)` |
+| A `switch` on the three kinds of `Error`, complete | The same, with a default case |
 | `[with("message"), first, second]` | `AggregateError.Create("message", [first, second])` |
 
 To use C# 15 in a .NET 10 project, see [Installation](/Monads/getting-started/installation/#supported-platforms).

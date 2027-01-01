@@ -31,7 +31,7 @@ i task persi e i risultati ignorati mentre scrivi.
 | Piattaforma | C# | Che cosa puoi usare |
 |---|---|---|
 | .NET 11 | 15, predefinito | Tutto |
-| .NET 10 | 14, predefinito | Tutto, tranne `switch` su un `Result` o un `Maybe` e il `with(...)` nelle espressioni di collezione |
+| .NET 10 | 14, predefinito | Tutto, tranne le [tre cose che richiedono C# 15](/Monads/concepts/csharp-15/#with-c-14): lo `switch` su un `Result` o un `Maybe`, quello su un `Error` senza caso predefinito e il `with(...)` nelle espressioni di collezione |
 | .NET 10 | 15, con l'SDK di .NET 11 | Tutto |
 
 Per usare C# 15 in un progetto .NET 10, installa l'SDK di .NET 11 e aggiungi questa riga al file di progetto. Il progetto

@@ -26,13 +26,15 @@ page lists both.
 3. Correct by hand what still does not compile, with the help of [Changes that stop the build](#changes-that-stop-the-build).
 4. Run your tests.
 
-The package also brings two rules that find lost tasks and ignored results: see [Analyzer rules](/Monads/guides/analyzer-rules/).
+The package also brings two rules for lost tasks and ignored results. A lost task (`BMON001`) is an error, so it can stop a build
+that passed with version 11: see [Analyzer rules](/Monads/guides/analyzer-rules/).
 
 You need .NET 10 or .NET 11, and the default C# of your framework, or a later one. On older frameworks stay on version 11.
 
 To use `switch` on a `Result` or a `Maybe` you need C# 15, the default on .NET 11. On .NET 10, install the .NET 11 SDK and
 set `<LangVersion>15</LangVersion>`. So does the collection expression `[with("message"), first, second]` of an
-`AggregateError`; in C# 14 call `AggregateError.Create("message", [first, second])`. Everything else works with C# 14.
+`AggregateError`; in C# 14 call `AggregateError.Create("message", [first, second])`. In C# 14 a `switch` on the three kinds of `Error` still needs a default case.
+Everything else works with C# 14.
 
 ## Changes the compiler does not report
 
@@ -259,7 +261,42 @@ The operations whose function does not take the value, such as `result.Map(() =>
 extension methods. If the compiler does not find one, add `using Bogoware.Monads;`.
 
 They are in `MaybeExtensions` and `ResultExtensions`, and those on a task in `MaybeAsyncExtensions` and
-`ResultAsyncExtensions`. Only calls that name the class, such as `ResultMapExtensions.Map(...)`, have to change.
+`ResultAsyncExtensions`. Calls that name the class, such as `ResultMapExtensions.Map(...)`, have to change.
+
+So do those that write the type of the result: an extension method asks for the type of the value too. Take the value, and the
+call is the one of `Result<T>` again:
+
+{/* not compiled: the first two lines are of version 11 */}
+```csharp
+result.Map<object>(() => "a");                 // 11
+result.Bind<int>(() => Result.Success(1));     // 11
+result.Map<object>(_ => "a");                  // 12
+result.Bind<int>(_ => Result.Success(1));      // 12
+```
+
+### Names of the arguments
+
+The arguments have one name for each idea. This matters only if your code writes them, as in `Match(value: ..., none: ...)`:
+
+| Operation | 11 | 12 |
+|---|---|---|
+| `Match` on a `Result` | `successful`, `failure` | `success`, `failure` |
+| `Match` on a `Maybe` | `mapValue` or `newValue`, `none` | `value`, `none` |
+| `MatchEach` on results | `mapSuccesses`, `mapFailures` or `failure` | `success`, `failure` |
+| `MatchEach` on maybes | `mapSuccesses`, `none` | `value`, `none` |
+| `Map`, `Bind`, `MapEach`, `BindEach` | `functor` | `map` |
+| `RecoverWith` | `functor` or `newValue` | `value` |
+| `MapError` | `newError` or `newErrorFunctor` | `error` or `map` |
+| `MapToResult` | `errorFunc` | `error` |
+| `GetValue` | `recoverValue` | `defaultValue` |
+| `new AggregateError` | `innerErrors` | `errors` |
+
+### `AggregateResults` and `AggregateError`
+
+- `AggregateResults` gives a `Result<IEnumerable<T>>`, and no longer a `Result<IEnumerable<T?>>`. The values are read once, when you
+  call it: a later change of the sequence does not show in the result.
+- `new AggregateError(first, second, others)`, with an array after the single errors, is now `[first, second, .. others]`.
+- The constructor of `ResultInvalidOperationException` is for its subclasses only.
 
 ### Libraries compiled with version 11
 

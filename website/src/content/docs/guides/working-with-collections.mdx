@@ -28,7 +28,7 @@ They are lazy, as those of LINQ are: nothing runs until you read the sequence.
 |---|---|---|
 | `MapEach` | Changes it | Stays so |
 | `BindEach` | Goes on with an operation that returns a `Maybe` or a `Result` | Stays so |
-| `MatchEach` | Becomes the result of the first function | Becomes the second argument, or its result |
+| `MatchEach` | Becomes the result of the first function | Becomes the second argument, or its result (new in 12) |
 | `Where`, `WhereNot` | Stays if it satisfies the condition, or if it does not | Is dropped |
 | `SelectValues` | Comes out of its `Maybe` or `Result` | Is dropped |
 
