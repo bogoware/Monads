@@ -13,9 +13,9 @@
 | 2.3 | done | ec75368 | queries on values, tasks and both equal the chain of `Bind` and `Map` |
 | 2.4 | done | 1b3a36b | 9 JSON tests on .NET 10 and .NET 11, one with the source generator |
 | 2.5 | done | ec75368 | lines covered from 81.7% to 97.0%, branches from 76.9% to 96.4%; test code from 4,093 to about 2,850 lines |
-| 3.1 | done | COMMIT | research-performance.md: time and memory of 13 operations in both versions, from one command |
-| 3.2 | done | COMMIT | every gain of the design is in the table; the comparison of texts and the chain on a task are the same as before |
-| 3.3 | done | COMMIT | 5 tests on sizes and bytes, 4 of which failed before; 1,294 tests pass in Release |
+| 3.1 | done | 18ef059 | research-performance.md: time and memory of 13 operations in both versions, from one command |
+| 3.2 | done | 18ef059 | every gain of the design is in the table; the comparison of texts and the chain on a task are the same as before |
+| 3.3 | done | 18ef059 | 5 tests on sizes and bytes, 4 of which failed before; 1,294 tests pass in Release |
 
 ## Choices
 - The LINQ operators on a value came with 1.5 instead of increment 2: without them the types could not stop being
