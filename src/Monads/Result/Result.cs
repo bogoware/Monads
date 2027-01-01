@@ -412,6 +412,30 @@ public readonly partial struct Result<TValue> : IResult, IEquatable<Result<TValu
     public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<Error, Task<TResult>> failure)
         => IsSuccess ? success(_value!) : failure(FailureError);
 
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public TResult Match<TResult>(Func<TValue, TResult> success, Func<TResult> failure)
+        => IsSuccess ? success(_value!) : failure();
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public Task<TResult> Match<TResult>(Func<TValue, TResult> success, Func<Task<TResult>> failure)
+        => IsSuccess ? Task.FromResult(success(_value!)) : failure();
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<TResult> failure)
+        => IsSuccess ? success(_value!) : Task.FromResult(failure());
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<Task<TResult>> failure)
+        => IsSuccess ? success(_value!) : failure();
+
     /// <summary>Returns the value of a success, or the default one on a failure.</summary>
     public TValue GetValue(TValue defaultValue)
     {

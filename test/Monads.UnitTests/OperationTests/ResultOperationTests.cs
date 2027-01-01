@@ -32,12 +32,12 @@ public class ResultOperationTests
     {
         foreach (var (result, expected, runs) in new[] { (_success, Result.Unit, 12), (_failure, Result.Failure<Unit>(_error), 0) })
         {
-            var counter = new Counter();
+            var counter = new Counter("abc");
             var task = Forms.Later(result);
             await Forms.AllGive(expected,
-                result.Map(_ => { counter.Add(); }), result.Map(_ => counter.AddLater()), result.Map(_ => counter.AddLaterValue()),
+                result.Map(x => { counter.Add(x); }), result.Map(x => counter.AddLater(x)), result.Map(x => counter.AddLaterValue(x)),
                 result.Map(() => { counter.Add(); }), result.Map(() => counter.AddLater()), result.Map(() => counter.AddLaterValue()),
-                task.Map(_ => { counter.Add(); }), task.Map(_ => counter.AddLater()), task.Map(_ => counter.AddLaterValue()),
+                task.Map(x => { counter.Add(x); }), task.Map(x => counter.AddLater(x)), task.Map(x => counter.AddLaterValue(x)),
                 task.Map(() => { counter.Add(); }), task.Map(() => counter.AddLater()), task.Map(() => counter.AddLaterValue()),
                 result.MapToUnit(), task.MapToUnit());
             counter.Count.Should().Be(runs);
@@ -175,6 +175,32 @@ public class ResultOperationTests
     }
 
     [Fact]
+    public async Task GetValueOrThrow_and_GetErrorOrThrow_throw_in_the_other_case()
+    {
+        await Forms.AllGive("abc", _success.GetValueOrThrow(), SuccessTask.GetValueOrThrow());
+        await Forms.AllGive<Error>(_error, _failure.GetErrorOrThrow(), FailureTask.GetErrorOrThrow());
+        await FailureTask.Invoking(r => r.GetValueOrThrow()).Should().ThrowAsync<ResultFailedException>();
+        await SuccessTask.Invoking(r => r.GetErrorOrThrow()).Should().ThrowAsync<ResultSuccessException>();
+    }
+
+    [Fact]
+    public void GetValue_refuses_a_null_default()
+    {
+        _success.Invoking(r => r.GetValue((string)null!)).Should().Throw<ArgumentNullException>();
+        _success.Invoking(r => r.GetValue((Func<string>)null!)).Should().Throw<ArgumentNullException>();
+    }
+
+    [Fact]
+    public async Task Function_for_a_failure_is_called_when_the_result_is_an_object()
+    {
+        await Forms.AllGive<object>("none",
+            _failure.Match(s => (object)s, () => "none"), _failure.Match(s => (object)s, () => Forms.Later<object>("none")),
+            _failure.Match(s => Forms.Later<object>(s), () => "none"), _failure.Match(s => Forms.Later<object>(s), () => Forms.Later<object>("none")),
+            FailureTask.Match(s => (object)s, () => "none"));
+        new[] { _success, _failure }.MatchEach(s => (object)s, () => "none").Should().Equal("abc", "none");
+    }
+
+    [Fact]
     public async Task Satisfy_is_false_on_a_failure()
     {
         await Forms.AllGive(true,
@@ -191,20 +217,20 @@ public class ResultOperationTests
     {
         foreach (var result in new[] { _success, _failure })
         {
-            Counter success = new(), failure = new(), either = new();
+            Counter success = new("abc"), failure = new(_error), either = new(result);
             var task = Forms.Later(result);
             await Forms.AllGive(result,
-                result.OnSuccess(_ => success.Add()), result.OnSuccess(_ => success.AddLater()), result.OnSuccess(_ => success.AddLaterValue()),
+                result.OnSuccess(x => success.Add(x)), result.OnSuccess(x => success.AddLater(x)), result.OnSuccess(x => success.AddLaterValue(x)),
                 result.OnSuccess(() => success.Add()), result.OnSuccess(() => success.AddLater()), result.OnSuccess(() => success.AddLaterValue()),
-                task.OnSuccess(_ => success.Add()), task.OnSuccess(_ => success.AddLater()), task.OnSuccess(_ => success.AddLaterValue()),
+                task.OnSuccess(x => success.Add(x)), task.OnSuccess(x => success.AddLater(x)), task.OnSuccess(x => success.AddLaterValue(x)),
                 task.OnSuccess(() => success.Add()), task.OnSuccess(() => success.AddLater()), task.OnSuccess(() => success.AddLaterValue()),
-                result.OnFailure(_ => failure.Add()), result.OnFailure(_ => failure.AddLater()), result.OnFailure(_ => failure.AddLaterValue()),
+                result.OnFailure(x => failure.Add(x)), result.OnFailure(x => failure.AddLater(x)), result.OnFailure(x => failure.AddLaterValue(x)),
                 result.OnFailure(() => failure.Add()), result.OnFailure(() => failure.AddLater()), result.OnFailure(() => failure.AddLaterValue()),
-                task.OnFailure(_ => failure.Add()), task.OnFailure(_ => failure.AddLater()), task.OnFailure(_ => failure.AddLaterValue()),
+                task.OnFailure(x => failure.Add(x)), task.OnFailure(x => failure.AddLater(x)), task.OnFailure(x => failure.AddLaterValue(x)),
                 task.OnFailure(() => failure.Add()), task.OnFailure(() => failure.AddLater()), task.OnFailure(() => failure.AddLaterValue()),
-                result.OnEither(_ => either.Add()), result.OnEither(_ => either.AddLater()), result.OnEither(_ => either.AddLaterValue()),
+                result.OnEither(x => either.Add(x)), result.OnEither(x => either.AddLater(x)), result.OnEither(x => either.AddLaterValue(x)),
                 result.OnEither(() => either.Add()), result.OnEither(() => either.AddLater()), result.OnEither(() => either.AddLaterValue()),
-                task.OnEither(_ => either.Add()), task.OnEither(_ => either.AddLater()), task.OnEither(_ => either.AddLaterValue()),
+                task.OnEither(x => either.Add(x)), task.OnEither(x => either.AddLater(x)), task.OnEither(x => either.AddLaterValue(x)),
                 task.OnEither(() => either.Add()), task.OnEither(() => either.AddLater()), task.OnEither(() => either.AddLaterValue()));
             (success.Count, failure.Count, either.Count).Should().Be(result.IsSuccess ? (12, 0, 12) : (0, 12, 12));
         }
@@ -234,14 +260,22 @@ public class ResultOperationTests
             Result.Try(() => { counter.Add(); }), Result.Try(() => counter.AddLater()), Result.Try(() => counter.AddLaterValue()));
         counter.Count.Should().Be(3);
 
-        await Forms.AllGive(true,
-            Result.Try(() => Forms.Never<int>()).IsFailure, (await Result.Try(() => Forms.Never<Task<int>>())).IsFailure,
-            (await Result.Try(() => Forms.Never<ValueTask<int>>())).IsFailure, Result.Try(() => { Forms.Never<int>(); }).IsFailure,
-            (await Result.Try(() => Forms.Never<Task>())).IsFailure, (await Result.Try(() => Forms.Never<ValueTask>())).IsFailure);
+        var exception = new TimeoutException("slow");
+        void Fail() => throw exception;
+        async Task FailLater() { await Task.Yield(); Fail(); }
+        async ValueTask FailLaterValue() => await FailLater();
+        Task FailNow() => throw exception;
+
+        await Forms.AllGive<Exception?>(exception,
+            Cause(Result.Try(() => { Fail(); return 3; })), Cause(await Result.Try(async () => { await FailLater(); return 3; })),
+            Cause(await Result.Try(async ValueTask<int> () => { await FailLater(); return 3; })),
+            Cause(Result.Try(Fail)), Cause(await Result.Try(FailLater)), Cause(await Result.Try(FailLaterValue)), Cause(await Result.Try(FailNow)));
         await Forms.AllGive(true,
             Result.Try(() => missing).IsFailure, (await Result.Try(() => Forms.Later(missing))).IsFailure,
             (await Result.Try(() => Forms.LaterValue(missing))).IsFailure);
     }
+
+    private static Exception? Cause<T>(Result<T> result) => (result.GetErrorOrThrow() as RuntimeError)?.Exception;
 
     [Fact]
     public async Task Try_lets_the_cancellation_of_its_token_through()
@@ -252,7 +286,10 @@ public class ResultOperationTests
 
         await FluentActions.Invoking(() => Result.Try(() => Task.Delay(1, token), token)).Should().ThrowAsync<OperationCanceledException>();
         await FluentActions.Invoking(() => Result.Try(async () => { await Task.Delay(1, token); return 1; }, token)).Should().ThrowAsync<OperationCanceledException>();
+        await FluentActions.Invoking(() => Result.Try(async ValueTask () => await Task.Delay(1, token), token)).Should().ThrowAsync<OperationCanceledException>();
+        await FluentActions.Invoking(() => Result.Try(async ValueTask<int> () => { await Task.Delay(1, token); return 1; }, token)).Should().ThrowAsync<OperationCanceledException>();
         FluentActions.Invoking(() => Result.Try(() => token.ThrowIfCancellationRequested(), token)).Should().Throw<OperationCanceledException>();
+        FluentActions.Invoking(() => Result.Try(() => { token.ThrowIfCancellationRequested(); return 1; }, token)).Should().Throw<OperationCanceledException>();
 
         // Without the token, for another reason, or when it is not the token that was cancelled: a failure
         (await Result.Try(() => Task.Delay(1, token))).IsFailure.Should().BeTrue();

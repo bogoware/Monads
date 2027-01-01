@@ -104,10 +104,11 @@ Result<User> user = Maybe.From(repository.Find(id)).MapToResult(() => new LogicE
 | Call | 11 | 12 |
 |---|---|---|
 | `result.Ensure(predicate, () => CreateError())` | Created the error every time | Creates it only if the predicate fails |
-| `values.FirstOrNone()` when the first value is `null` | Threw an exception | `None` |
+| `values.ToMaybe()`, now `FirstOrNone()`, when the first value is `null` | Threw an exception | `None` |
 | `maybe.OfType<TBase>()`, with a base type or an interface | `None` | `Some` |
 | `Maybe.Some(null)` | Threw an exception | `None` |
 | `result.GetValue(null)` | `null` on a failure | Throws an exception |
+| `result.Match(value => (object)value, () => "none")` on a failure | The function | `"none"` |
 | `task.Match(async value => ..., async () => ...)` | A task inside a task | One task, awaited |
 | Message of `MaybeNoneException` | `Value cannot be null. (Parameter 'The Maybe is None')` | `The Maybe is None` |
 
@@ -180,6 +181,8 @@ condition that fails needs an error: use `Ensure`.
 | `task.Map(() => error)`, to change the error of a `Task<Result<T>>` | `task.MapError(() => error)` |
 | `task.RecoverWith(async value => ..., error)`, with a predicate | `task.Ensure(async value => ..., error)` |
 | `result.RecoverWith<T, TError>(value)` | `result.RecoverWith(value)` |
+| `result.MapError<MyError>(error => ...)` | `result.MapError(error => ...)` |
+| `result.Ensure(predicate, async value => ...)`, with two types of error | `result.Ensure(predicate, async Task<Error> (value) => ...)` |
 
 ### `Match` gives the value to its first function
 
@@ -192,7 +195,7 @@ The second argument is a value or a function, as before.
 
 ### Nullable value types
 
-`Maybe.From`, `Maybe.Some`, `Map`, `MapEach` and `ToMaybe` give a `Maybe` of the value, and `null` becomes `None`:
+`Maybe.From`, `Maybe.Some`, `Map`, `MapEach` and `FirstOrNone` give a `Maybe` of the value, and `null` becomes `None`:
 
 ```csharp
 int? age = null;

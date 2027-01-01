@@ -44,22 +44,36 @@ public static class Forms
     public static T Never<T>() => throw new InvalidOperationException("The operation called a function it must not call");
 }
 
-/// <summary>Counts the actions that have finished, so an action that nobody awaits is not counted.</summary>
-public sealed class Counter
+/// <summary>
+/// Counts the actions that have finished, so an action that nobody awaits is not counted. An action that takes an argument
+/// counts only if it is the expected one. The actions may finish at the same time.
+/// </summary>
+public sealed class Counter(object? expected = null)
 {
-    public int Count { get; private set; }
+    private int _count;
 
-    public void Add() => Count++;
+    public int Count => _count;
+
+    public void Add() => Interlocked.Increment(ref _count);
+
+    public void Add(object argument)
+    {
+        if (argument.Equals(expected)) Add();
+    }
 
     public async Task AddLater()
     {
         await Task.Yield();
-        Count++;
+        Add();
     }
 
-    public async ValueTask AddLaterValue()
+    public async Task AddLater(object argument)
     {
         await Task.Yield();
-        Count++;
+        Add(argument);
     }
+
+    public async ValueTask AddLaterValue() => await AddLater();
+
+    public async ValueTask AddLaterValue(object argument) => await AddLater(argument);
 }

@@ -24,6 +24,10 @@ public static class ResultEnumerableExtensions
         public IEnumerable<TResult> MatchEach<TResult>(Func<TValue, TResult> success, TResult failure)
             => results.Select(result => result.Match(success, failure));
 
+        /// <summary>Gives the result of the first function on each value, and of the second one for a failure.</summary>
+        public IEnumerable<TResult> MatchEach<TResult>(Func<TValue, TResult> success, Func<TResult> failure)
+            => results.Select(result => result.Match(success, failure));
+
         /// <summary>Keeps the values that satisfy the predicate, and drops the failures.</summary>
         public IEnumerable<Result<TValue>> Where(Func<TValue, bool> predicate)
             => Enumerable.Where(results, result => result.Satisfy(predicate));

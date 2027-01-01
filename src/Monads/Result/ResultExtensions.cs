@@ -132,34 +132,6 @@ public static partial class ResultExtensions
         public async Task<Result<TValue>> RecoverWith(Func<Task<TValue>> value)
             => result.IsSuccess ? result : new(await value());
 
-        /// <summary>
-        /// Gives the result of the first function on the value of a success, or the second argument on a
-        /// failure.
-        /// </summary>
-        public TResult Match<TResult>(Func<TValue, TResult> success, Func<TResult> failure)
-            => result.IsSuccess ? success(result.SuccessValue) : failure();
-
-        /// <summary>
-        /// Gives the result of the first function on the value of a success, or the second argument on a
-        /// failure.
-        /// </summary>
-        public Task<TResult> Match<TResult>(Func<TValue, TResult> success, Func<Task<TResult>> failure)
-            => result.IsSuccess ? Task.FromResult(success(result.SuccessValue)) : failure();
-
-        /// <summary>
-        /// Gives the result of the first function on the value of a success, or the second argument on a
-        /// failure.
-        /// </summary>
-        public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<TResult> failure)
-            => result.IsSuccess ? success(result.SuccessValue) : Task.FromResult(failure());
-
-        /// <summary>
-        /// Gives the result of the first function on the value of a success, or the second argument on a
-        /// failure.
-        /// </summary>
-        public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<Task<TResult>> failure)
-            => result.IsSuccess ? success(result.SuccessValue) : failure();
-
         /// <summary>Runs the action on a success, and returns the same <see cref="Result{TValue}"/>.</summary>
         public Result<TValue> OnSuccess(Action action)
         {

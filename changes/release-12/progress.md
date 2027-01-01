@@ -38,3 +38,11 @@
 - `AggregateResults` gives a read-only list, already computed, instead of a query run again at each reading.
 - The allocations are measured on optimized code: those tests are skipped in Debug, and the build of each push now tests
   Release, as the one that publishes does.
+- `OfType` has no form on a task: C# asks for the type of the task too, `task.OfType<string, object>()`, which is worse than
+  `(await task).OfType<object>()`.
+- `Match(value => ..., () => ...)` is a member of `Result<T>`, as it is of `Maybe<T>`, against the rule of the design: as an
+  extension it lost to the form with a value when the result was an `object`, and the function itself came back.
+- Review of increment 2: no critical finding, three serious ones, closed: the `Match` above, the missing forms on a task,
+  and JSON with the source generator, which needs the type of the value in its context (documented and tested). The minor
+  ones are closed too: a counter of the tests that was not safe between threads, arguments of the actions that nobody
+  checked, weak tests of `Try`, and the gaps of the upgrade guide.

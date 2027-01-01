@@ -184,6 +184,9 @@ public static partial class MaybeAsyncExtensions
             return maybe.IsSome ? maybe.SomeValue : await defaultValue();
         }
 
+        /// <inheritdoc cref="Maybe{T}.GetValueOrThrow"/>
+        public async Task<TValue> GetValueOrThrow() => (await maybeTask).GetValueOrThrow();
+
         /// <summary>Tells if there is a value and it satisfies the predicate.</summary>
         public async Task<bool> Satisfy(Func<TValue, bool> predicate) => (await maybeTask).Satisfy(predicate);
 

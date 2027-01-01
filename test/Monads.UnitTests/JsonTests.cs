@@ -7,7 +7,8 @@ public record Customer(string Name, Maybe<string> Surname, Maybe<int> Age = defa
 
 public record Card(Maybe<Customer> Owner);
 
-[JsonSerializable(typeof(Customer))]
+// The generator does not look inside a Maybe: the types of the values that nothing else uses are listed too
+[JsonSerializable(typeof(Customer)), JsonSerializable(typeof(int))]
 public partial class CustomerJson : JsonSerializerContext;
 
 public class JsonTests
@@ -49,10 +50,10 @@ public class JsonTests
     [Fact]
     public void Generated_serializer_works_too()
     {
-        var customer = new Customer("Ada", "Lovelace");
+        var customer = new Customer("Ada", "Lovelace", 36);
         var json = JsonSerializer.Serialize(customer, CustomerJson.Default.Customer);
 
-        json.Should().Be("""{"Name":"Ada","Surname":"Lovelace","Age":null}""");
+        json.Should().Be("""{"Name":"Ada","Surname":"Lovelace","Age":36}""");
         JsonSerializer.Deserialize(json, CustomerJson.Default.Customer).Should().Be(customer);
     }
 

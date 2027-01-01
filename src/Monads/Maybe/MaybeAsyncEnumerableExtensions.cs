@@ -151,6 +151,38 @@ public static class MaybeAsyncEnumerableExtensions
             return Select(maybes, async (m, token) => m.IsSome ? await mapSuccesses(m.GetValueOrThrow(), token) : none);
         }
 
+        /// <summary>Maps each value, and replaces each <c>None</c> with the result of <paramref name="none"/>.</summary>
+        /// <param name="mapSuccesses">The function to apply to each value.</param>
+        /// <param name="none">The function to call for each <c>None</c>.</param>
+        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, TResult> mapSuccesses, Func<TResult> none)
+        {
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
+            ArgumentNullException.ThrowIfNull(none, nameof(none));
+            return Select(maybes, m => m.Match(mapSuccesses, none));
+        }
+
+        /// <summary>Maps each value, and replaces each <c>None</c> with the result of <paramref name="none"/>.</summary>
+        /// <param name="mapSuccesses">The function to apply to each value, awaited before the next element is read.</param>
+        /// <param name="none">The function to call for each <c>None</c>.</param>
+        public IAsyncEnumerable<TResult> MatchEach<TResult>(Func<TValue, Task<TResult>> mapSuccesses, Func<TResult> none)
+        {
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
+            ArgumentNullException.ThrowIfNull(none, nameof(none));
+            return Select(maybes, (m, _) => new ValueTask<TResult>(m.Match(mapSuccesses, none)));
+        }
+
+        /// <summary>Maps each value, and replaces each <c>None</c> with the result of <paramref name="none"/>.</summary>
+        public IAsyncEnumerable<TResult> MatchEach<TResult>(
+            Func<TValue, CancellationToken, ValueTask<TResult>> mapSuccesses, Func<TResult> none)
+        {
+            ArgumentNullException.ThrowIfNull(maybes, nameof(maybes));
+            ArgumentNullException.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
+            ArgumentNullException.ThrowIfNull(none, nameof(none));
+            return Select(maybes, async (m, token) => m.IsSome ? await mapSuccesses(m.GetValueOrThrow(), token) : none());
+        }
+
         /// <summary>Keeps the values that satisfy the predicate, discarding the <c>None</c>s.</summary>
         /// <param name="predicate">The condition on the value.</param>
         public IAsyncEnumerable<Maybe<TValue>> Where(Func<TValue, bool> predicate)

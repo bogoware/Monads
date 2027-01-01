@@ -89,6 +89,9 @@ public class MaybeAsyncEnumerableExtensionsTests
         (await ToList(Source(_mixed).MatchEach(s => s.Length, -1))).Should().Equal(expected);
         (await ToList(Source(_mixed).MatchEach(async s => { await Task.Yield(); return s.Length; }, -1))).Should().Equal(expected);
         (await ToList(Source(_mixed).MatchEach(async (s, t) => { await Task.Delay(1, t); return s.Length; }, -1))).Should().Equal(expected);
+        (await ToList(Source(_mixed).MatchEach(s => s.Length, () => -1))).Should().Equal(expected);
+        (await ToList(Source(_mixed).MatchEach(async s => { await Task.Yield(); return s.Length; }, () => -1))).Should().Equal(expected);
+        (await ToList(Source(_mixed).MatchEach(async (s, t) => { await Task.Delay(1, t); return s.Length; }, () => -1))).Should().Equal(expected);
     }
 
     [Fact]

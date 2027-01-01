@@ -24,6 +24,10 @@ public static class MaybeEnumerableExtensions
         public IEnumerable<TResult> MatchEach<TResult>(Func<TValue, TResult> value, TResult none)
             => maybes.Select(maybe => maybe.Match(value, none));
 
+        /// <summary>Gives the result of the first function on each value, and of the second one where there is none.</summary>
+        public IEnumerable<TResult> MatchEach<TResult>(Func<TValue, TResult> value, Func<TResult> none)
+            => maybes.Select(maybe => maybe.Match(value, none));
+
         /// <summary>Keeps the values that satisfy the predicate, and drops the <c>None</c>s.</summary>
         public IEnumerable<Maybe<TValue>> Where(Func<TValue, bool> predicate)
             => Enumerable.Where(maybes, maybe => maybe.Satisfy(predicate));

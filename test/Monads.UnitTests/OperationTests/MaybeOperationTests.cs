@@ -62,16 +62,14 @@ public class MaybeOperationTests
     [Fact]
     public async Task Map_with_an_action_runs_it_on_Some_only()
     {
-        var counter = new Counter();
-
         foreach (var (maybe, expected, runs) in new[] { (_some, _done, 12), (_none, Maybe.None(), 0) })
         {
-            counter = new();
+            var counter = new Counter("abc");
             var task = Forms.Later(maybe);
             await Forms.AllGive(expected,
-                maybe.Map(_ => { counter.Add(); }), maybe.Map(_ => counter.AddLater()), maybe.Map(_ => counter.AddLaterValue()),
+                maybe.Map(x => { counter.Add(x); }), maybe.Map(x => counter.AddLater(x)), maybe.Map(x => counter.AddLaterValue(x)),
                 maybe.Map(() => { counter.Add(); }), maybe.Map(() => counter.AddLater()), maybe.Map(() => counter.AddLaterValue()),
-                task.Map(_ => { counter.Add(); }), task.Map(_ => counter.AddLater()), task.Map(_ => counter.AddLaterValue()),
+                task.Map(x => { counter.Add(x); }), task.Map(x => counter.AddLater(x)), task.Map(x => counter.AddLaterValue(x)),
                 task.Map(() => { counter.Add(); }), task.Map(() => counter.AddLater()), task.Map(() => counter.AddLaterValue()));
             counter.Count.Should().Be(runs);
         }
@@ -128,6 +126,34 @@ public class MaybeOperationTests
     }
 
     [Fact]
+    public async Task GetValueOrThrow_throws_on_None()
+    {
+        await Forms.AllGive("abc", _some.GetValueOrThrow(), SomeTask.GetValueOrThrow());
+        _none.Invoking(m => m.GetValueOrThrow()).Should().Throw<MaybeNoneException>();
+        await NoneTask.Invoking(m => m.GetValueOrThrow()).Should().ThrowAsync<MaybeNoneException>();
+    }
+
+    [Fact]
+    public async Task Where_keeps_the_value_that_satisfies_the_predicate()
+    {
+        await Forms.AllGive(_some,
+            _some.Where(s => s == "abc"), _some.Where(s => Forms.Later(s == "abc")),
+            SomeTask.Where(s => s == "abc"), SomeTask.Where(s => Forms.Later(s == "abc")));
+        await Forms.AllGive(_none,
+            _some.Where(s => s == ""), _some.Where(s => Forms.Later(s == "")),
+            SomeTask.Where(s => s == ""), SomeTask.Where(s => Forms.Later(s == "")),
+            _none.Where(_ => Forms.Never<bool>()), _none.Where(_ => Forms.Never<Task<bool>>()),
+            NoneTask.Where(_ => Forms.Never<bool>()), NoneTask.Where(_ => Forms.Never<Task<bool>>()));
+    }
+
+    [Fact]
+    public void Function_for_None_is_called_when_the_result_is_an_object()
+    {
+        _none.Match(s => (object)s, () => "none").Should().Be("none");
+        new[] { _some, _none }.MatchEach(s => (object)s, () => "none").Should().Equal("abc", "none");
+    }
+
+    [Fact]
     public async Task WithDefault_gives_a_value_to_None()
     {
         await Forms.AllGive(_some,
@@ -167,18 +193,18 @@ public class MaybeOperationTests
     {
         foreach (var maybe in new[] { _some, _none })
         {
-            Counter some = new(), none = new(), either = new();
+            Counter some = new("abc"), none = new(), either = new(maybe);
             var task = Forms.Later(maybe);
             await Forms.AllGive(maybe,
-                maybe.OnSome(_ => some.Add()), maybe.OnSome(_ => some.AddLater()), maybe.OnSome(_ => some.AddLaterValue()),
+                maybe.OnSome(x => some.Add(x)), maybe.OnSome(x => some.AddLater(x)), maybe.OnSome(x => some.AddLaterValue(x)),
                 maybe.OnSome(() => some.Add()), maybe.OnSome(() => some.AddLater()), maybe.OnSome(() => some.AddLaterValue()),
-                task.OnSome(_ => some.Add()), task.OnSome(_ => some.AddLater()), task.OnSome(_ => some.AddLaterValue()),
+                task.OnSome(x => some.Add(x)), task.OnSome(x => some.AddLater(x)), task.OnSome(x => some.AddLaterValue(x)),
                 task.OnSome(() => some.Add()), task.OnSome(() => some.AddLater()), task.OnSome(() => some.AddLaterValue()),
                 maybe.OnNone(() => none.Add()), maybe.OnNone(() => none.AddLater()), maybe.OnNone(() => none.AddLaterValue()),
                 task.OnNone(() => none.Add()), task.OnNone(() => none.AddLater()), task.OnNone(() => none.AddLaterValue()),
-                maybe.OnEither(_ => either.Add()), maybe.OnEither(_ => either.AddLater()), maybe.OnEither(_ => either.AddLaterValue()),
+                maybe.OnEither(x => either.Add(x)), maybe.OnEither(x => either.AddLater(x)), maybe.OnEither(x => either.AddLaterValue(x)),
                 maybe.OnEither(() => either.Add()), maybe.OnEither(() => either.AddLater()), maybe.OnEither(() => either.AddLaterValue()),
-                task.OnEither(_ => either.Add()), task.OnEither(_ => either.AddLater()), task.OnEither(_ => either.AddLaterValue()),
+                task.OnEither(x => either.Add(x)), task.OnEither(x => either.AddLater(x)), task.OnEither(x => either.AddLaterValue(x)),
                 task.OnEither(() => either.Add()), task.OnEither(() => either.AddLater()), task.OnEither(() => either.AddLaterValue()));
             (some.Count, none.Count, either.Count).Should().Be(maybe.IsSome ? (12, 0, 12) : (0, 6, 12));
         }

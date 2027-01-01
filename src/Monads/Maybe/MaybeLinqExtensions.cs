@@ -47,6 +47,9 @@ public static class MaybeLinqExtensions
         /// <c>None</c>.
         /// </summary>
         public Maybe<TValue> Where(Func<TValue, bool> predicate) => maybe.Satisfy(predicate) ? maybe : default;
+
+        /// <summary>Keeps the value if it satisfies the predicate, otherwise gives <c>None</c>.</summary>
+        public async Task<Maybe<TValue>> Where(Func<TValue, Task<bool>> predicate) => await maybe.Satisfy(predicate) ? maybe : default;
     }
 
     extension<TValue>(Task<Maybe<TValue>> maybeTask)
@@ -82,5 +85,12 @@ public static class MaybeLinqExtensions
         /// <c>None</c>.
         /// </summary>
         public async Task<Maybe<TValue>> Where(Func<TValue, bool> predicate) => (await maybeTask).Where(predicate);
+
+        /// <summary>Keeps the value if it satisfies the predicate, otherwise gives <c>None</c>.</summary>
+        public async Task<Maybe<TValue>> Where(Func<TValue, Task<bool>> predicate)
+        {
+            var maybe = await maybeTask;
+            return await maybe.Satisfy(predicate) ? maybe : default;
+        }
     }
 }
