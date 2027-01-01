@@ -16,6 +16,9 @@
 | 3.1 | done | 18ef059 | research-performance.md: time and memory of 13 operations in both versions, from one command |
 | 3.2 | done | 18ef059 | every gain of the design is in the table; the comparison of texts and the chain on a task are the same as before |
 | 3.3 | done | 18ef059 | 5 tests on sizes and bytes, 4 of which failed before; 1,294 tests pass in Release |
+| 4.1 | done | COMMIT | 47 cases reported or left alone; no diagnostic in the samples and the tests, and one appears when a `Result` is ignored in a sample |
+| 4.2 | done | COMMIT | a project that compiles with 11.5.2 has no error left after the fixes; 22 cases one by one |
+| 4.3 | done | COMMIT | `dotnet format` of SDK 10.0.204 on that project, with the package: 0 errors after two runs |
 
 ## Choices
 - The LINQ operators on a value came with 1.5 instead of increment 2: without them the types could not stop being
@@ -46,3 +49,8 @@
   and JSON with the source generator, which needs the type of the value in its context (documented and tested). The minor
   ones are closed too: a counter of the tests that was not safe between threads, arguments of the actions that nobody
   checked, weak tests of `Try`, and the gaps of the upgrade guide.
+- The automatic fix is an assembly of its own, beside the analyzers in the package: the command line compiler cannot load
+  the libraries of the editor that it needs.
+- `BMON002` also reports a `Result` lost by a function that should return a plain `Task`, as in `OnSuccess(o => SaveAsync(o))`,
+  and leaves alone a chain that ends with side effects, if one of them is for the failure or it starts from a variable.
+- `BMON003` has no automatic fix for `maybe.Value` beside a check for `null`: `GetValueOrThrow()` would throw there.

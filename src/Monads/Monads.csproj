@@ -51,4 +51,11 @@
         <None Include="../../assets/nuget-icon.png" Pack="true" PackagePath="" />
     </ItemGroup>
 
+    <!-- The analyzers travel in the same package, and the library does not depend on them -->
+    <ItemGroup>
+        <ProjectReference Include="../Monads.CodeFixes/Monads.CodeFixes.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+        <None Include="../Monads.CodeFixes/bin/$(Configuration)/netstandard2.0/Bogoware.Monads.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+        <None Include="../Monads.CodeFixes/bin/$(Configuration)/netstandard2.0/Bogoware.Monads.CodeFixes.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    </ItemGroup>
+
 </Project>

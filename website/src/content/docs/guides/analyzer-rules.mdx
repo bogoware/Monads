@@ -1,0 +1,74 @@
+---
+title: Analyzer rules
+description: "The mistakes with Result and Maybe that the package reports while you write: lost tasks, ignored results and names of version 11."
+sidebar:
+  label: Analyzer rules
+  order: 9
+---
+
+Some calls compile and do the wrong thing. The package contains an analyzer that reports them in the editor and in the
+build: there is nothing else to install.
+
+| Rule | Reports | Severity |
+|---|---|---|
+| [BMON001](#bmon001) | A task that nobody awaits | Error |
+| [BMON002](#bmon002) | A `Result` that is ignored | Warning |
+| [BMON003](#bmon003) | A name of version 11 | Error, with an automatic fix |
+
+## BMON001
+
+**A task ended up inside a `Maybe` or a `Result`.** Nobody awaits it there, so the work may not be finished when you
+read the value, and its exception is lost.
+
+```csharp
+var prices = orders.MapEach(order => LoadPriceAsync(order)); // BMON001: IEnumerable<Result<Task<decimal>>>
+```
+
+Operations on a single value await the function, and give a task:
+
+```csharp
+Result<decimal> price = await order.Map(o => LoadPriceAsync(o));
+```
+
+On a sequence, await each operation, or use an `IAsyncEnumerable<Maybe<T>>`, whose operations accept asynchronous
+functions. `Maybe.Some(task)`, `Maybe.From(task)` and `Result.Success(task)` are not reported: there the task is in plain
+sight.
+
+## BMON002
+
+**A method returned a `Result`, and the code does not look at it.** If it failed, nobody knows.
+
+```csharp
+Save(order);                                  // BMON002
+order.OnSuccess(o => SaveAsync(o));           // BMON002: the Result of SaveAsync is lost
+Save(order).OnSuccess(o => Log(o));           // BMON002: what about the failure?
+
+Save(order).OnFailure(error => Log(error));   // handled
+return Save(order);                           // handed to the caller
+_ = Save(order);                              // ignored on purpose
+```
+
+To go on with another operation that can fail, use `Bind`: `order.Bind(o => SaveAsync(o))`.
+
+## BMON003
+
+**The code uses a name of version 11.** The automatic fix writes the new one. To fix a whole project, run this after you
+update the package, and repeat it until it changes nothing:
+
+```bash
+dotnet format analyzers --diagnostics BMON003 --severity error
+```
+
+The rule has no automatic fix for `maybe.Value` next to a check for `null`, as in `maybe.Value ?? "none"`: say what you
+mean with `GetValue`, `Map` or `Match`. [Upgrading to version 12](/Monads/guides/upgrading-to-12/) has an example of each.
+
+## Change the severity
+
+In the `.editorconfig` of your project:
+
+```ini
+[*.cs]
+dotnet_diagnostic.BMON002.severity = error
+```
+
+To allow a single case, write `#pragma warning disable BMON001` before the line, and say why.

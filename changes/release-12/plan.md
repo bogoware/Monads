@@ -42,6 +42,12 @@ updates the changelog and the upgrade guide.
 - 3.2 Each gain of the design is there, or the change is dropped. Proof: the table, before and after the change.
 - 3.3 The figures do not get worse unseen. Proof: tests on the bytes allocated and on the size of the types.
 
+## Increment 4
+- 4.1 `BMON001` and `BMON002` report lost tasks and ignored results. Proof: tests of what they report and of what they
+  leave alone, and no diagnostic in this repository.
+- 4.2 `BMON003` and its fix write the new names. Proof: a project that compiles with 11.5.2 compiles with 12 after the fixes.
+- 4.3 The package carries them. Proof: the same project upgraded with the real package and the .NET 10 SDK.
+
 ## Constraints
 - Targets net10.0 and net11.0; C# 15 (owner, 2027-01-01).
 - No runtime dependency (requirements.md).

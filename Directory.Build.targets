@@ -1,0 +1,8 @@
+<Project>
+
+    <!-- The projects of this repository that use the library are checked by its analyzers, as those of its users are -->
+    <ItemGroup Condition="$(MSBuildProjectDirectory.Contains('sample')) Or '$(MSBuildProjectName)' == 'Monads.UnitTests'">
+        <ProjectReference Include="$(MSBuildThisFileDirectory)src/Monads.Analyzers/Monads.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
+</Project>

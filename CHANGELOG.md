@@ -11,6 +11,7 @@ To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/M
 
 ### Added
 - `Result<T>` and `Maybe<T>` are C# 15 unions: a `switch` takes the value out, and the compiler reports a case you forgot. `result switch { int value => ..., Error error => ... }`, `maybe switch { string value => ..., None => ... }`. It allocates no memory, for a value type too
+- [Analyzer rules](https://bogoware.github.io/Monads/guides/analyzer-rules/), in the same package: `BMON001`, a task inside a `Maybe` or a `Result` that nobody awaits; `BMON002`, a `Result` that is ignored; `BMON003`, a name of version 11, with an automatic fix for a whole project
 - `None`, a type of its own: `None.Instance` converts to every `Maybe<T>`
 - `AggregateError` is built with a collection expression: `[with("Invalid order"), first, second]` in C# 15, `AggregateError.Create("Invalid order", [first, second])` in C# 14
 - A LINQ query on a `Maybe<T>` gives a `Maybe`, and one on a `Result<T>` gives a `Result` that keeps the error. The sources can be tasks, all of them or some: the result is a task of the same type

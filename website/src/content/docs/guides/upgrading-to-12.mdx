@@ -14,8 +14,16 @@ compile and behave differently. This page lists both.
 ## In which order
 
 1. Before you change the version, look for the calls in [Changes the compiler does not report](#changes-the-compiler-does-not-report).
-2. Update the package, and correct what stops compiling with the help of [Changes that stop the build](#changes-that-stop-the-build).
-3. Run your tests.
+2. Update the package, and let the analyzer write the new names. Repeat this command until it changes nothing:
+
+   ```bash
+   dotnet format analyzers --diagnostics BMON003 --severity error
+   ```
+
+3. Correct by hand what still does not compile, with the help of [Changes that stop the build](#changes-that-stop-the-build).
+4. Run your tests.
+
+The package also brings two rules that find lost tasks and ignored results: see [Analyzer rules](/Monads/guides/analyzer-rules/).
 
 You need .NET 10 or .NET 11, and the default C# of your framework, or a later one. On older frameworks stay on version 11.
 
