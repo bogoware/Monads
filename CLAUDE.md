@@ -50,3 +50,10 @@ cd website && pnpm dev                      # Dev server on :4321
 - Spec: `design/specs/2026-03-20-astro-starlight-migration-design.md`
 - Plan: `design/plans/2026-03-20-starlight-theme-package.md`
 - Skill: `design/skills/bogoware-docs.md` (reusable for all Bogoware doc sites)
+
+## Working documents
+
+- `changes/<name>/` (committed): all the documents of one piece of work, while it is open; its state is in `status.md`
+- `changes/archive/<YYYY-MM>-<name>/` (committed): finished work, never edited
+- `website/src/content/docs/` (authoritative): the public documentation
+- `design/` (committed): earlier specs and plans, kept as they are
