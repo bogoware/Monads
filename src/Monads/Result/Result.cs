@@ -537,7 +537,7 @@ public readonly partial struct Result<TValue> : IResult, IEquatable<Result<TValu
 
     public override bool Equals(object? obj) => obj is Result<TValue> other && Equals(other);
 
-    public override int GetHashCode() => HashCode.Combine(IsSuccess, _value, _error);
+    public override int GetHashCode() => IsSuccess ? HashCode.Combine(_value) : HashCode.Combine(_error);
 
     public static bool operator ==(Result<TValue> left, Result<TValue> right) => left.Equals(right);
 

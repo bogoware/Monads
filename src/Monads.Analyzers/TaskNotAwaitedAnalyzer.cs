@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -37,14 +38,18 @@ public sealed class TaskNotAwaitedAnalyzer : DiagnosticAnalyzer
         // Some, From and Success are given a task by name: who writes them sees it
         if (!call.TargetMethod.IsFromLibrary || call.TargetMethod.Name is "Some" or "From" or "Success") return;
 
-        var result = call.Type.Awaited.Element;
-        if (!result.IsMaybe && !result.IsResult) return;
-        if (!((INamedTypeSymbol)result!).TypeArguments[0].IsTask) return;
+        if (!HoldsTask(call.Type)) return;
+        // The task was already there: this call did not put it inside, and may be the one that takes care of it
+        if ((call.Syntax as InvocationExpressionSyntax)?.Expression is MemberAccessExpressionSyntax { Expression: var receiver }
+            && HoldsTask(call.SemanticModel!.GetTypeInfo(receiver).Type)) return;
         if (!call.Arguments.Any(argument => GivesTask(argument.Value))) return;
 
         context.ReportDiagnostic(Diagnostic.Create(_rule, call.Syntax.GetLocation(), call.TargetMethod.Name,
             call.Type!.ToMinimalDisplayString(call.SemanticModel!, call.Syntax.SpanStart)));
     }
+
+    private static bool HoldsTask(ITypeSymbol? type)
+        => type.Awaited.Element is INamedTypeSymbol monad && (monad.IsMaybe || monad.IsResult) && monad.TypeArguments[0].IsTask;
 
     private static bool GivesTask(IOperation argument)
         => argument.Type.IsTask || (argument.Type as INamedTypeSymbol)?.DelegateInvokeMethod?.ReturnType.IsTask == true;

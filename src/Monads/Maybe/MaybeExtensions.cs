@@ -72,7 +72,7 @@ public static partial class MaybeExtensions
 
         /// <summary>Goes on with the operation that gives another <see cref="Maybe{T}"/>, if there is a value.</summary>
         public Task<Maybe<TNewValue>> Bind<TNewValue>(Func<Task<Maybe<TNewValue>>> map)
-            => maybe.IsSome ? map() : Task.FromResult(default(Maybe<TNewValue>));
+            => maybe.IsSome ? map() : NoneTask<TNewValue>.Instance;
 
         /// <summary>Runs the action if there is a value, and returns the same <see cref="Maybe{T}"/>.</summary>
         public Maybe<TValue> OnSome(Action action)

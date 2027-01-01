@@ -45,6 +45,15 @@ internal static class Library
 
     extension(ExpressionSyntax expression)
     {
+        /// <summary>The name and what it is called on, for <c>a.Name</c> and for the <c>.Name</c> of <c>a?.Name</c>.</summary>
+        public (SimpleNameSyntax Name, ExpressionSyntax Receiver)? Member => expression switch
+        {
+            MemberAccessExpressionSyntax access => (access.Name, access.Expression),
+            MemberBindingExpressionSyntax binding => (binding.Name, binding.Ancestors().OfType<ConditionalAccessExpressionSyntax>()
+                .First(conditional => conditional.WhenNotNull.Span.Contains(binding.Span)).Expression),
+            _ => null
+        };
+
         public ExpressionSyntax WithoutParentheses
         {
             get

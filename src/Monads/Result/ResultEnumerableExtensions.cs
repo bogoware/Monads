@@ -42,15 +42,16 @@ public static class ResultEnumerableExtensions
         /// </summary>
         public Result<IEnumerable<TValue>> AggregateResults()
         {
-            var values = new List<TValue>(results.TryGetNonEnumeratedCount(out var count) ? count : 0);
+            List<TValue>? values = null;
             List<Error>? errors = null;
             foreach (var result in results)
             {
                 if (result.IsFailure) (errors ??= []).Add(result.FailureError);
-                else if (errors is null) values.Add(result.SuccessValue);
+                else if (errors is null)
+                    (values ??= new(results.TryGetNonEnumeratedCount(out var count) ? count : 0)).Add(result.SuccessValue);
             }
 
-            return errors is null ? Result.Success<IEnumerable<TValue>>(values.AsReadOnly()) : new AggregateError(errors);
+            return errors is null ? Result.Success<IEnumerable<TValue>>((values ?? []).AsReadOnly()) : new AggregateError(errors);
         }
     }
 

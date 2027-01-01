@@ -82,8 +82,8 @@ The source of `BMON003` and of the upgrade guide.
 ## Performance
 - `Result<T>` marks a success with a private `LogicError` instead of a flag: `Result<string>` goes from 24 to 16 bytes.
 - Sequence operations filter the structs directly, without an enumerator for each element.
-- `Map` on a task uses one state machine instead of two; `None` and failure branches do not allocate a new task.
-- Equality uses the default comparer and does not box. No `AggressiveInlining`.
+- `Map` on a task uses one state machine instead of two; `Bind` on a `None` does not allocate a new task.
+- Equality uses the default comparer and does not box a type that implements `IEquatable<T>`. No `AggressiveInlining`.
 - A BenchmarkDotNet project compares the branch with the 11.5.2 package; its figures are the ones published.
 
 ## Analyzer

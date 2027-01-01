@@ -22,6 +22,14 @@ public sealed class OldNameAnalyzer : DiagnosticAnalyzer
     /// <summary>The value of <see cref="REPLACEMENT"/> for a <c>Match</c> whose first function takes no value.</summary>
     public const string FIRST_FUNCTION = "_ =>";
 
+    /// <summary>As <see cref="FIRST_FUNCTION"/>, when the argument is a function to call and not a value.</summary>
+    public const string FIRST_FUNCTION_CALL = "_ => ()";
+
+    private static readonly string[] _names =
+    [
+        "IfSuccess", "IfFailure", "IfSome", "IfNone", "Execute", "ToMaybe", "Where", "WhereNot", "Value", "Error", "Map", "RecoverWith", "Match"
+    ];
+
     private static readonly DiagnosticDescriptor _rule = new(
         ID,
         "A name of version 11",
@@ -57,20 +65,17 @@ public sealed class OldNameAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeMember(SyntaxNodeAnalysisContext context)
     {
-        var (name, receiver) = context.Node switch
-        {
-            MemberAccessExpressionSyntax access => (access.Name, access.Expression),
-            MemberBindingExpressionSyntax binding => (binding.Name, binding.FirstAncestorOrSelf<ConditionalAccessExpressionSyntax>()!.Expression),
-            _ => default
-        };
+        var node = (ExpressionSyntax)context.Node;
+        if (node.Member is not var (name, receiver)) return;
         var old = name.Identifier.Text;
-        if (old is not ("IfSuccess" or "IfFailure" or "IfSome" or "IfNone" or "Execute" or "ToMaybe" or "Where" or "WhereNot"
-            or "Value" or "Error" or "Map" or "RecoverWith" or "Match")) return;
+        if (!_names.Contains(old)) return;
 
         var model = context.SemanticModel;
-        var symbol = model.GetSymbolInfo(name).Symbol;
+        var info = model.GetSymbolInfo(name);
+        var symbol = info.Symbol;
         var arguments = (context.Node.Parent as InvocationExpressionSyntax)?.ArgumentList.Arguments;
         var type = TypeOf(receiver, model);
+        if (!type.IsTask) type = type.Awaited; // The value of a nullable
         var value = type.Awaited;
         var isMonad = value.IsMaybe || value.IsResult;
 
@@ -99,16 +104,19 @@ public sealed class OldNameAnalyzer : DiagnosticAnalyzer
             case "ToMaybe" when type.IsSequence:
                 Rename("FirstOrNone");
                 break;
-            case "Where" or "WhereNot" when arguments?.Count == 1 && IsSingleValue(type, old):
+            // A call that is right is not resolved either, when its argument has an error: another old name, for example. The
+            // next run looks at it again
+            case "Where" or "WhereNot" when arguments?.Count == 1 && IsSingleValue(type, old)
+                && (info.CandidateSymbols.IsEmpty || type!.SpecialType == SpecialType.System_String) && !HasOldNames(arguments.Value[0], model):
                 Rename(old == "Where" ? "SomeIf" : "SomeUnless");
                 break;
             case "Value" when type.IsResult:
                 Report(context, name, "'Result<T>.Value'", "a switch, Match or GetValue, or GetValueOrThrow()", "GetValueOrThrow()");
                 break;
             case "Value" when type.IsMaybe:
-                // It gave null on a None, and the code around it may count on that
+                // It gave null on a None, and the code around it may count on that: the fix is safe only where a null threw too
                 Report(context, name, "'Maybe<T>.Value'", "Match, Map, OnSome or GetValue, or GetValueOrThrow()",
-                    IsCheckedForNull((ExpressionSyntax)context.Node) ? null : "GetValueOrThrow()");
+                    ThrewOnNull(node, ((INamedTypeSymbol)type!).TypeArguments[0]) ? "GetValueOrThrow()" : null);
                 break;
             case "Error" when type.IsResult:
                 Report(context, name, "'Result<T>.Error'", "a switch, Match or OnFailure, or GetErrorOrThrow()", "GetErrorOrThrow()");
@@ -116,8 +124,11 @@ public sealed class OldNameAnalyzer : DiagnosticAnalyzer
             case "RecoverWith" when value.IsResult && arguments?.Count == 2:
                 Report(context, name, "'RecoverWith' with a predicate", "'Ensure'", "Ensure");
                 break;
-            case "Match" when isMonad && arguments?.Count == 2 && TakesNoValue(arguments.Value[0].Expression, model):
-                Report(context, name, "'Match' whose first argument does not take the value", "'_ => ...'", FIRST_FUNCTION);
+            case "Match" when isMonad && arguments?.Count == 2 && TakesNoValue(arguments.Value[0].Expression, model, out var isFunction):
+                // A lambda that is not async cannot await
+                Report(context, name, "'Match' whose first argument does not take the value", "'_ => ...'",
+                    arguments.Value[0].Expression.DescendantNodesAndSelf(n => n is not AnonymousFunctionExpressionSyntax).OfType<AwaitExpressionSyntax>().Any() ? null
+                    : isFunction ? FIRST_FUNCTION_CALL : FIRST_FUNCTION);
                 break;
         }
 
@@ -146,26 +157,55 @@ public sealed class OldNameAnalyzer : DiagnosticAnalyzer
 
     private static bool IsSingleValue(ITypeSymbol? type, string name)
         => type is not (null or IErrorTypeSymbol) && !type.IsTask && !type.IsMaybe && !type.IsResult && !type.IsAsyncSequence
-           && (name == "WhereNot" || type.SpecialType == SpecialType.System_String || !type.IsSequence);
+           && (name == "WhereNot" && !HasMonads(type) || type.SpecialType == SpecialType.System_String || !type.IsSequence);
 
-    private static bool IsCheckedForNull(ExpressionSyntax expression)
+    /// <summary>The sequences that have a WhereNot in version 12 too.</summary>
+    private static bool HasMonads(ITypeSymbol type)
+        => type is IArrayTypeSymbol array && IsMonad(array.ElementType) || IsMonad(type.Element)
+           || type.AllInterfaces.Any(i => i.MetadataName == "IEnumerable`1" && IsMonad(i.TypeArguments[0]));
+
+    private static bool IsMonad(ITypeSymbol? type) => type.IsMaybe || type.IsResult;
+
+    private static bool HasOldNames(ArgumentSyntax argument, SemanticModel model)
+        => argument.DescendantNodes().OfType<ExpressionSyntax>()
+            .Any(e => e.Member is var (name, _) && _names.Contains(name.Identifier.Text) && model.GetSymbolInfo(name).Symbol is null);
+
+    /// <summary>Tells if the property is only used to reach a member of the value, which threw on a <c>null</c>.</summary>
+    private static bool ThrewOnNull(ExpressionSyntax property, ITypeSymbol value)
     {
-        while (expression.Parent is ParenthesizedExpressionSyntax parenthesized) expression = parenthesized;
-        return expression.Parent is ConditionalAccessExpressionSyntax or IsPatternExpressionSyntax or SwitchExpressionSyntax
-            || expression.Parent.IsKind(SyntaxKind.CoalesceExpression) || expression.Parent.IsKind(SyntaxKind.EqualsExpression)
-            || expression.Parent.IsKind(SyntaxKind.NotEqualsExpression) || expression.Parent.IsKind(SyntaxKind.CoalesceAssignmentExpression);
+        // In 'maybe?.Value.Length' the property is a node of its own too
+        while (property.Parent is ParenthesizedExpressionSyntax || property.Parent.IsKind(SyntaxKind.SuppressNullableWarningExpression))
+            property = (ExpressionSyntax)property.Parent!;
+        if (!value.IsReferenceType || property.Parent is not MemberAccessExpressionSyntax access || access.Expression != property) return false;
+
+        // An extension method can take a null
+        for (var type = value; type is not null; type = type.BaseType)
+            if (!type.GetMembers(access.Name.Identifier.Text).IsEmpty) return true;
+        return value.AllInterfaces.Any(i => !i.GetMembers(access.Name.Identifier.Text).IsEmpty);
     }
 
     private static bool TakesAnError(ExpressionSyntax argument, SemanticModel model)
         => argument is ParenthesizedLambdaExpressionSyntax { ParameterList.Parameters: { Count: 1 } parameters }
            && parameters[0].Type is { } type && model.GetTypeInfo(type).Type is { Name: "Error", IsFromLibrary: true };
 
-    private static bool TakesNoValue(ExpressionSyntax argument, SemanticModel model)
-        => argument switch
+    private static bool TakesNoValue(ExpressionSyntax argument, SemanticModel model, out bool isFunction)
+    {
+        isFunction = false;
+        switch (argument)
         {
-            ParenthesizedLambdaExpressionSyntax lambda => lambda.ParameterList.Parameters.Count == 0,
-            AnonymousFunctionExpressionSyntax => false,
-            _ => model.GetTypeInfo(argument).Type is { } type and not IErrorTypeSymbol
-                && (type as INamedTypeSymbol)?.DelegateInvokeMethod is null or { Parameters.Length: 0 }
-        };
+            case ParenthesizedLambdaExpressionSyntax lambda:
+                return lambda.ParameterList.Parameters.Count == 0;
+            case AnonymousFunctionExpressionSyntax:
+                return false;
+        }
+
+        var info = model.GetSymbolInfo(argument);
+        var methods = info.CandidateSymbols.Add(info.Symbol!).OfType<IMethodSymbol>().ToList();
+        if (methods.Count > 0 && argument is not InvocationExpressionSyntax)
+            return isFunction = methods.All(m => m.Parameters.IsEmpty);
+
+        if (model.GetTypeInfo(argument).Type is not { } type || type is IErrorTypeSymbol) return false;
+        if ((type as INamedTypeSymbol)?.DelegateInvokeMethod is not { } function) return true;
+        return isFunction = function.Parameters.IsEmpty;
+    }
 }

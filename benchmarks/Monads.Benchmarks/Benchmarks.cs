@@ -11,7 +11,11 @@ public class ValueBenchmarks
     private readonly Maybe<string>[] _texts = [.. Enumerable.Range(0, 100).Select(i => Maybe.Some($"{i}"))];
 
     [Benchmark]
-    public int ResultMatch() => Length(_success) + Length(_failure);
+    public int ResultMatch() => _success.Match(s => s.Length, e => e.Message.Length) + _failure.Match(s => s.Length, e => e.Message.Length);
+
+    /// <summary>A <c>switch</c>, against the <c>Match</c> of version 11, where a <c>switch</c> is not possible.</summary>
+    [Benchmark]
+    public int ResultSwitch() => Length(_success) + Length(_failure);
 
     private static int Length(Result<string> result)
 #if VERSION_11
@@ -23,6 +27,9 @@ public class ValueBenchmarks
     [Benchmark]
     public Result<int> ResultChain()
         => _success.Map(s => s.Length).Ensure(n => n > 0, n => new LogicError("empty")).Bind(n => Result.Success(n * 2)).Map(n => n + 1);
+
+    [Benchmark]
+    public int ResultHashCode() => _success.GetHashCode();
 
     /// <summary>100 comparisons: one alone is too short to be measured.</summary>
     [Benchmark]

@@ -19,6 +19,22 @@ internal static class Code
         using System.Threading.Tasks;
         using Bogoware.Monads;
 
+        class Service
+        {
+            public Result<int> Save(object? o = null) => 1;
+        }
+
+        /// <summary>A query builder, which is not a sequence and has a Where of its own.</summary>
+        class Query
+        {
+            public Query Where(Func<string, bool> predicate) => this;
+        }
+
+        static class Extensions
+        {
+            public static bool IsEmpty(this string? s) => string.IsNullOrEmpty(s);
+        }
+
         class Snippet
         {
             Result<int> result;
@@ -77,30 +93,41 @@ internal static class Code
     public static async Task<IEnumerable<Diagnostic>> Errors(Project project)
         => (await project.GetCompilationAsync())!.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error);
 
-    /// <summary>Applies the automatic fixes, as "fix all in the project" does, until there is none left.</summary>
+    /// <summary>Runs "fix all in the project", as the editor and "dotnet format" do, until it changes nothing.</summary>
     public static async Task<Project> Fix(Project project)
     {
         var fix = new OldNameCodeFix();
-        for (var i = 0; i < 200; i++)
+        for (var i = 0; i < 10; i++)
         {
-            var changed = false;
-            foreach (var diagnostic in await Diagnostics(project))
+            var actions = new List<CodeAction>();
+            foreach (var diagnostic in (await Diagnostics(project)).Where(d => fix.FixableDiagnosticIds.Contains(d.Id)))
             {
-                if (!fix.FixableDiagnosticIds.Contains(diagnostic.Id)) continue;
-                CodeAction? action = null;
                 var document = project.GetDocument(diagnostic.Location.SourceTree)!;
-                await fix.RegisterCodeFixesAsync(new CodeFixContext(document, diagnostic, (a, _) => action = a, CancellationToken.None));
-                if (action is null) continue;
-                var operation = (await action.GetOperationsAsync(CancellationToken.None)).OfType<ApplyChangesOperation>().Single();
-                project = operation.ChangedSolution.GetProject(project.Id)!;
-                changed = true;
-                break;
+                await fix.RegisterCodeFixesAsync(new CodeFixContext(document, diagnostic, (a, _) => actions.Add(a), CancellationToken.None));
             }
 
-            if (!changed) return project;
+            if (actions is []) return project;
+
+            var all = await fix.GetFixAllProvider().GetFixAsync(new FixAllContext(project.Documents.First(), fix, FixAllScope.Project,
+                actions[0].EquivalenceKey, fix.FixableDiagnosticIds, new AllDiagnostics(), CancellationToken.None));
+            project = (await all!.GetOperationsAsync(CancellationToken.None)).OfType<ApplyChangesOperation>().Single().ChangedSolution.GetProject(project.Id)!;
         }
 
         throw new InvalidOperationException("The automatic fixes never end");
+    }
+
+    private sealed class AllDiagnostics : FixAllContext.DiagnosticProvider
+    {
+        public override async Task<IEnumerable<Diagnostic>> GetAllDiagnosticsAsync(Project project, CancellationToken cancellationToken) => await Diagnostics(project);
+
+        public override async Task<IEnumerable<Diagnostic>> GetDocumentDiagnosticsAsync(Document document, CancellationToken cancellationToken)
+        {
+            var tree = await document.GetSyntaxTreeAsync(cancellationToken);
+            return (await Diagnostics(document.Project)).Where(d => d.Location.SourceTree == tree);
+        }
+
+        public override Task<IEnumerable<Diagnostic>> GetProjectDiagnosticsAsync(Project project, CancellationToken cancellationToken)
+            => Task.FromResult<IEnumerable<Diagnostic>>([]);
     }
 
     /// <summary>The statement after the automatic fixes.</summary>

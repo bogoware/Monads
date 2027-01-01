@@ -28,6 +28,8 @@ public class RuleTests
     [InlineData("var x = Maybe.Some(LoadAsync(1)).Map(t => t.Id).Where(n => n > 0);")]
     [InlineData("var x = await Result.Try(() => LoadValueAsync(1));")]
     [InlineData("var x = stream.MapEach(s => LoadAsync(s));")]
+    [InlineData("await Maybe.Some(LoadAsync(1)).OnSome(async t => Log(await t));")]
+    [InlineData("var x = Maybe.Some(LoadAsync(1)).WithDefault(LoadAsync(2));")]
     public async Task Awaited_task_is_not_reported(string statement) => (await Rules(statement)).Should().BeEmpty();
 
     [Theory]
@@ -44,6 +46,12 @@ public class RuleTests
     [InlineData("var x = maybe.OnSome(SaveAsync);")]
     [InlineData("var x = maybe.OnSome(async s => await SaveAsync(s));")]
     [InlineData("new List<int>().ForEach(n => Save(n));")]
+    [InlineData("Task Handle(int n) => SaveAsync(n); await Handle(1);")]
+    [InlineData("Func<int, Task> f = n => { if (n > 0) return SaveAsync(n); return Task.CompletedTask; };")]
+    [InlineData("await Task.WhenAll(SaveAsync(1), SaveAsync(2));")]
+    [InlineData("Save().OnEither(() => Log(1));")]
+    [InlineData("new Service()?.Save(1);")]
+    [InlineData("new Service()?.Save(1).OnSuccess(n => Log(n));")]
     [InlineData("""this?.ToString(); "a"?.Length.ToString(); Save(1);""")]
     public async Task Ignored_Result_is_reported(string statement) => (await Rules(statement)).Should().Equal(IgnoredResultAnalyzer.ID);
 
@@ -59,6 +67,10 @@ public class RuleTests
     [InlineData("await SaveAsync().OnSuccess(n => Log(n)).OnFailure(e => Log(e)).ConfigureAwait(false);")]
     [InlineData("Save().OnEither(r => Log(r));")]
     [InlineData("result.OnSuccess(n => Log(n));")]
+    [InlineData("new Service()?.Save(1).OnFailure(e => Log(e));")]
+    [InlineData("new Service()?.Save(1).OnSuccess(n => Log(n)).OnFailure(e => Log(e));")]
+    [InlineData("var x = await Task.WhenAll(SaveAsync(1), SaveAsync(2));")]
+    [InlineData("Task<Result<int>> Handle(int n) => SaveAsync(n); _ = await Handle(1);")]
     [InlineData("Property.OnSuccess(n => Log(n));")]
     [InlineData("await resultTask.OnSuccess(n => Log(n));")]
     [InlineData("maybe.OnSome(s => Log(s));")]
@@ -88,6 +100,10 @@ public class RuleTests
     [InlineData("var x = result.Match(() => 1, () => 2);", "var x = result.Match(_ => 1, () => 2);")]
     [InlineData("var x = result.Match(async () => await LoadAsync(1), 2);", "var x = result.Match(async _ => await LoadAsync(1), 2);")]
     [InlineData("var x = maybeTask.Match(\"a\", () => \"b\");", "var x = maybeTask.Match(_ => \"a\", () => \"b\");")]
+    [InlineData("Func<int> f = One, g = One; int x = result.Match(f, g);", "Func<int> f = One, g = One; int x = result.Match(_ => f(), g);")]
+    [InlineData("int x = result.Match(One, () => 2);", "int x = result.Match(_ => One(), () => 2);")]
+    [InlineData("Result<int>? r = result; var x = r?.Value;", "Result<int>? r = result; var x = r?.GetValueOrThrow();")]
+    [InlineData("var x = new Snippet()?.Property.Error.Message;", "var x = new Snippet()?.Property.GetErrorOrThrow().Message;")]
     public async Task Old_name_is_fixed(string statement, string expected)
     {
         (await Code.Diagnostics(Code.Project(Code.WithStatement(statement)))).Should().Contain(d => d.Id == OldNameAnalyzer.ID);
@@ -100,7 +116,14 @@ public class RuleTests
     [InlineData("var x = maybe.Value?.Length;")]
     [InlineData("if (maybe.Value == null) Log(1);")]
     [InlineData("if (maybe.Value is { } s) Log(s);")]
-    public async Task Value_checked_for_null_is_reported_and_left_to_the_reader(string statement)
+    [InlineData("string? x = maybe.Value; if (x is null) Log(1);")]
+    [InlineData("Log(string.IsNullOrEmpty(maybe.Value));")]
+    [InlineData("switch (maybe.Value) { case null: Log(1); break; }")]
+    [InlineData("var x = (string?)maybe.Value;")]
+    [InlineData("Log(maybe.Value.IsEmpty());")]
+    [InlineData("var x = Maybe.Some(1).Value + 1;")]
+    [InlineData("var x = Maybe.Some(1).Value.ToString();")]
+    public async Task Value_of_a_Maybe_that_did_not_throw_is_reported_and_left_to_the_reader(string statement)
     {
         (await Code.Diagnostics(Code.Project(Code.WithStatement(statement)))).Should().ContainSingle().Which.Id.Should().Be(OldNameAnalyzer.ID);
         (await Code.FixStatement(statement)).Should().Be(statement);
@@ -111,9 +134,47 @@ public class RuleTests
     [InlineData("var x = new Dictionary<int, int>().First().Value;")]
     [InlineData("var x = maybes.Where(s => s.Length > 0);")]
     [InlineData("var x = new List<int>().Where(n => n > 0);")]
+    [InlineData("dynamic d = 1; var x = new Query().Where(d);")]
     [InlineData("var x = result.Match(n => n, 0);")]
     [InlineData("var x = resultTask.Map(n => n + 1);")]
     public async Task Other_names_are_not_reported(string statement) => (await Rules(statement)).Should().BeEmpty();
+
+    [Theory]
+    [InlineData("var x = results.WhereNot(n => result.Value < 10);", "var x = results.WhereNot(n => result.GetValueOrThrow() < 10);")]
+    [InlineData("var x = new Query().Where(s => s == result.Error.Message);", "var x = new Query().Where(s => s == result.GetErrorOrThrow().Message);")]
+    [InlineData("var x = \"abc\".Where(c => c == result.Error.Message[0]);", "var x = \"abc\".Where(c => c == result.GetErrorOrThrow().Message[0]);")]
+    public async Task Where_that_is_right_keeps_its_name(string statement, string expected)
+        => (await Code.FixStatement(statement)).Should().Be(expected);
+
+    [Theory]
+    [InlineData("var x = result.Match(await LoadAsync(1), 2);")]
+    public async Task Case_that_no_fix_can_write_is_reported_and_left_to_the_reader(string statement)
+    {
+        (await Code.Diagnostics(Code.Project(Code.WithStatement(statement)))).Should().ContainSingle().Which.Id.Should().Be(OldNameAnalyzer.ID);
+        (await Code.FixStatement(statement)).Should().Be(statement);
+    }
+
+    [Theory]
+    [InlineData("class E(string m) : Error { public override string Message => m; }", "class E(string m) : LogicError(m) { public override string Message => m; }")]
+    [InlineData("class E : Error { public override string Message { get; } public E(int n, string text) { Message = text; } }",
+        "class E : LogicError { public override string Message { get; } public E(int n, string text) : base(text) { Message = text; } }")]
+    [InlineData("class E(string message, Result<int> r) : LogicError(message + r.Error.Message);", "class E(string message, Result<int> r) : LogicError(message + r.GetErrorOrThrow().Message);")]
+    public async Task Error_class_is_fixed(string declaration, string expected)
+    {
+        var upgraded = await Code.Fix(Code.Project("using Bogoware.Monads; " + declaration));
+        (await upgraded.Documents.Single().GetTextAsync(TestContext.Current.CancellationToken)).ToString().Should().Be("using Bogoware.Monads; " + expected);
+        (await Code.Errors(upgraded)).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("class E : Error { public override string Message => \"Not found\"; }")]
+    [InlineData("class E(int id) : Error { public override string Message => $\"{id} not found\"; }")]
+    public async Task Error_class_without_a_message_to_pass_is_left_to_the_reader(string declaration)
+    {
+        var project = Code.Project("using Bogoware.Monads; " + declaration);
+        (await Code.Diagnostics(project)).Should().ContainSingle();
+        (await (await Code.Fix(project)).Documents.Single().GetTextAsync(TestContext.Current.CancellationToken)).ToString().Should().EndWith(declaration);
+    }
 
     [Theory]
     [InlineData("class MyError(string m) : Error { public override string Message => m; }", 1)]

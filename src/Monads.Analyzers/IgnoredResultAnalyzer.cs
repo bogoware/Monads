@@ -30,7 +30,7 @@ public sealed class IgnoredResultAnalyzer : DiagnosticAnalyzer
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterOperationAction(AnalyzeStatement, OperationKind.ExpressionStatement);
-        context.RegisterOperationAction(AnalyzeLambda, OperationKind.AnonymousFunction);
+        context.RegisterOperationAction(AnalyzeReturn, OperationKind.Return);
         context.RegisterOperationAction(AnalyzeMethodGroup, OperationKind.DelegateCreation);
     }
 
@@ -41,15 +41,13 @@ public sealed class IgnoredResultAnalyzer : DiagnosticAnalyzer
         Report(context, operation.Syntax, operation.Type);
     }
 
-    // OnSuccess(order => SaveAsync(order)) takes a function that returns a Task, and loses the Result inside it
-    private static void AnalyzeLambda(OperationAnalysisContext context)
+    // OnSuccess(order => SaveAsync(order)) takes a function that returns a Task, and loses the Result inside it. So does a
+    // method that returns a Task
+    private static void AnalyzeReturn(OperationAnalysisContext context)
     {
-        var lambda = (IAnonymousFunctionOperation)context.Operation;
-        if (lambda.Symbol.IsAsync || !IsPlainTask(lambda.Symbol.ReturnType)) return;
-
-        foreach (var returned in lambda.Body.Operations.OfType<IReturnOperation>())
-            if (returned.ReturnedValue is IConversionOperation { Operand: var value })
-                Report(context, value.Syntax, value.Type);
+        if (((IReturnOperation)context.Operation).ReturnedValue is IConversionOperation { IsImplicit: true, Operand: var value } conversion
+            && IsPlainTask(conversion.Type))
+            Report(context, value.Syntax, value.Type);
     }
 
     private static void AnalyzeMethodGroup(OperationAnalysisContext context)
@@ -64,7 +62,9 @@ public sealed class IgnoredResultAnalyzer : DiagnosticAnalyzer
 
     private static void Report(OperationAnalysisContext context, SyntaxNode syntax, ITypeSymbol? type)
     {
-        if (!type.Awaited.Awaited.IsResult) return;
+        // Task.WhenAll gives an array
+        var content = type.Awaited.Awaited;
+        if (!content.IsResult && !(content is IArrayTypeSymbol array && array.ElementType.IsResult)) return;
         var model = context.Operation.SemanticModel!;
         if (syntax is ExpressionSyntax expression && IsHandled(expression, model)) return;
 
@@ -86,21 +86,26 @@ public sealed class IgnoredResultAnalyzer : DiagnosticAnalyzer
                 case AwaitExpressionSyntax awaited:
                     expression = awaited.Expression;
                     continue;
-                case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access }:
-                    switch (access.Name.Identifier.Text)
+                case ConditionalAccessExpressionSyntax conditional:
+                    expression = conditional.WhenNotNull;
+                    continue;
+                case InvocationExpressionSyntax call when call.Expression.Member is var (name, receiver):
+                    var operation = model.GetSymbolInfo(call).Symbol as IMethodSymbol;
+                    switch (name.Identifier.Text)
                     {
                         case "ConfigureAwait":
                             break;
-                        case "OnFailure" or "OnEither" when model.GetSymbolInfo(expression).Symbol.IsFromLibrary:
+                        case "OnFailure" when operation.IsFromLibrary:
+                        case "OnEither" when operation.IsFromLibrary && TakesTheResult(operation!):
                             return true;
-                        case "OnSuccess" when model.GetSymbolInfo(expression).Symbol.IsFromLibrary:
+                        case "OnSuccess" or "OnEither" when operation.IsFromLibrary:
                             hasSideEffect = true;
                             break;
                         default:
                             return false;
                     }
 
-                    expression = access.Expression;
+                    expression = receiver;
                     continue;
                 default:
                     return hasSideEffect && model.GetSymbolInfo(expression).Symbol
@@ -108,4 +113,8 @@ public sealed class IgnoredResultAnalyzer : DiagnosticAnalyzer
             }
         }
     }
+
+    // OnEither(() => ...) does not know which case it is
+    private static bool TakesTheResult(IMethodSymbol operation)
+        => (operation.Parameters.LastOrDefault()?.Type as INamedTypeSymbol)?.DelegateInvokeMethod?.Parameters.Length > 0;
 }

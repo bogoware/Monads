@@ -46,11 +46,11 @@ To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/M
 ### Performance
 Measured against 11.5.2 on .NET 10, with the project in `benchmarks/`:
 - `SelectValues` on 100 elements takes a seventh of the time, and 112 bytes instead of 6,496 (`Maybe`) or 9,696 (`Result`); `Where`, `MapEach` and `SelectValues` in a row take a quarter of the time and a fifth of the memory
-- `Map` with an asynchronous function on a task takes half the time and half the memory
-- Comparing two `Maybe<int>` takes a sixth of the time and allocates nothing; it used to allocate 24 bytes. The same goes for every value type
+- `Map` with an asynchronous function takes half the time and half the memory on a task that is already completed
+- Comparing two `Maybe<int>` takes a sixth of the time and allocates nothing; it used to allocate 24 bytes. The same goes for every value type that implements `IEquatable<T>`
 - `AggregateResults` takes two thirds of the time and a third of the memory on 100 successes
 - `Result<T>` of a reference type takes 16 bytes instead of 24
-- `Bind` with an asynchronous function on a `None` allocates no task
+- `Bind` with an asynchronous function, called on a `None`, allocates no task
 
 ### Removed
 - **Breaking:** `Result<T>.Value` and `Result<T>.Error`, which threw in the wrong case without saying so in their name. Use `switch`, `Match` or `GetValue`, or `GetValueOrThrow()` and `GetErrorOrThrow()`

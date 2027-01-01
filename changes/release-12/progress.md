@@ -53,4 +53,14 @@
   the libraries of the editor that it needs.
 - `BMON002` also reports a `Result` lost by a function that should return a plain `Task`, as in `OnSuccess(o => SaveAsync(o))`,
   and leaves alone a chain that ends with side effects, if one of them is for the failure or it starts from a variable.
-- `BMON003` has no automatic fix for `maybe.Value` beside a check for `null`: `GetValueOrThrow()` would throw there.
+- `BMON003` fixes `maybe.Value` only where a `null` threw too, as in `maybe.Value.Length`: anywhere else 11 gave a `null` on
+  a `None`, and `GetValueOrThrow()` would throw.
+- Review of increment 3: no critical finding, four serious ones, closed: `MatchEach` on a stream with two asynchronous
+  functions, `MatchEach` with a bare `null` (ambiguous, now in the upgrade guide), and two claims of the changelog that were
+  too wide. Minor ones closed: the hash of a success, `AggregateResults` that reserved a list for a failure, weak tests, and
+  `Match` and `switch` measured apart. Left: a library that copies private fields turns a success into a failure, because
+  the mark is one object.
+- Review of increment 4: three critical findings, all in the automatic fix, which compiled and did something else (`Match`
+  with a function in a variable, an old name inside the arguments of a base class, `maybe.Value` checked for `null`
+  elsewhere). Closed with the seven serious ones; the tests now run the real "fix all". Left: `{ Value: var v }` in a pattern
+  is not reported by `BMON003`, the compiler reports it.
