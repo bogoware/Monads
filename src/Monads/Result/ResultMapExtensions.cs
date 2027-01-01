@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace Bogoware.Monads;
 
-public static class ResultMapExtensions
+public static partial class ResultMapExtensions
 {
     /*
 	[MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -27,6 +27,7 @@ public static class ResultMapExtensions
         => (await result).Map(functor);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(1)]
     public static async Task<Result<TNewValue>> Map<TValue, TNewValue>(
         this Task<Result<TValue>> result, Func<Task<TNewValue>> functor)
         => await (await result).Map(functor);
@@ -37,6 +38,7 @@ public static class ResultMapExtensions
         => (await result).Map(functor);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(1)]
     public static async Task<Result<TNewValue>> Map<TValue, TNewValue>(
         this Task<Result<TValue>> result,
         Func<TValue, Task<TNewValue>> functor)
@@ -48,6 +50,7 @@ public static class ResultMapExtensions
         => (await resultTask).Map(functor);
 
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map(System.Action)"/>
+    [OverloadResolutionPriority(1)]
     public static async Task<Result<Unit>> Map<TValue>(this Task<Result<TValue>> resultTask, Func<Task> functor)
         => await (await resultTask).Map(functor);
 
@@ -63,6 +66,7 @@ public static class ResultMapExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(1)]
     public static async Task<Result<Unit>> Map<TValue>(
         this Task<Result<TValue>> resultTask,
         Func<TValue, Task> functor)

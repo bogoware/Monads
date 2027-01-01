@@ -17,7 +17,9 @@ compile and behave differently. This page lists both.
 2. Update the package, and correct what stops compiling with the help of [Changes that stop the build](#changes-that-stop-the-build).
 3. Run your tests.
 
-The supported frameworks are the same as in version 11, and you do not need a newer C#.
+The supported frameworks are the same as in version 11. You need the default C# of your framework, or a later one: if a
+project on .NET 9 or later sets `LangVersion` to 12 or less, remove that line, or `Map` and `Execute` with an `async`
+lambda do not compile (`CS0121`).
 
 ## Changes the compiler does not report
 
@@ -136,6 +138,21 @@ LINQ and the library both have a `Where` for a sequence of `Maybe<int>`. If the 
 ages.Where((int age) => true);                        // on the values
 ages.Where((Maybe<int> age) => age == Maybe.Some(1)); // on the Maybes
 ```
+
+### Functions that return a `ValueTask`
+
+`Map` and `Execute` of `Result` did not await a `ValueTask`, and its exceptions were lost. On .NET 9 and later they do, so
+the result is a `Task` to await:
+
+```csharp
+Result<ValueTask<int>> before = result.Map(x => LoadAsync(x)); // 11
+Result<int> after = await result.Map(x => LoadAsync(x));       // 12
+```
+
+The compiler reports the old type where you declared it, but not a call whose result you ignore, such as
+`result.Execute(() => SaveAsync());`: **look for** those, and add `await`.
+
+On .NET 8 nothing changes. Write `async x => await LoadAsync(x)`, which is awaited on every framework.
 
 ### Calls that name the extension class
 

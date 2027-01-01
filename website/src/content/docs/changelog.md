@@ -20,6 +20,7 @@ To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/M
 - `Maybe<T>` supports value types in every operation: `Maybe.Some("hello").Map(s => s.Length)` is a `Maybe<int>`
 - `Maybe.From`, `Maybe.Some`, `Map`, `MapEach` and `ToMaybe` turn a nullable value type into a `Maybe` of its value: an `int?` gives a `Maybe<int>`
 - `Map` with an action on `Maybe<T>`, and with an action that takes no value on `Result<T>`, which give a `Unit`
+- `Map` and `Execute` of `Result`, and of a `Task<Result<T>>`, await a function that returns a `ValueTask`, on .NET 9 and later
 - `SomeIf` and `SomeUnless`, which lift a value to a `Maybe` under a condition
 
 ### Changed
@@ -27,6 +28,7 @@ To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/M
 - **Breaking:** two `LogicError`s are equal only if they have the same type
 - **Breaking:** on `Task<Result<T>>`, the overloads of `Map` that changed the error are now `MapError`, and the one of `RecoverWith` that took a predicate is now `Ensure`
 - **Breaking:** `ToMaybe` is in the class `MaybeConditionExtensions`, and the `Map` of `Maybe<T>` and `Task<Maybe<T>>` in `MaybeMapExtensions` and `MaybeMapAsyncExtensions`; this only concerns the calls that name the class
+- **Breaking:** on .NET 9 and later the library needs C# 13, the default there: with an older `LangVersion`, `Map` and `Execute` with an `async` lambda are ambiguous
 
 ### Removed
 - **Breaking:** `Maybe<T>.Value`, which returned `null` on a `None`. Use `Match`, `Map`, `IfSome` or `GetValue`, or `GetValueOrThrow()`, which throws

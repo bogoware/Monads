@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 
 namespace Bogoware.Monads;
 
-public static class ResultExecuteExtensions
+public static partial class ResultExecuteExtensions
 {
     #region Functional Closure Extensions
 
@@ -50,6 +50,7 @@ public static class ResultExecuteExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(1)]
     public static async Task<Result<TValue>> Execute<TValue>(
         this Result<TValue> result, Func<Task> action)
     {
@@ -66,6 +67,7 @@ public static class ResultExecuteExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(1)]
     public static async Task<Result<TValue>> Execute<TValue>(
         this Result<TValue> result, Func<Result<TValue>, Task> action)
     {
@@ -123,6 +125,7 @@ public static class ResultExecuteExtensions
         => (await result).Execute(action);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(1)]
     public static async Task<Result<TValue>> Execute<TValue>(
         this Task<Result<TValue>> result, Func<Task> action)
         => await (await result).Execute(action);
@@ -137,6 +140,7 @@ public static class ResultExecuteExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(1)]
     public static async Task<Result<TValue>> Execute<TValue>(
         this Task<Result<TValue>> resultTask, Func<Result<TValue>, Task> action)
     {

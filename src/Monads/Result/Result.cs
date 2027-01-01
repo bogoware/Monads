@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace Bogoware.Monads;
 
-public static class Result
+public static partial class Result
 {
     public static Result<Unit> Unit { get; } = new(Monads.Unit.Instance);
 
@@ -103,6 +103,7 @@ public static class Result
     ///	Wraps the execution of the given <paramref name="action"/> in a <see cref="Result{TValue}"/>
     /// catching any thrown exception and returning it as an <see cref="RuntimeError"/> .
     /// </summary>
+    [OverloadResolutionPriority(1)]
     public static async Task<Result<Unit>> Execute(Func<Task> action)
     {
         RuntimeError? error = null;
@@ -142,6 +143,7 @@ public static class Result
     /// Wraps the execution of the given <paramref name="function"/> in a <see cref="Result{TValue}"/>
     /// catching any thrown exception and returning it as an <see cref="RuntimeError"/> .
     /// </summary>
+    [OverloadResolutionPriority(1)]
     public static async Task<Result<TValue>> Execute<TValue>(Func<Task<TValue>> function)
     {
         RuntimeError? error = null;
@@ -163,7 +165,7 @@ public static class Result
 /// Represents the result of an operation that may fail.
 /// </summary>
 /// <typeparam name="TValue"></typeparam>
-public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValue>>, IEnumerable<TValue>
+public readonly partial struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValue>>, IEnumerable<TValue>
 {
     private readonly TValue? _value;
     private readonly Error? _error;
@@ -252,6 +254,7 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
         => IsSuccess ? functor() : FailureError;
 
     /// <inheritdoc cref="Map{TNewValue}(System.Func{TNewValue})"/>
+    [OverloadResolutionPriority(1)]
     public async Task<Result<TNewValue>> Map<TNewValue>(Func<Task<TNewValue>> functor)
         => IsSuccess ? await functor() : FailureError;
 
@@ -262,6 +265,7 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
         => IsSuccess ? functor(_value!) : FailureError;
 
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map``1(System.Func{`0,``0})"/>
+    [OverloadResolutionPriority(1)]
     public async Task<Result<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue>> functor)
         => IsSuccess ? await functor(_value!) : FailureError;
 
@@ -276,6 +280,7 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
     }
 
     /// <inheritdoc cref="Map(Action)"/>
+    [OverloadResolutionPriority(1)]
     public async Task<Result<Unit>> Map(Func<Task> functor)
     {
         if (IsFailure) return new Result<Unit>(FailureError);
@@ -292,6 +297,7 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
     }
 
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map``1(System.Func{`0,``0})"/>
+    [OverloadResolutionPriority(1)]
     public async Task<Result<Unit>> Map(Func<TValue, Task> functor)
     {
         if (IsFailure) return new Result<Unit>(FailureError);

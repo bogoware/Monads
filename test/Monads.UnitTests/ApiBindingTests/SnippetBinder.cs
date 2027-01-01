@@ -50,6 +50,9 @@ internal static class SnippetBinder
             static Task<Error> MakeErrorAsync() => Task.FromResult(MakeError());
             static Task<string> Load(string s) => Task.FromResult(s);
             static ValueTask<string> LoadWithToken(string s, CancellationToken token) => new(s);
+            static ValueTask<int> Twice(int i) => new(i * 2);
+            static ValueTask Save(int i) => default;
+            static ValueTask SaveResult(Result<int> r) => default;
             static LogicError NewError() => new("error");
 
             static void Run()

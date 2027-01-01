@@ -4,11 +4,18 @@ namespace Bogoware.Monads.UnitTests.ApiBindingTests;
 
 /// <summary>
 /// Pins what the calls of a user bind to: a wrong overload compiles and gives a wrong result with no error.
-/// Every call is checked with C# 12, the default of .NET 8, and with the latest C#.
+/// Every call is checked with the default C# of the running framework, and with the latest C#.
 /// </summary>
 public class ApiBindingTests
 {
     private const string AMBIGUOUS = "CS0121";
+
+    private static readonly LanguageVersion _defaultLanguageVersion = Environment.Version.Major switch
+    {
+        8 => LanguageVersion.CSharp12,
+        9 => LanguageVersion.CSharp13,
+        _ => LanguageVersion.Latest
+    };
 
     [Theory]
     // LINQ on ordinary sequences is left alone
@@ -149,6 +156,49 @@ public class ApiBindingTests
     public void Old_name_of_MapError_is_refused(string call) => ShouldBind(call, "CS0619");
 
     [Theory]
+    [InlineData("result.Map(x => Twice(x))", "Task<Result<int>>")]
+    [InlineData("result.Map(Twice)", "Task<Result<int>>")]
+    [InlineData("result.Map(() => Twice(1))", "Task<Result<int>>")]
+    [InlineData("result.Map(x => Save(x))", "Task<Result<Unit>>")]
+    [InlineData("result.Map(Save)", "Task<Result<Unit>>")]
+    [InlineData("result.Map(() => Save(1))", "Task<Result<Unit>>")]
+    [InlineData("resultTask.Map(x => Twice(x))", "Task<Result<int>>")]
+    [InlineData("resultTask.Map(() => Twice(1))", "Task<Result<int>>")]
+    [InlineData("resultTask.Map(x => Save(x))", "Task<Result<Unit>>")]
+    [InlineData("resultTask.Map(() => Save(1))", "Task<Result<Unit>>")]
+    [InlineData("Result.Execute(() => Twice(1))", "Task<Result<int>>")]
+    [InlineData("Result.Execute(() => Save(1))", "Task<Result<Unit>>")]
+    [InlineData("result.Execute(() => Save(1))", "Task<Result<int>>")]
+    [InlineData("result.Execute(r => SaveResult(r))", "Task<Result<int>>")]
+    public void Function_that_returns_a_ValueTask_is_awaited_from_NET_9(string call, string type)
+    {
+        // C# 12 cannot tell Task from ValueTask in an async lambda, so .NET 8 has no such overloads
+        if (Environment.Version.Major >= 9) ShouldBind(call, type);
+    }
+
+    [Theory]
+    [InlineData("result.Map(x => Task.FromResult(x))", "Task<Result<int>>")]
+    [InlineData("result.Map(async x => { await Task.Yield(); })", "Task<Result<Unit>>")]
+    [InlineData("result.Map(async x => await Twice(x))", "Task<Result<int>>")]
+    [InlineData("result.Map<string>(x => x.ToString())", "Result<string>")]
+    [InlineData("result.Map<string>(async x => { await Task.Yield(); return x.ToString(); })", "Task<Result<string>>")]
+    [InlineData("resultTask.Map(async x => { await Task.Yield(); return x; })", "Task<Result<int>>")]
+    [InlineData("resultTask.Map(async x => { await Task.Yield(); })", "Task<Result<Unit>>")]
+    [InlineData("Result.Execute(() => 5)", "Result<int>")]
+    [InlineData("Result.Execute(() => { })", "Result<Unit>")]
+    [InlineData("Result.Execute(() => Task.FromResult(5))", "Task<Result<int>>")]
+    [InlineData("Result.Execute(async () => { await Task.Yield(); })", "Task<Result<Unit>>")]
+    [InlineData("Result.Execute(async () => { await Task.Yield(); return 5; })", "Task<Result<int>>")]
+    [InlineData("result.Execute(() => { })", "Result<int>")]
+    [InlineData("result.Execute(r => { })", "Result<int>")]
+    [InlineData("result.Execute(async () => { await Task.Yield(); })", "Task<Result<int>>")]
+    [InlineData("result.Execute(async r => { await Task.Yield(); })", "Task<Result<int>>")]
+    [InlineData("resultTask.Execute(() => { })", "Task<Result<int>>")]
+    [InlineData("resultTask.Execute(async () => { await Task.Yield(); })", "Task<Result<int>>")]
+    [InlineData("resultTask.Execute(async r => { await Task.Yield(); })", "Task<Result<int>>")]
+    public void Overloads_for_ValueTask_take_no_other_call(string call, string type) => ShouldBind(call, type);
+
+    [Theory]
     [InlineData("stream.MapEach(Load)")]
     [InlineData("stream.MapEach(s => Load(s))")]
     [InlineData("stream.MapEach(LoadWithToken)")]
@@ -161,7 +211,7 @@ public class ApiBindingTests
 
     private static void ShouldBind(string call, string expected)
     {
-        SnippetBinder.Bind(call, LanguageVersion.CSharp12).Should().Be(expected, "of {0} in C# 12", call);
+        SnippetBinder.Bind(call, _defaultLanguageVersion).Should().Be(expected, "of {0} in the default C#", call);
         SnippetBinder.Bind(call, LanguageVersion.Latest).Should().Be(expected, "of {0} in the latest C#", call);
     }
 }
