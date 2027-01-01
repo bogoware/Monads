@@ -42,6 +42,9 @@ fi
 
 echo "Found DLL: $DLL_FILE"
 
+# The methods of C# extension blocks have their documentation elsewhere: bring it where xmldoc2md reads it
+node "$SCRIPT_DIR/resolve-extension-docs.js" "$XML_FILE"
+
 # Create output directory
 mkdir -p "$DOCS_API_DIR"
 
