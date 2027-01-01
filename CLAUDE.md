@@ -38,6 +38,13 @@ cd website && pnpm dev                      # Dev server on :4321
 - Feature branches: `feature/*`, `fix/*`
 - Docs deploy: GitHub Actions on push to `rel/prod`
 
+## Git / PR Working Policy
+
+- Worktree usage: enabled
+- Worktree location: sibling (`../Monads-worktrees/<branch-name>/`)
+- Base branch: `rel/prod`
+- Recorded on: 2027-01-01
+
 ## Design Spec & Plans
 
 - Spec: `design/specs/2026-03-20-astro-starlight-migration-design.md`
