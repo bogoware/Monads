@@ -25,6 +25,7 @@
 | 5.4 | done | 168bb59 | 29 pages from the .NET 10 build; those of the 11 types that are gone are deleted |
 | 5.5 | done | 395eb5e | a member taken out of the record gives an error; 86 accepted differences from 11.5.2 |
 | 5.6 | done | 395eb5e | static and browser checks pass; the script of the documentation rules has no finding |
+| review | done | bb79ead | findings corrected; 1,534 tests pass in Release and Debug, site and browser checks pass, GitHub build green |
 
 ## Choices
 - The LINQ operators on a value came with 1.5 instead of increment 2: without them the types could not stop being
