@@ -23,6 +23,7 @@ _A functional programming library for C# providing `Result<T>` and `Maybe<T>` mo
   - [Converting to Result&lt;T&gt;](#converting-maybet-to-resultt)
 - [Working with Collections](#working-with-collections)
   - [IEnumerable&lt;Maybe&lt;T&gt;&gt; Extensions](#manipulating-ienumerablemaybet)
+  - [IAsyncEnumerable&lt;Maybe&lt;T&gt;&gt; Extensions](#manipulating-iasyncenumerablemaybet)
   - [IEnumerable&lt;Result&lt;T&gt;&gt; Extensions](#manipulating-ienumerableresultt)
 - [Error Types and Management](#error-types-and-management)
   - [Built-in Error Types](#built-in-error-types)
@@ -506,10 +507,47 @@ var shortNames = names.Where(n => n.Length <= 3); // Maybe<string>[] with Some("
 // WhereNot: Filter Some values with negated predicate
 var longNames = names.WhereNot(n => n.Length <= 3); // Maybe<string>[] with Some("Alice"), Some("Charlie")
 
-// Predicate methods (requires reference types)
+// Predicate methods
 var allHaveValues = names.AllSome(); // false (contains None)
 var allEmpty = names.AllNone(); // false (contains Some values)
 ```
+
+### Manipulating `IAsyncEnumerable<Maybe<T>>`
+
+The operations above work on an asynchronous stream too. They are lazy and read an element at a time.
+
+```csharp
+static async Task PrintTitles(IAsyncEnumerable<Maybe<Book>> books, CancellationToken cancellationToken)
+{
+    var titles = books
+        .Where(book => book.Title.Length > 0)
+        .MapEach(book => book.Title.ToUpper())
+        .SelectValues();
+
+    await foreach (var title in titles.WithCancellation(cancellationToken))
+        Console.WriteLine(title);
+}
+```
+
+`MapEach`, `BindEach`, `MatchEach`, `Where` and `WhereNot` also accept an asynchronous function: one of the value that
+returns a `Task`, or one of the value and the token of the enumeration that returns a `ValueTask`. Write an `async`
+lambda around a method of any other shape:
+
+```csharp
+var prices = books.MapEach(async book => await GetPriceAsync(book));
+var reviews = books.MapEach(async (book, token) => await GetReviewAsync(book, token));
+```
+
+Give the cancellation token once, at the end of the chain, with `WithCancellation`. The predicates read the stream, so
+they take it as an argument, and they stop at the element that decides:
+
+```csharp
+var complete = await books.AllSome(cancellationToken);
+```
+
+> **Ambiguous filters**: LINQ has a `Where` too, on `IEnumerable<T>` and, from .NET 10, on `IAsyncEnumerable<T>`. If a
+> lambda is valid both for the value and for the `Maybe<T>`, as `_ => true` is, the compiler reports an ambiguous call.
+> Write the type of the value to choose: `names.Where((string _) => true)`.
 
 ### Manipulating `IEnumerable<Result<T>>`
 
@@ -885,8 +923,9 @@ chaining operations in a functional manner.
 This becomes particularly useful when dealing with operations that can optionally return a value,
 such as querying a database.
 
-The implicit conversion from `Nullable<T>` to `Maybe<T>` allows for lifting `Nullable<T>` values to `Maybe<T>`
-values and utilizing `Maybe<T>` methods for chaining operations.
+`Maybe.From` lifts a nullable value to a `Maybe<T>`, where `null` becomes `None`, so that the methods of `Maybe<T>` can
+chain operations on it. A nullable value type loses its `?`: an `int?` gives a `Maybe<int>`. Reference types also have
+an implicit conversion; an `int?` needs `Maybe.From`, because a cast to `Maybe<int>` throws if it is `null`.
 
 > **Practical rule**: Use `Nullable<T>` to model class attributes and `Maybe<T>` to model return values and
 > method parameters.
@@ -904,7 +943,12 @@ var upper = maybe.Map(s => s.ToUpper()); // Maybe<string> with "HELLO"
 
 var none = Maybe.None<string>();
 var result = none.Map(s => s.ToUpper()); // Still None
+
+var length = maybe.Map(s => s.Length); // Maybe<int> with 5
 ```
+
+A function that returns `null` gives `None`, for a nullable value type too: `Func<string, int?>` gives a `Maybe<int>`.
+An action gives a `Maybe<Unit>`.
 
 ##### Bind
 Chains operations that return `Maybe<T>`:
@@ -937,14 +981,15 @@ var value = maybe.GetValue("default"); // Returns "default"
 var value2 = maybe.GetValue(() => GetDefaultValue()); // Lazy evaluation
 ```
 
+`Value` and `GetValueOrThrow()` throw a `MaybeNoneException` on a `None`.
+
 ##### OfType
-Safe type casting (note: both types must be reference types due to class constraints):
+Safe type casting, to a derived type, a base type or an interface of the value:
 
 ```csharp
 Maybe<object> maybe = Maybe.Some("hello" as object);
 var stringMaybe = maybe.OfType<string>(); // Maybe<string> with "hello"
-
-// Note: OfType has type constraints that limit its use with value types
+var number = maybe.OfType<int>(); // Maybe<int> as None
 ```
 
 ##### Side Effects: IfSome and IfNone
@@ -964,20 +1009,20 @@ var maybe = Maybe.Some(42);
 maybe.Execute(m => Console.WriteLine($"Maybe contains: {m.IsSome}"));
 ```
 
-##### Predicates and Filtering (class types only)
+##### Predicates and Conditions
 
 ```csharp
 var maybe = Maybe.Some("42");
 
-// Check conditions (Satisfy works with class types)
+// Check a condition
 var isNumeric = maybe.Satisfy(x => int.TryParse(x, out _)); // Returns true
 
-// Filter with Where (works on nullable value types)
-var evenNumber = (42 as int?).Where(x => x % 2 == 0); // Maybe<int> with 42
-var oddNumber = (42 as int?).Where(x => x % 2 == 1); // Maybe<int> as None
+// SomeIf: lift a value that satisfies the predicate
+var evenNumber = 42.SomeIf(x => x % 2 == 0); // Maybe<int> with 42
+var oddNumber = (42 as int?).SomeIf(x => x % 2 == 1); // Maybe<int> as None
 
-// WhereNot (inverse filter)
-var notEven = (42 as int?).WhereNot(x => x % 2 == 0); // Maybe<int> as None
+// SomeUnless: lift a value that does not satisfy the predicate
+var notEmpty = "hello".SomeUnless(string.IsNullOrWhiteSpace); // Maybe<string> with "hello"
 ```
 
 ##### WithDefault

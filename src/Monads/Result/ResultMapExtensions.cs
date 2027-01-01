@@ -43,6 +43,14 @@ public static class ResultMapExtensions
         => await (await result).Map(functor);
 
 
+    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map(System.Action)"/>
+    public static async Task<Result<Unit>> Map<TValue>(this Task<Result<TValue>> resultTask, Action functor)
+        => (await resultTask).Map(functor);
+
+    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map(System.Action)"/>
+    public static async Task<Result<Unit>> Map<TValue>(this Task<Result<TValue>> resultTask, Func<Task> functor)
+        => await (await resultTask).Map(functor);
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static async Task<Result<Unit>> Map<TValue>(
         this Task<Result<TValue>> resultTask,

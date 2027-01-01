@@ -22,34 +22,52 @@ public class MaybeExtensionsTests
     }
 
     [Fact]
-    public void Where_satisfied_produces_a_Some()
+    public void SomeIf_satisfied_produces_a_Some()
     {
         var value = new Value(0);
-        var outcome = value.Where(v => v.Val == 0);
+        var outcome = value.SomeIf(v => v.Val == 0);
         outcome.Equals(Maybe.Some(new Value(0))).Should().BeTrue();
     }
 
     [Fact]
-    public void Where_notSatisfied_produces_a_None()
+    public void SomeIf_notSatisfied_produces_a_None()
     {
         var value = new Value(0);
-        var outcome = value.Where(v => v.Val == 1);
+        var outcome = value.SomeIf(v => v.Val == 1);
         outcome.Equals(Maybe.None<Value>()).Should().BeTrue();
     }
 
     [Fact]
-    public void WhereNot_satisfied_produces_a_Some()
+    public void SomeUnless_satisfied_produces_a_Some()
     {
         var value = new Value(0);
-        var outcome = value.WhereNot(v => v.Val == 1);
+        var outcome = value.SomeUnless(v => v.Val == 1);
         outcome.Equals(Maybe.Some(new Value(0))).Should().BeTrue();
     }
 
     [Fact]
-    public void WhereNot_notSatisfied_produces_a_None()
+    public void SomeUnless_notSatisfied_produces_a_None()
     {
         var value = new Value(0);
-        var outcome = value.WhereNot(v => v.Val == 0);
+        var outcome = value.SomeUnless(v => v.Val == 0);
         outcome.Equals(Maybe.None<Value>()).Should().BeTrue();
     }
+
+    [Fact]
+    public void ToMaybe_reads_the_sequence_once()
+    {
+        var reads = 0;
+        IEnumerable<Value> Source()
+        {
+            reads++;
+            yield return new(reads);
+        }
+
+        Source().ToMaybe().Should().Equal(new Value(1));
+        reads.Should().Be(1);
+    }
+
+    [Fact]
+    public void ToMaybe_of_a_sequence_that_starts_with_null_is_None()
+        => new Value[] { null!, new(1) }.ToMaybe().IsNone.Should().BeTrue();
 }

@@ -20,4 +20,16 @@ public class LogicErrorTests
         var error = new LogicError("Hello World");
         error.ToString().Should().Be("""LogicError: "Hello World".""");
     }
+
+    [Fact]
+    public void Errors_of_different_types_are_different()
+    {
+        LogicError error = new("error");
+        LogicError derived = new MaybeNoneError("error");
+
+        error.Equals(derived).Should().BeFalse();
+        derived.Equals(error).Should().BeFalse();
+        (error == derived).Should().BeFalse();
+        derived.Equals(new MaybeNoneError("error")).Should().BeTrue();
+    }
 }

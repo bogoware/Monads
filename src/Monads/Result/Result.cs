@@ -265,6 +265,24 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
     public async Task<Result<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue>> functor)
         => IsSuccess ? await functor(_value!) : FailureError;
 
+    /// <summary>
+    /// In case of success runs the <paramref name="functor"/>.
+    /// </summary>
+    public Result<Unit> Map(Action functor)
+    {
+        if (IsFailure) return FailureError;
+        functor();
+        return Result.Unit;
+    }
+
+    /// <inheritdoc cref="Map(Action)"/>
+    public async Task<Result<Unit>> Map(Func<Task> functor)
+    {
+        if (IsFailure) return new Result<Unit>(FailureError);
+        await functor();
+        return Result.Unit;
+    }
+
     /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map``1(System.Func{`0,``0})"/>
     public Result<Unit> Map(Action<TValue> functor)
     {
@@ -441,7 +459,8 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
     }
 
     public bool Equals(Result<TValue> other)
-        => EqualityComparer<TValue?>.Default.Equals(_value, other._value)
+        => IsSuccess == other.IsSuccess
+           && EqualityComparer<TValue?>.Default.Equals(_value, other._value)
            && EqualityComparer<Error?>.Default.Equals(_error, other._error);
 
     public IEnumerator<TValue> GetEnumerator()
@@ -451,7 +470,7 @@ public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValu
 
     public override bool Equals(object? obj) => obj is Result<TValue> other && Equals(other);
 
-    public override int GetHashCode() => HashCode.Combine(_value, _error);
+    public override int GetHashCode() => HashCode.Combine(IsSuccess, _value, _error);
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     public static bool operator ==(Result<TValue> left, Result<TValue> right) => left.Equals(right);

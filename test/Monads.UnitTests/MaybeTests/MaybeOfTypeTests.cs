@@ -30,4 +30,16 @@ public class MaybeOfTypeTests
 
         value2.IsNone.Should().BeTrue();
     }
+
+    [Fact]
+    public void Upcast_produces_Some()
+        => Maybe.Some(new Derived()).OfType<Base>().IsSome.Should().BeTrue();
+
+    [Fact]
+    public void Implemented_interface_produces_Some()
+        => Maybe.Some("a").OfType<IComparable>().IsSome.Should().BeTrue();
+
+    [Fact]
+    public void None_produces_None()
+        => Maybe.None<Derived>().OfType<Base>().IsNone.Should().BeTrue();
 }

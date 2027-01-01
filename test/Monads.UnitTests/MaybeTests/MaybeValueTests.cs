@@ -12,20 +12,15 @@ public class MaybeValueTests
     }
     
     [Fact]
-    public void None_returns_null()
-    {
-        var none = Maybe.None<Value>();
-        var value = none.Value;
+    public void None_throws()
+        => Maybe.None<Value>().Invoking(m => m.Value).Should().Throw<MaybeNoneException>();
 
-        value.Should().BeNull();
-    }
-    
     [Fact]
-    public void None_returns_default()
-    {
-        var none = Maybe.None<Guid>();
-        var value = none.Value;
+    public void None_of_a_value_type_throws()
+        => Maybe.None<Guid>().Invoking(m => m.Value).Should().Throw<MaybeNoneException>();
 
-        value.Should().Be(default(Guid));
-    }
+    [Fact]
+    public void Exception_says_that_the_Maybe_is_None()
+        => Maybe.None<Value>().Invoking(m => m.GetValueOrThrow()).Should().Throw<MaybeNoneException>()
+            .WithMessage("The Maybe is None");
 }

@@ -7,28 +7,6 @@ namespace Bogoware.Monads;
 
 public static class ResultRecoverWithExtensions
 {
-    #region Functional Closure Extensions
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Result<TValue> RecoverWith<TValue, TError>(
-        this Result<TValue> result, TValue newValue)
-        where TError : Error
-        => result.IsSuccess ? result : new(newValue);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Result<TValue> RecoverWith<TValue, TError>(
-        this Result<TValue> result, Func<TValue> functor)
-        where TError : Error
-        => result.IsSuccess ? result : new(functor());
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static async Task<Result<TValue>> RecoverWith<TValue, TError>(
-        this Result<TValue> result, Func<Task<TValue>> functor)
-        where TError : Error
-        => result.IsSuccess ? result : new(await functor());
-
-    #endregion Functional Closure Extensions
-
     #region Left Async Extensions
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -15,7 +15,7 @@ public static class MaybeEnumerableExtensions
 
     /// <inheritdoc cref="AllSome"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AllSome<TValue>(this IEnumerable<Maybe<TValue>> maybes) where TValue : class
+    public static bool AllSome<TValue>(this IEnumerable<Maybe<TValue>> maybes)
         => maybes.All(m => m.IsSome);
 
     /// <summary>
@@ -27,7 +27,7 @@ public static class MaybeEnumerableExtensions
 
     /// <inheritdoc cref="AllNone"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AllNone<TValue>(this IEnumerable<Maybe<TValue>> maybes) where TValue : class
+    public static bool AllNone<TValue>(this IEnumerable<Maybe<TValue>> maybes)
         => maybes.All(m => m.IsNone);
 
     /// <summary>
@@ -39,7 +39,7 @@ public static class MaybeEnumerableExtensions
 
     /// <inheritdoc cref="AnySome"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AnySome<TValue>(this IEnumerable<Maybe<TValue>> maybes) where TValue : class
+    public static bool AnySome<TValue>(this IEnumerable<Maybe<TValue>> maybes)
         => maybes.Any(m => m.IsSome);
 
     /// <summary>
@@ -51,7 +51,7 @@ public static class MaybeEnumerableExtensions
 
     /// <inheritdoc cref="AnyNone"/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool AnyNone<TValue>(this IEnumerable<Maybe<TValue>> maybes) where TValue : class => maybes.Any(m => m.IsNone);
+    public static bool AnyNone<TValue>(this IEnumerable<Maybe<TValue>> maybes) => maybes.Any(m => m.IsNone);
 
     /// <summary>
     /// Extract values from <see cref="Maybe{T}"/>s.
@@ -59,7 +59,6 @@ public static class MaybeEnumerableExtensions
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<TValue> SelectValues<TValue>(this IEnumerable<Maybe<TValue>> maybes)
-        where TValue : class
         => maybes.SelectMany(m => m);
 
     /// <summary>
@@ -68,8 +67,6 @@ public static class MaybeEnumerableExtensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<Maybe<TNewValue>> BindEach<TValue, TNewValue>(
         this IEnumerable<Maybe<TValue>> maybes, Func<TValue, Maybe<TNewValue>> functor)
-        where TValue : class
-        where TNewValue : class
         => maybes.Select(m => m.Bind(functor));
 
     /// <summary>
@@ -77,9 +74,13 @@ public static class MaybeEnumerableExtensions
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(
-        this IEnumerable<Maybe<TValue>> maybes, Func<TValue, TNewValue> functor)
-        where TValue : class
-        where TNewValue : class
+        this IEnumerable<Maybe<TValue>> maybes, Func<TValue, TNewValue?> functor)
+        => maybes.Select(m => m.Map(functor));
+
+    /// <inheritdoc cref="MapEach{TValue,TNewValue}(IEnumerable{Maybe{TValue}},Func{TValue,TNewValue})"/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static IEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(
+        this IEnumerable<Maybe<TValue>> maybes, Func<TValue, TNewValue?> functor) where TNewValue : struct
         => maybes.Select(m => m.Map(functor));
 
     /// <summary>
@@ -90,7 +91,6 @@ public static class MaybeEnumerableExtensions
         this IEnumerable<Maybe<TValue>> maybes,
         Func<TValue, TResult> mapSuccesses,
         TResult none)
-        where TValue : class
         => maybes.Select(maybe => maybe.Match(mapSuccesses, none));
 
     /// <summary>
@@ -100,8 +100,7 @@ public static class MaybeEnumerableExtensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<Maybe<TValue>> Where<TValue>(
         this IEnumerable<Maybe<TValue>> maybes, Func<TValue, bool> predicate)
-        where TValue : class
-        => maybes.SelectValues().Where(predicate).Select(Maybe.Some);
+        => maybes.SelectValues().Where(predicate).Select(v => new Maybe<TValue>(v));
 
     /// <summary>
     /// Filters <c>Some</c>s via negated predicate.
@@ -110,6 +109,5 @@ public static class MaybeEnumerableExtensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<Maybe<TValue>> WhereNot<TValue>(
         this IEnumerable<Maybe<TValue>> maybes, Func<TValue, bool> predicate)
-        where TValue : class
-        => maybes.SelectValues().Where(v => !predicate(v)).Select(Maybe.Some);
+        => maybes.SelectValues().Where(v => !predicate(v)).Select(v => new Maybe<TValue>(v));
 }
