@@ -13,6 +13,8 @@ Targets `net10.0` and `net11.0` with C# 15. SDK pinned in `global.json`. Tests r
   (`dotnet format analyzers src/Monads/Monads.csproj --diagnostics RS0016 --severity warn`)
 - The package is compared with the last version: accept a break with `-p:ApiCompatGenerateSuppressionFile=true`, and write it in
   the upgrade guide. At each release, move the API to `PublicAPI.Shipped.txt` and raise `PackageValidationBaselineVersion`
+- `test/Net10Sdk/run.sh` uses the package, built in Release, with the .NET 10 SDK and C# 14. It is not in the solution; the GitHub
+  build runs it
 - Measures: `benchmarks/Monads.Benchmarks`, against the published version; the Performance page gives its figures
 
 ## Documentation Site (Astro/Starlight)

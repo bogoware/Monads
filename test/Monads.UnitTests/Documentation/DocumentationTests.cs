@@ -7,7 +7,7 @@ namespace Bogoware.Monads.UnitTests.Documentation;
 
 /// <summary>
 /// The C# examples of the site and of the README compile. They can use the shop of the file Shop.cs, which the pages do not
-/// show, and what the examples before them on the page declare. A page marks an example that is not meant to compile with a comment that contains "not compiled" on the line before.
+/// show, and what the examples before them on the page declare. A page marks an example that is not meant to compile with a comment that contains "not compiled" on the line before, and one that is for C# 14 with a comment that says so.
 /// </summary>
 public partial class DocumentationTests
 {
@@ -47,6 +47,9 @@ public partial class DocumentationTests
             var errors = Errors(code, "", "");
             if (errors is not [] && members + types != "") errors = Errors(code, members, types);
 
+            // An example for C# 14 uses nothing of the ones before, which can be of C# 15
+            if (errors is [] && match.Groups["before"].Value.Contains("C# 14")) errors = Errors(code, "", "", LanguageVersion.CSharp14);
+
             if (errors is not []) problems.Add($"{page}:{text.AsSpan(0, match.Groups["code"].Index).Count('\n') + 1}: {string.Join("; ", errors)}");
             else if (Compile(AsTypes(code, members, types)) is []) types += code + "\n";
             else if (Compile(AsMembers(code, members, types)) is []) members += code + "\n";
@@ -71,9 +74,9 @@ public partial class DocumentationTests
         => OtherFence().IsMatch(File.ReadAllText(Path.Combine(_repository, page))).Should().BeFalse("the examples marked as cs or c# are not compiled");
 
     /// <summary>An example can be statements, members of a class or types: it is right if it compiles as one of them.</summary>
-    private static string[] Errors(string code, string members, string types)
+    private static string[] Errors(string code, string members, string types, LanguageVersion version = LanguageVersion.CSharp15)
         => new[] { AsStatements(code, members, types), AsMembers(code, members, types), AsTypes(code, members, types) }
-            .Select(Compile).MinBy(errors => errors.Length)!;
+            .Select(file => Compile(file, OutputKind.DynamicallyLinkedLibrary, version)).MinBy(errors => errors.Length)!;
 
     private static string AsStatements(string code, string members, string types)
         => $"{USINGS} partial class Shop {{ {members} async Task Example() {{ await Task.Yield();\n{code}\n}} }} {types}";
@@ -93,9 +96,9 @@ public partial class DocumentationTests
 
     private static string[] Compile(string file) => Compile(file, OutputKind.DynamicallyLinkedLibrary);
 
-    private static string[] Compile(string file, OutputKind kind)
+    private static string[] Compile(string file, OutputKind kind, LanguageVersion version = LanguageVersion.CSharp15)
     {
-        var options = new CSharpParseOptions(LanguageVersion.CSharp15);
+        var options = new CSharpParseOptions(version);
         var compilation = CSharpCompilation.Create("Example",
             [CSharpSyntaxTree.ParseText(file, options), CSharpSyntaxTree.ParseText(USINGS + _shop, options)],
             _references, new CSharpCompilationOptions(kind));

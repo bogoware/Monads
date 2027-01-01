@@ -24,21 +24,24 @@ import { Tabs, TabItem, LinkCard } from '@astrojs/starlight/components';
 </Tabs>
 
 The package has no dependencies. It contains the library and its [analyzer](/Monads/guides/analyzer-rules/), which reports
-lost tasks and ignored results while you write.
+lost tasks, ignored results and, in C# 14, the syntax that needs C# 15.
 
 ## Supported platforms
 
 | Platform | C# | What you can use |
 |---|---|---|
-| .NET 11 | 15, the default | Everything |
-| .NET 10 | 14, the default | Everything, except what [needs C# 15](/Monads/concepts/csharp-15/#with-c-14): a `switch` or an `is` on a `Result` or a `Maybe`, one on an `Error` with no default, and the `with(...)` of a collection expression |
+| .NET 11 | 15, the default | Everything: **recommended** |
 | .NET 10 | 15, with the .NET 11 SDK | Everything |
+| .NET 10 | 14, the default | Every operation. The [new syntax](/Monads/concepts/csharp-15/#with-c-14) needs C# 15: a `switch` or an `is` on a `Result` or a `Maybe`, and the `with(...)` of a collection expression |
 
 To use C# 15 in a .NET 10 project, install the .NET 11 SDK and add this to the project file. The project still runs on .NET 10:
 
 ```xml
 <LangVersion>15</LangVersion>
 ```
+
+In C# 14 the analyzer reports the syntax of C# 15 as an error, [BMON004](/Monads/guides/analyzer-rules/#bmon004), because some of
+it would compile and give the wrong answer.
 
 On older frameworks, use version 11 of the package.
 
@@ -63,6 +66,7 @@ var message = ParseAge("42").Ensure(age => age >= 18, new LogicError("Too young"
 A value and an error both convert to a `Result`, so a method returns what it has. The `switch` covers the two cases, and the
 compiler tells you if you forget one. In C# 14, write the same with `Match`:
 
+{/* C# 14 */}
 ```csharp
 var message = FindOrder(1).Match(order => $"Total: {order.Total}", error => error.Message);
 ```

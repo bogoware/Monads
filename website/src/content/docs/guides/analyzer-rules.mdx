@@ -1,6 +1,6 @@
 ---
 title: Analyzer rules for Result and Maybe
-description: "The mistakes with Result and Maybe that the package reports while you write: lost tasks, ignored results and names of version 11."
+description: "The mistakes with Result and Maybe that the package reports while you write: lost tasks, ignored results, old names, C# 15 in C# 14."
 sidebar:
   label: Analyzer rules
   order: 9
@@ -16,6 +16,7 @@ from a project to those that refer to it.
 | [BMON001](#bmon001) | A task that nobody awaits | Error |
 | [BMON002](#bmon002) | A `Result` that is ignored | Warning |
 | [BMON003](#bmon003) | A name of version 11 | Error, with an automatic fix |
+| [BMON004](#bmon004) | A form of C# 15 in a project that uses C# 14 | Error |
 
 ## BMON001
 
@@ -74,6 +75,42 @@ The fix writes only what does the same as before. These are reported, and left t
 - A `Match` whose first argument contains an `await`.
 
 [Upgrading to version 12](/Monads/guides/upgrading-to-12/) has an example of each.
+
+## BMON004
+
+**The code uses a form of C# 15, and the project is compiled with C# 14.** Only C# 15 looks inside a `Result` or a `Maybe`.
+In C# 14 a pattern tests the struct itself: many patterns do not compile, and others compile and give the wrong answer.
+
+{/* not compiled: these are the mistakes that the rule reports */}
+```csharp
+if (result is Error) Retry();                                        // BMON004: false, always
+var failures = results.Count(r => r is Error);                       // BMON004: 0, always
+if (result is IResult { IsSuccess: true }) Log("done");              // BMON004: another answer when you move to C# 15
+static bool Holds<T>(Maybe<T> maybe) where T : class => maybe is T;  // BMON004: false, always
+```
+
+In C# 14 write:
+
+{/* C# 14 */}
+```csharp
+Result<Order> found = FindOrder(1);
+
+if (found.IsFailure) Log("not found");
+var failures = orders.Count(r => r.IsFailure);
+var isLarge = found.Satisfy(order => order.Total > 100);
+var text = found.Match(order => $"Total: {order.Total}", error => error.Message);
+```
+
+The rule reports `is`, the `switch` statement and the `switch` expression, nested patterns included, and the `with(...)` of an
+`AggregateError`. It leaves alone the patterns that give the same answer in both versions: `{ IsSuccess: true }`, `{ }`, `var x`.
+
+With C# 15 the rule is silent, and you can use all of these: see
+[Move to C# 15](/Monads/concepts/csharp-15/#move-to-c-15).
+
+### The `switch` on an error
+
+C# 14 does not know that `Error` has three kinds and no fourth one, and warns that a `switch` on the three is not complete. The package
+takes that warning away (`CS8509`, suppressed as `BMON104`), so you can leave out the default case in both versions. If you forget a kind, the warning stays.
 
 ## Change the severity
 

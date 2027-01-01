@@ -17,7 +17,8 @@ To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/M
 
 ### Added
 - `Result<T>` and `Maybe<T>` are C# 15 unions: a `switch` takes the value out, and the compiler reports a case you forgot. `result switch { int value => ..., Error error => ... }`, `maybe switch { string value => ..., None => ... }`. It allocates no memory, for a value type too. See [Made for C# 15](https://bogoware.github.io/Monads/concepts/csharp-15/)
-- [Analyzer rules](https://bogoware.github.io/Monads/guides/analyzer-rules/), in the same package: `BMON001`, a task inside a `Maybe` or a `Result` that nobody awaits; `BMON002`, a `Result` that is ignored; `BMON003`, a name of version 11, with an automatic fix for a whole project
+- [Analyzer rules](https://bogoware.github.io/Monads/guides/analyzer-rules/), in the same package: `BMON001`, a task inside a `Maybe` or a `Result` that nobody awaits; `BMON002`, a `Result` that is ignored; `BMON003`, a name of version 11, with an automatic fix for a whole project; [`BMON004`](https://bogoware.github.io/Monads/guides/analyzer-rules/#bmon004), a form of C# 15 in a project that uses C# 14, where `result is Error` compiles and is always `false`
+- A `switch` on the three kinds of `Error` needs no default in C# 14 either: the package suppresses the warning `CS8509` there
 - `None`, a type of its own: `None.Instance` converts to every `Maybe<T>`
 - `AggregateError` is built with a collection expression: `[with("Invalid order"), first, second]` in C# 15, `AggregateError.Create("Invalid order", [first, second])` in C# 14
 - A [LINQ query](https://bogoware.github.io/Monads/guides/linq-queries/) on a `Maybe<T>` gives a `Maybe`, and one on a `Result<T>` gives a `Result` that keeps the error. The sources can be tasks, all of them or some: the result is a task of the same type
@@ -32,7 +33,7 @@ To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/M
 - `SomeIf` and `SomeUnless`, which lift a value to a `Maybe` under a condition
 
 ### Changed
-- **Breaking:** the library targets .NET 10 and .NET 11, and no longer .NET Standard 2.1, .NET 8 and .NET 9. C# 14 is enough, except for a `switch` on a `Result` or a `Maybe` and for `[with(...), ...]`, which need C# 15, as a `switch` on an `Error` with no default does
+- **Breaking:** the library targets .NET 10 and .NET 11, and no longer .NET Standard 2.1, .NET 8 and .NET 9. C# 14 is enough, except for a `switch` on a `Result` or a `Maybe` and for `[with(...), ...]`, which need C# 15
 - **Breaking:** `Error` is closed: `LogicError`, `RuntimeError` and `AggregateError` are its only direct subclasses, so a `switch` on the three is complete. Your errors extend `LogicError`
 - **Breaking:** a success is never `null`: `Result.Success(null)`, the implicit conversion and a function that gives `null` to `Map` throw an `ArgumentNullException`, and in `Result.Try` it is a failure. An optional success is a `Result<Maybe<T>>`. `Result.Failure(null)` throws too
 - **Breaking:** `Maybe.Some(null)` is a `None`, as with `Maybe.From(null)`; it used to throw

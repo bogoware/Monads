@@ -40,7 +40,8 @@ There is no `null` to check, no exception to catch, and no default branch: if yo
 dotnet add package Bogoware.Monads
 ```
 
-It targets .NET 10 and .NET 11 and has no dependencies. The `switch` needs C# 15; in C# 14 `Match` does the same. See
+It works on .NET 10 and .NET 11, and has no dependencies. We recommend C# 15, the default on .NET 11, for the `switch` and the other new
+syntax; in C# 14 `Match` does the same, and the analyzer reports what needs C# 15. See
 [Installation](https://bogoware.github.io/Monads/getting-started/installation/).
 
 ## Why version 12

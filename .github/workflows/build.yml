@@ -34,3 +34,5 @@ jobs:
         unzip -l src/Monads/bin/Release/*.nupkg > package.txt
         grep -q analyzers/dotnet/cs/Bogoware.Monads.Analyzers.dll package.txt
         grep -q analyzers/dotnet/cs/Bogoware.Monads.CodeFixes.dll package.txt
+    - name: The package works with the .NET 10 SDK and C# 14
+      run: test/Net10Sdk/run.sh

@@ -112,16 +112,47 @@ The first step that fails ends the query, and its error is in the result. See [L
 
 ## With C# 14
 
-The same package works with C# 14 on .NET 10. What needs C# 15 has another form:
+The package works on .NET 10 and on .NET 11, and every operation is in both. C# 15, which comes with .NET 11, adds the new
+syntax. In C# 14 there is another way to write each form:
 
-| C# 15 | C# 14 |
+| With C# 15 | With C# 14 |
 |---|---|
-| `result switch { int value => ..., Error error => ... }` | `result.Match(value => ..., error => ...)` |
-| `result is Order order` | `result.Match(order => ..., _ => ...)` |
-| A `switch` on the three kinds of `Error`, complete | The same, with a default case |
+| `result switch { Order order => ..., Error error => ... }` | `result.Match(order => ..., error => ...)` |
+| `result is Error`, `maybe is None` | `result.IsFailure`, `maybe.IsNone` |
+| `result is Order order` | `result.OnSuccess(order => ...)`, or `Match` |
+| `result is Order { Total: > 100 }` | `result.Satisfy(order => order.Total > 100)` |
 | `[with("message"), first, second]` | `AggregateError.Create("message", [first, second])` |
+| `Result<IEnumerable<int>> result = numbers;`, when the value has the type of an interface | `Result.Success(numbers)`, `Maybe.From(numbers)` |
 
-To use C# 15 in a .NET 10 project, see [Installation](/Monads/getting-started/installation/#supported-platforms).
+A `switch` on the three kinds of `Error` is the same in both, with no default case.
+
+### Code that C# 14 misunderstands
+
+C# 14 does not know unions. To it a `Result` is an ordinary struct, so a pattern asks what the struct is, and not what is inside.
+Most of these patterns do not compile. Some do, and give the wrong answer:
+
+{/* not compiled: these are the mistakes that BMON004 reports */}
+```csharp
+Result<Order> result = new LogicError("Not found");
+
+bool failed = result is Error;       // C# 15: true.  C# 14: false, always
+bool isResult = result is IResult;   // C# 15: false. C# 14: true, always
+
+static bool Holds<T>(Result<T> result) where T : notnull
+    => result is T value;            // C# 15: true on a success. C# 14: false, always, and the compiler does not warn
+```
+
+You cannot make this mistake unseen: the analyzer in the package reports each of them as an error,
+[BMON004](/Monads/guides/analyzer-rules/#bmon004), and says what to write.
+
+### Move to C# 15
+
+We recommend it, also if you stay on .NET 10: the new syntax is where version 12 reads best. Install the .NET 11 SDK, and set
+the version of the language in the project. The application still runs on .NET 10:
+
+```xml
+<LangVersion>15</LangVersion>
+```
 
 <LinkCard title={'Result&lt;T&gt;'} description="Every operation on a result" href="/Monads/concepts/result-monad/" />
 <LinkCard title={'Maybe&lt;T&gt;'} description="Every operation on an optional value" href="/Monads/concepts/maybe-monad/" />

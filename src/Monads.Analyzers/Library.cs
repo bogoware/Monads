@@ -10,7 +10,19 @@ internal static class Library
 {
     private const string NAME = "Bogoware.Monads";
 
+    // The analyzers are compiled with the compiler of the .NET 10 SDK, which has no name for it
+    private const LanguageVersion CSHARP_15 = (LanguageVersion)1500;
+
     public static string HelpLink(string rule) => "https://bogoware.github.io/Monads/guides/analyzer-rules/#" + rule.ToLowerInvariant();
+
+    extension(LanguageVersion version)
+    {
+        /// <summary>
+        /// Tells if the compiler looks inside a union. The compiler of the .NET 10 SDK does not know C# 15, and never does, also
+        /// with <c>preview</c>.
+        /// </summary>
+        public bool HasUnions => version >= CSHARP_15 && System.Enum.IsDefined(typeof(LanguageVersion), CSHARP_15);
+    }
 
     extension(ISymbol? symbol)
     {

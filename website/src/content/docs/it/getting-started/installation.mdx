@@ -24,15 +24,15 @@ import { Tabs, TabItem, LinkCard } from '@astrojs/starlight/components';
 </Tabs>
 
 Il pacchetto non ha dipendenze. Contiene la libreria e il suo [analizzatore](/Monads/it/guides/analyzer-rules/), che segnala
-i task persi e i risultati ignorati mentre scrivi.
+i task persi, i risultati ignorati e, in C# 14, la sintassi che richiede C# 15.
 
 ## Piattaforme supportate
 
 | Piattaforma | C# | Che cosa puoi usare |
 |---|---|---|
-| .NET 11 | 15, predefinito | Tutto |
-| .NET 10 | 14, predefinito | Tutto, tranne ciò che [richiede C# 15](/Monads/it/concepts/csharp-15/#with-c-14): `switch` e `is` su un `Result` o un `Maybe`, lo `switch` su un `Error` senza caso predefinito e il `with(...)` nelle espressioni di collezione |
+| .NET 11 | 15, predefinito | Tutto: **consigliato** |
 | .NET 10 | 15, con l'SDK di .NET 11 | Tutto |
+| .NET 10 | 14, predefinito | Tutte le operazioni. La [nuova sintassi](/Monads/it/concepts/csharp-15/#with-c-14) richiede C# 15: `switch` e `is` su un `Result` o un `Maybe`, e il `with(...)` nelle espressioni di collezione |
 
 Per usare C# 15 in un progetto .NET 10, installa l'SDK di .NET 11 e aggiungi questa riga al file di progetto. Il progetto
 continua a funzionare su .NET 10:
@@ -40,6 +40,9 @@ continua a funzionare su .NET 10:
 ```xml
 <LangVersion>15</LangVersion>
 ```
+
+In C# 14 l'analizzatore segnala come errore la sintassi di C# 15, [BMON004](/Monads/it/guides/analyzer-rules/#bmon004), perché una
+parte si compilerebbe e darebbe la risposta sbagliata.
 
 Sui framework precedenti usa la versione 11 del pacchetto.
 
@@ -64,6 +67,7 @@ var message = ParseAge("42").Ensure(age => age >= 18, new LogicError("Troppo gio
 Un valore e un errore si convertono entrambi in un `Result`, quindi un metodo restituisce quello che ha. Lo `switch` copre
 i due casi, e se ne dimentichi uno il compilatore te lo dice. In C# 14 scrivi la stessa cosa con `Match`:
 
+{/* C# 14 */}
 ```csharp
 var message = FindOrder(1).Match(order => $"Totale: {order.Total}", error => error.Message);
 ```

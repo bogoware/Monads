@@ -63,7 +63,7 @@ internal static class Code
         """;
 
     private static readonly ImmutableArray<DiagnosticAnalyzer> _analyzers =
-        [new TaskNotAwaitedAnalyzer(), new IgnoredResultAnalyzer(), new OldNameAnalyzer()];
+        [new TaskNotAwaitedAnalyzer(), new IgnoredResultAnalyzer(), new OldNameAnalyzer(), new NewerLanguageAnalyzer()];
 
     private static readonly MetadataReference[] _references =
         [.. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Select(path => MetadataReference.CreateFromFile(path))];
@@ -81,13 +81,18 @@ internal static class Code
         return project;
     }
 
-    /// <summary>The diagnostics of the three rules.</summary>
+    /// <summary>The diagnostics of the rules.</summary>
     public static async Task<ImmutableArray<Diagnostic>> Diagnostics(Project project)
     {
         var all = await (await project.GetCompilationAsync())!.WithAnalyzers(_analyzers).GetAnalyzerDiagnosticsAsync();
         all.Should().NotContain(d => d.Id == "AD0001", "an analyzer must not throw");
         return all;
     }
+
+    /// <summary>The warnings of the compiler on a switch that is not complete, after the suppressor.</summary>
+    public static async Task<IEnumerable<string>> IncompleteSwitches(Project project)
+        => (await (await project.GetCompilationAsync())!.WithAnalyzers([new CompleteErrorSwitchSuppressor()]).GetAllDiagnosticsAsync())
+            .Where(d => d is { Id: "CS8509", IsSuppressed: false }).Select(d => d.Id);
 
     /// <summary>The errors of the compiler.</summary>
     public static async Task<IEnumerable<Diagnostic>> Errors(Project project)

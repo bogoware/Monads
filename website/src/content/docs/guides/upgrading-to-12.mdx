@@ -29,12 +29,12 @@ page lists both.
 The package also brings two rules for lost tasks and ignored results. A lost task (`BMON001`) is an error, so it can stop a build
 that passed with version 11: see [Analyzer rules](/Monads/guides/analyzer-rules/).
 
-You need .NET 10 or .NET 11, and the default C# of your framework, or a later one. On older frameworks stay on version 11.
+The package works on .NET 10 and on .NET 11, with the default C# of each. On older frameworks stay on version 11.
 
-To use `switch` on a `Result` or a `Maybe` you need C# 15, the default on .NET 11. On .NET 10, install the .NET 11 SDK and
-set `<LangVersion>15</LangVersion>`. So does the collection expression `[with("message"), first, second]` of an
-`AggregateError`; in C# 14 call `AggregateError.Create("message", [first, second])`. In C# 14 a `switch` on the three kinds of `Error` still needs a default case.
-Everything else works with C# 14.
+The new syntax, such as a `switch` or an `is` on a `Result`, needs C# 15, the default on .NET 11. We recommend it: on .NET 10, install
+the .NET 11 SDK and set `<LangVersion>15</LangVersion>`. If you stay on C# 14, a pattern such as `result is Error` is **always
+false**, as it was in version 11. The analyzer reports it as an error, `BMON004`, and the page
+[Made for C# 15](/Monads/concepts/csharp-15/#with-c-14) has the C# 14 way to write each form.
 
 ## Changes the compiler does not report
 

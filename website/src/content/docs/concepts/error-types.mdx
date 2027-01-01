@@ -21,7 +21,7 @@ return, compare and pass on.
 | `RuntimeError` | Something broke: it holds the `Exception` | Log it, and do not show it |
 | `AggregateError` | Several errors at once | Look at each one in `Errors` |
 
-`Error` is a `closed` class: there is no fourth kind, so in C# 15 a `switch` on the three is complete and needs no default. An API that
+`Error` is a `closed` class: there is no fourth kind, so a `switch` on the three is complete and needs no default. An API that
 answers with the right status is one expression:
 
 ```csharp
