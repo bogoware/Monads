@@ -1,6 +1,6 @@
 ---
 title: "IMaybe interface API reference"
-description: "API reference for the IMaybe interface of Bogoware.Monads: Generic interface for Maybe<TValue>."
+description: "API reference for the IMaybe interface of Bogoware.Monads: What a Maybe<TValue> says without its type of value."
 sidebar:
   label: "IMaybe"
   order: 99
@@ -9,7 +9,7 @@ sidebar:
 
 Namespace: Bogoware.Monads
 
-Generic interface for [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/).
+What a [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/) says without its type of value.
 
 ```csharp
 public interface IMaybe
@@ -19,20 +19,24 @@ public interface IMaybe
 
 ### **IsSome**
 
+Tells if there is a value.
+
 ```csharp
-public abstract bool IsSome { get; }
+bool IsSome { get; }
 ```
 
 #### Property Value
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
 ### **IsNone**
 
+Tells if there is no value.
+
 ```csharp
-public abstract bool IsNone { get; }
+bool IsNone { get; }
 ```
 
 #### Property Value
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>

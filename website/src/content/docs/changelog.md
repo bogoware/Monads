@@ -16,31 +16,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/Monads/guides/upgrading-to-12/) says what to change, and which changes the compiler does not report.
 
 ### Added
+- `Result<T>` and `Maybe<T>` are C# 15 unions: a `switch` takes the value out, and the compiler reports a case you forgot. `result switch { int value => ..., Error error => ... }`, `maybe switch { string value => ..., None => ... }`. It allocates no memory, for a value type too
+- [Analyzer rules](https://bogoware.github.io/Monads/guides/analyzer-rules/), in the same package: `BMON001`, a task inside a `Maybe` or a `Result` that nobody awaits; `BMON002`, a `Result` that is ignored; `BMON003`, a name of version 11, with an automatic fix for a whole project
+- `None`, a type of its own: `None.Instance` converts to every `Maybe<T>`
+- `AggregateError` is built with a collection expression: `[with("Invalid order"), first, second]` in C# 15, `AggregateError.Create("Invalid order", [first, second])` in C# 14
+- A LINQ query on a `Maybe<T>` gives a `Maybe`, and one on a `Result<T>` gives a `Result` that keeps the error. The sources can be tasks, all of them or some: the result is a task of the same type
+- `Maybe<T>` is read and written by `System.Text.Json` as its value or `null`. With the source generator, list the type of the value too if nothing else uses it: `[JsonSerializable(typeof(int))]`. A `Result<T>` is refused, with a message that says to match it first
+- `Result.Try` takes a `CancellationToken`: its cancellation is thrown, and every other exception is a failure
+- Every operation has the same forms on a value and on a task of it. New on a task: `GetValue`, `GetValueOrThrow`, `GetErrorOrThrow`, `Map(value)`, and `Ensure` with an error made from the value; new on `Result<T>`: `Satisfy` on a value type; new on `Maybe<T>`: `OnEither(() => ...)` and an asynchronous `Where`; new on a sequence: a function for the other case in `MatchEach`
 - Operations on `IAsyncEnumerable<Maybe<T>>`: `MapEach`, `BindEach`, `MatchEach`, `Where`, `WhereNot`, `SelectValues`, `AllSome`, `AllNone`, `AnySome` and `AnyNone`. Those that take a function also accept an asynchronous one, `async x => ...` or `async (x, token) => ...`
 - `Maybe<T>` supports value types in every operation: `Maybe.Some("hello").Map(s => s.Length)` is a `Maybe<int>`
-- `Maybe.From`, `Maybe.Some`, `Map`, `MapEach` and `ToMaybe` turn a nullable value type into a `Maybe` of its value: an `int?` gives a `Maybe<int>`
+- `Maybe.From`, `Maybe.Some`, `Map`, `MapEach` and `FirstOrNone` turn a nullable value type into a `Maybe` of its value: an `int?` gives a `Maybe<int>`
 - `Map` with an action on `Maybe<T>`, and with an action that takes no value on `Result<T>`, which give a `Unit`
-- `Map` and `Execute` of `Result`, and of a `Task<Result<T>>`, await a function that returns a `ValueTask`, on .NET 9 and later
+- `Map`, `Result.Try` and the side effects (`OnSuccess`, `OnFailure`, `OnSome`, `OnNone`, `OnEither`) await a function that returns a `ValueTask`
 - `SomeIf` and `SomeUnless`, which lift a value to a `Maybe` under a condition
 
 ### Changed
+- **Breaking:** the library targets .NET 10 and .NET 11, and no longer .NET Standard 2.1, .NET 8 and .NET 9. C# 14 is enough, except for a `switch` on a `Result` or a `Maybe` and for `[with(...), ...]`, which need C# 15
+- **Breaking:** `Error` is closed: `LogicError`, `RuntimeError` and `AggregateError` are its only direct subclasses, so a `switch` on the three is complete. Your errors extend `LogicError`
+- **Breaking:** a success is never `null`: `Result.Success(null)`, the implicit conversion and a function that gives `null` to `Map` throw an `ArgumentNullException`, and in `Result.Try` it is a failure. An optional success is a `Result<Maybe<T>>`. `Result.Failure(null)` throws too
+- **Breaking:** `Maybe.Some(null)` is a `None`, as with `Maybe.From(null)`; it used to throw
+- **Breaking:** `Result.Execute` is now `Result.Try`, and `Execute` on a `Result` or a `Maybe`, which runs a side effect in both cases, is `OnEither`
+- **Breaking:** `ToMaybe` on a sequence is now `FirstOrNone`
+- **Breaking:** the first function of `Match` always takes the value: `Match(1, 2)` and `Match(() => 1, () => 2)` are `Match(_ => 1, 2)` and `Match(_ => 1, () => 2)`. The old forms made some calls on a task return the function instead of its result
+- **Breaking:** `MapError` takes a function that returns an `Error`, so a `switch` that gives different errors compiles
+- **Breaking:** `GetValue` of a `Result<T>` refuses a default value that is `null`, as the one of `Maybe<T>` does
+- **Breaking:** `AggregateError` is sealed, and its `Errors` are a read-only list that nobody can change
+- **Breaking:** `AggregateResults` gives a `Result<IEnumerable<T>>`, where the values are not nullable
 - **Breaking:** `Where` and `WhereNot` on a single value are now `SomeIf` and `SomeUnless`. They applied to every class, so `list.Where(x => x.Equals("a"))` tested the list itself instead of calling LINQ
 - **Breaking:** `IfSuccess`, `IfFailure`, `IfSome` and `IfNone` are now `OnSuccess`, `OnFailure`, `OnSome` and `OnNone`: they run a side effect and return the same value, and are not a condition to check
 - **Breaking:** two `LogicError`s are equal only if they have the same type
 - **Breaking:** on `Task<Result<T>>`, the overloads of `Map` that changed the error are now `MapError`, and the one of `RecoverWith` that took a predicate is now `Ensure`
-- **Breaking:** `ToMaybe` is in the class `MaybeConditionExtensions`, and the `Map` of `Maybe<T>` and `Task<Maybe<T>>` in `MaybeMapExtensions` and `MaybeMapAsyncExtensions`; this only concerns the calls that name the class
-- **Breaking:** on .NET 9 and later the library needs C# 13, the default there: with an older `LangVersion`, `Map` and `Execute` with an `async` lambda are ambiguous
+- **Breaking:** the operations that do not take the value are extension methods in `MaybeExtensions` and `ResultExtensions`, and those on a task in `MaybeAsyncExtensions` and `ResultAsyncExtensions`: a file that calls them needs `using Bogoware.Monads;`
+
+### Performance
+Measured against 11.5.2 on .NET 10, with the project in `benchmarks/`:
+- `SelectValues` on 100 elements takes a seventh of the time, and 112 bytes instead of 6,496 (`Maybe`) or 9,696 (`Result`); `Where`, `MapEach` and `SelectValues` in a row take a quarter of the time and a fifth of the memory
+- `Map` with an asynchronous function takes half the time and half the memory on a task that is already completed
+- Comparing two `Maybe<int>` takes a sixth of the time and allocates nothing; it used to allocate 24 bytes. The same goes for every value type that implements `IEquatable<T>`
+- `AggregateResults` takes two thirds of the time and a third of the memory on 100 successes, and a fifth of the memory when some fail
+- `Result<T>` of a reference type takes 16 bytes instead of 24
+- `Bind` with an asynchronous function, called on a `None`, allocates no task
 
 ### Removed
+- **Breaking:** `Result<T>.Value` and `Result<T>.Error`, which threw in the wrong case without saying so in their name. Use `switch`, `Match` or `GetValue`, or `GetValueOrThrow()` and `GetErrorOrThrow()`
+- **Breaking:** `Result<T>` and `Maybe<T>` are no longer an `IEnumerable<T>`, which lost the error of a `Result`. `SelectValues()` takes the values out of a sequence of them
+- **Breaking:** the interfaces `IMaybe<T>` and `IResult<T>`; `IMaybe` and `IResult` stay
 - **Breaking:** `Maybe<T>.Value`, which returned `null` on a `None`. Use `Match`, `Map`, `OnSome` or `GetValue`, or `GetValueOrThrow()`, which throws
 - **Breaking:** `RecoverWith<TValue, TError>` on `Result<T>`, which did the same as `RecoverWith` with a type argument that could not be inferred
 
 ### Fixed
+- `Match(value => ..., () => ...)` on a `Result<T>` calls the second function when the result is an `object`, instead of returning it
+- `Match` on a task awaits both functions: `task.Match(async value => ..., async () => ...)` gave a task inside a task
+- `ThrowIfFailure` and `GetValueOrThrow` keep the exception of a `RuntimeError`, as the inner exception
 - `Map(() => { ... })` runs the action, and `Map(async () => { ... })` is awaited; both used to wrap the function without running it or without waiting for it
 - `None` of a value type is a `None`: `Maybe.None<int>().IsSome` used to be `true`
 - A success with the default value, such as `Result.Success(0)`, no longer equals `default(Result<T>)`, which is a failure
 - `Ensure` creates the error only when the predicate fails
-- `ToMaybe` reads the sequence once, and gives a `None` if the first element is `null` instead of throwing
+- `FirstOrNone`, which was `ToMaybe`, reads the sequence once, and gives a `None` if the first element is `null` instead of throwing
 - `OfType` gives a `Some` for a base type or an interface of the value
 - `ToString()` on a `None` or a failure no longer throws for a class nested in a generic one
 - `Unit.Instance == null` is `false`

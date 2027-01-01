@@ -16,8 +16,8 @@ Conditions on a value type that is not nullable. They cannot be in [MaybeConditi
 public static class MaybeStructConditionExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [MaybeStructConditionExtensions](/Monads/api/bogowaremonadsmaybestructconditionextensions/)<br>
-Attributes [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
+Inheritance [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → [MaybeStructConditionExtensions](/Monads/api/bogowaremonadsmaybestructconditionextensions/)<br>
+Attributes [ExtensionAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods
 
@@ -26,7 +26,7 @@ Attributes [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/syst
 Returns `Some` if the value satisfies the predicate, otherwise `None`.
 
 ```csharp
-public static Maybe<TValue> SomeIf<TValue>(TValue value, Func<TValue, bool> predicate)
+public static Maybe<TValue> SomeIf<TValue>(TValue value, Func<TValue, bool> predicate) where TValue : struct
 ```
 
 #### Type Parameters
@@ -48,7 +48,7 @@ Maybe&lt;TValue&gt;<br>
 Returns `Some` if the value does not satisfy the predicate, otherwise `None`.
 
 ```csharp
-public static Maybe<TValue> SomeUnless<TValue>(TValue value, Func<TValue, bool> predicate)
+public static Maybe<TValue> SomeUnless<TValue>(TValue value, Func<TValue, bool> predicate) where TValue : struct
 ```
 
 #### Type Parameters

@@ -7,11 +7,14 @@ namespace Bogoware.Monads;
 /// </summary>
 public sealed class RuntimeError : Error
 {
+    /// <summary>The exception that was thrown.</summary>
     public Exception Exception { get; }
+    /// <summary>Creates an error that holds the exception.</summary>
     public RuntimeError(Exception exception)
     {
         Exception = exception ?? throw new ArgumentNullException(nameof(exception));
     }
 
+    /// <summary>The message of the exception.</summary>
     public override string Message => Exception.Message;
 }

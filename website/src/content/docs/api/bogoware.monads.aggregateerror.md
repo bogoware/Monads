@@ -12,11 +12,11 @@ Namespace: Bogoware.Monads
 An error that aggregates multiple errors.
 
 ```csharp
-public class AggregateError : Error
+public sealed class AggregateError : Error
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](/Monads/api/bogowaremonadserror/) → [AggregateError](/Monads/api/bogowaremonadsaggregateerror/)<br>
-Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
+Inheritance [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → [Error](/Monads/api/bogowaremonadserror/) → [AggregateError](/Monads/api/bogowaremonadsaggregateerror/)<br>
+Attributes [NullableContextAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [CollectionBuilderAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.collectionbuilderattribute)
 
 ## Properties
 
@@ -25,77 +25,97 @@ Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/ap
 The errors that were aggregated.
 
 ```csharp
-public IEnumerable<Error> Errors { get; }
+public ReadOnlyCollection<Error> Errors { get; }
 ```
 
 #### Property Value
 
-[IEnumerable&lt;Error&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1)<br>
+[ReadOnlyCollection&lt;Error&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.objectmodel.readonlycollection-1)<br>
 
 ### **Message**
 
+The error message.
+
 ```csharp
-public string Message { get; }
+public override string Message { get; }
 ```
 
 #### Property Value
 
-[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+[String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
 
 ## Constructors
 
 ### **AggregateError(String, IEnumerable&lt;Error&gt;)**
 
-Initializes a new instance of the [AggregateError](/Monads/api/bogowaremonadsaggregateerror/) class.
+Aggregates the errors under a message.
 
 ```csharp
-public AggregateError(string message, IEnumerable<Error> innerErrors)
+public AggregateError(string message, IEnumerable<Error> errors)
 ```
 
 #### Parameters
 
-`message` [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
-The error message
+`message` [String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
 
-`innerErrors` [IEnumerable&lt;Error&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1)<br>
-The inner errors
-
-### **AggregateError(String, Error, Error, Error[])**
-
-```csharp
-public AggregateError(string message, Error first, Error second, Error[] others)
-```
-
-#### Parameters
-
-`message` [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
-
-`first` [Error](/Monads/api/bogowaremonadserror/)<br>
-
-`second` [Error](/Monads/api/bogowaremonadserror/)<br>
-
-`others` [Error[]](/Monads/api/bogowaremonadserror/)<br>
+`errors` [IEnumerable&lt;Error&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1)<br>
 
 ### **AggregateError(IEnumerable&lt;Error&gt;)**
 
+Aggregates the errors under a default message.
+
 ```csharp
-public AggregateError(IEnumerable<Error> innerErrors)
+public AggregateError(IEnumerable<Error> errors)
 ```
 
 #### Parameters
 
-`innerErrors` [IEnumerable&lt;Error&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1)<br>
+`errors` [IEnumerable&lt;Error&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1)<br>
 
-### **AggregateError(Error, Error, Error[])**
+## Methods
+
+### **Create(ReadOnlySpan&lt;Error&gt;)**
+
+Aggregates the errors under a default message. A collection expression calls it.
 
 ```csharp
-public AggregateError(Error first, Error second, Error[] others)
+public static AggregateError Create(ReadOnlySpan<Error> errors)
 ```
 
 #### Parameters
 
-`first` [Error](/Monads/api/bogowaremonadserror/)<br>
+`errors` [ReadOnlySpan&lt;Error&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.readonlyspan-1)<br>
 
-`second` [Error](/Monads/api/bogowaremonadserror/)<br>
+#### Returns
 
-`others` [Error[]](/Monads/api/bogowaremonadserror/)<br>
+[AggregateError](/Monads/api/bogowaremonadsaggregateerror/)<br>
+
+### **Create(String, ReadOnlySpan&lt;Error&gt;)**
+
+Aggregates the errors under a message. A collection expression that starts with `with(message)` calls it.
+
+```csharp
+public static AggregateError Create(string message, ReadOnlySpan<Error> errors)
+```
+
+#### Parameters
+
+`message` [String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
+
+`errors` [ReadOnlySpan&lt;Error&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.readonlyspan-1)<br>
+
+#### Returns
+
+[AggregateError](/Monads/api/bogowaremonadsaggregateerror/)<br>
+
+### **GetEnumerator()**
+
+Enumerates the errors.
+
+```csharp
+public IEnumerator<Error> GetEnumerator()
+```
+
+#### Returns
+
+[IEnumerator&lt;Error&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerator-1)<br>

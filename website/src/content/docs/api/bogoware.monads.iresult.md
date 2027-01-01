@@ -1,6 +1,6 @@
 ---
 title: "IResult interface API reference"
-description: "API reference for the IResult interface of Bogoware.Monads. Members, signatures and parameters."
+description: "API reference for the IResult interface of Bogoware.Monads: Any Result<TValue>, whatever the type of its value."
 sidebar:
   label: "IResult"
   order: 99
@@ -9,37 +9,45 @@ sidebar:
 
 Namespace: Bogoware.Monads
 
+Any [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/), whatever the type of its value.
+
 ```csharp
 public interface IResult
 ```
 
-Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute)
+Attributes [NullableContextAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute)
 
 ## Properties
 
 ### **IsSuccess**
 
+Tells if it is a success.
+
 ```csharp
-public abstract bool IsSuccess { get; }
+bool IsSuccess { get; }
 ```
 
 #### Property Value
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
 ### **IsFailure**
 
+Tells if it is a failure.
+
 ```csharp
-public abstract bool IsFailure { get; }
+bool IsFailure { get; }
 ```
 
 #### Property Value
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
 ## Methods
 
 ### **GetErrorOrThrow()**
+
+Returns the error of a failure, otherwise throws a [ResultSuccessException](/Monads/api/bogowaremonadsresultsuccessexception/).
 
 ```csharp
 Error GetErrorOrThrow()

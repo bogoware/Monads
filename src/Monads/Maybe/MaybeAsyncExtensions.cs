@@ -184,7 +184,7 @@ public static partial class MaybeAsyncExtensions
             return maybe.IsSome ? maybe.SomeValue : await defaultValue();
         }
 
-        /// <inheritdoc cref="Maybe{T}.GetValueOrThrow"/>
+        /// <summary>Returns the value, otherwise throws a <see cref="MaybeNoneException"/>. Prefer <c>Match</c> or <c>GetValue</c>, which say what happens on a <c>None</c>.</summary>
         public async Task<TValue> GetValueOrThrow() => (await maybeTask).GetValueOrThrow();
 
         /// <summary>Tells if there is a value and it satisfies the predicate.</summary>

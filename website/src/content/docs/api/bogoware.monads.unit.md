@@ -15,13 +15,15 @@ The Unit type is used to represent the absence of a specific value
 public sealed class Unit : System.IEquatable`1[[Bogoware.Monads.Unit, Bogoware.Monads, Version=11.0.0.0, Culture=neutral, PublicKeyToken=null]]
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Unit](/Monads/api/bogowaremonadsunit/)<br>
-Implements [IEquatable&lt;Unit&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.iequatable-1)<br>
-Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
+Inheritance [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → [Unit](/Monads/api/bogowaremonadsunit/)<br>
+Implements [IEquatable&lt;Unit&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.iequatable-1)<br>
+Attributes [NullableContextAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
 ## Fields
 
 ### **Instance**
+
+The only value of this type.
 
 ```csharp
 public static Unit Instance;
@@ -32,47 +34,81 @@ public static Unit Instance;
 ### **Equals(Object)**
 
 ```csharp
-public bool Equals(object obj)
+public override bool Equals(object? obj)
 ```
 
 #### Parameters
 
-`obj` [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object)<br>
+`obj` [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object)?<br>
 
 #### Returns
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
 ### **Equals(Unit)**
 
 ```csharp
-public bool Equals(Unit other)
+public bool Equals(Unit? other)
 ```
 
 #### Parameters
 
-`other` [Unit](/Monads/api/bogowaremonadsunit/)<br>
+`other` [Unit](/Monads/api/bogowaremonadsunit/)?<br>
 
 #### Returns
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
 ### **GetHashCode()**
 
 ```csharp
-public int GetHashCode()
+public override int GetHashCode()
 ```
 
 #### Returns
 
-[Int32](https://docs.microsoft.com/en-us/dotnet/api/system.int32)<br>
+[Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32)<br>
 
 ### **ToString()**
 
 ```csharp
-public string ToString()
+public override string ToString()
 ```
 
 #### Returns
 
-[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+[String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
+
+## Operators
+
+### **operator ==(Unit, Unit)**
+
+```csharp
+public static bool operator ==(Unit? left, Unit? right)
+```
+
+#### Parameters
+
+`left` [Unit](/Monads/api/bogowaremonadsunit/)?<br>
+
+`right` [Unit](/Monads/api/bogowaremonadsunit/)?<br>
+
+#### Returns
+
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+
+### **operator !=(Unit, Unit)**
+
+```csharp
+public static bool operator !=(Unit? left, Unit? right)
+```
+
+#### Parameters
+
+`left` [Unit](/Monads/api/bogowaremonadsunit/)?<br>
+
+`right` [Unit](/Monads/api/bogowaremonadsunit/)?<br>
+
+#### Returns
+
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>

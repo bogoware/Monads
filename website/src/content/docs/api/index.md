@@ -15,11 +15,7 @@ sidebar:
 
 [IMaybe](/Monads/api/bogowaremonadsimaybe/)
 
-[IMaybe&lt;TValue&gt;](/Monads/api/bogowaremonadsimaybe-1/)
-
 [IResult](/Monads/api/bogowaremonadsiresult/)
-
-[IResult&lt;TValue&gt;](/Monads/api/bogowaremonadsiresult-1/)
 
 [LogicError](/Monads/api/bogowaremonadslogicerror/)
 
@@ -37,9 +33,7 @@ sidebar:
 
 [MaybeExtensions](/Monads/api/bogowaremonadsmaybeextensions/)
 
-[MaybeMapAsyncExtensions](/Monads/api/bogowaremonadsmaybemapasyncextensions/)
-
-[MaybeMapExtensions](/Monads/api/bogowaremonadsmaybemapextensions/)
+[MaybeLinqExtensions](/Monads/api/bogowaremonadsmaybelinqextensions/)
 
 [MaybeNoneError](/Monads/api/bogowaremonadsmaybenoneerror/)
 
@@ -47,37 +41,25 @@ sidebar:
 
 [MaybeStructConditionExtensions](/Monads/api/bogowaremonadsmaybestructconditionextensions/)
 
+[None](/Monads/api/bogowaremonadsnone/)
+
 [Result](/Monads/api/bogowaremonadsresult/)
 
 [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
 
-[ResultBindAsyncExtensions](/Monads/api/bogowaremonadsresultbindasyncextensions/)
-
-[ResultEnsureExtensions](/Monads/api/bogowaremonadsresultensureextensions/)
+[ResultAsyncExtensions](/Monads/api/bogowaremonadsresultasyncextensions/)
 
 [ResultEnumerableExtensions](/Monads/api/bogowaremonadsresultenumerableextensions/)
 
-[ResultExecuteExtensions](/Monads/api/bogowaremonadsresultexecuteextensions/)
+[ResultExtensions](/Monads/api/bogowaremonadsresultextensions/)
 
 [ResultFailedException](/Monads/api/bogowaremonadsresultfailedexception/)
 
 [ResultInvalidOperationException](/Monads/api/bogowaremonadsresultinvalidoperationexception/)
 
-[ResultMapErrorAsyncExtensions](/Monads/api/bogowaremonadsresultmaperrorasyncextensions/)
-
-[ResultMapExtensions](/Monads/api/bogowaremonadsresultmapextensions/)
-
-[ResultMatchAsyncExtensions](/Monads/api/bogowaremonadsresultmatchasyncextensions/)
-
-[ResultMatchExtensions](/Monads/api/bogowaremonadsresultmatchextensions/)
-
-[ResultRecoverWithExtensions](/Monads/api/bogowaremonadsresultrecoverwithextensions/)
-
-[ResultSatisfyExtensions](/Monads/api/bogowaremonadsresultsatisfyextensions/)
+[ResultLinqExtensions](/Monads/api/bogowaremonadsresultlinqextensions/)
 
 [ResultSuccessException](/Monads/api/bogowaremonadsresultsuccessexception/)
-
-[ResultThrowIfFailureExtensions](/Monads/api/bogowaremonadsresultthrowiffailureextensions/)
 
 [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/)
 

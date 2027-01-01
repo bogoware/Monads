@@ -17,12 +17,14 @@ Runtime errors are errors that depends on external factors
 public sealed class RuntimeError : Error
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](/Monads/api/bogowaremonadserror/) → [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/)<br>
-Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
+Inheritance [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → [Error](/Monads/api/bogowaremonadserror/) → [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/)<br>
+Attributes [NullableContextAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
 ## Properties
 
 ### **Exception**
+
+The exception that was thrown.
 
 ```csharp
 public Exception Exception { get; }
@@ -30,21 +32,25 @@ public Exception Exception { get; }
 
 #### Property Value
 
-[Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception)<br>
+[Exception](https://learn.microsoft.com/en-us/dotnet/api/system.exception)<br>
 
 ### **Message**
 
+The message of the exception.
+
 ```csharp
-public string Message { get; }
+public override string Message { get; }
 ```
 
 #### Property Value
 
-[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+[String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
 
 ## Constructors
 
 ### **RuntimeError(Exception)**
+
+Creates an error that holds the exception.
 
 ```csharp
 public RuntimeError(Exception exception)
@@ -52,4 +58,4 @@ public RuntimeError(Exception exception)
 
 #### Parameters
 
-`exception` [Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception)<br>
+`exception` [Exception](https://learn.microsoft.com/en-us/dotnet/api/system.exception)<br>

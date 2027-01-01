@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 
 /**
+ * Prepares the XML documentation for xmldoc2md.
+ *
  * Copies the documentation of the members of C# extension blocks to the methods that callers see.
  *
  * The compiler documents a member of an extension block on a hidden marker type, and gives the public static method
  * an <inheritdoc> that points to it. xmldoc2md does not follow that reference, and the page has no description.
+ *
+ * Writes as code the names of parameters and type parameters, which xmldoc2md leaves out.
  *
  * Usage: resolve-extension-docs.js <path of the XML documentation file>
  */
@@ -43,5 +47,5 @@ if (missing.length > 0) {
     process.exit(1);
 }
 
-fs.writeFileSync(file, output);
+fs.writeFileSync(file, output.replace(/<(?:type)?paramref name="([^"]+)"\s*\/>/g, '<c>$1</c>'));
 console.log(`Resolved the documentation of ${resolved} extension members`);

@@ -51,7 +51,10 @@ rm -f "$DOCS_API_DIR"/*.md
 
 # Generate markdown documentation
 echo "Generating markdown from XML documentation..."
-dotnet xmldoc2md "$DLL_FILE" -o "$DOCS_API_DIR" --index-page-name index --github-pages
+dotnet xmldoc2md "$DLL_FILE" -o "$DOCS_API_DIR" --index-page-name index --platform github-pages --front-matter none
+
+# What the compiler needs and nobody calls: the hidden types of the extension blocks, the cases of the unions, the converters
+find "$DOCS_API_DIR" \( -name '*<g>*' -o -name '*.iunionmembers.md' -o -name '*jsonconverter.md' \) -delete
 
 # Add frontmatter to generated files
 echo "Adding frontmatter to generated files..."

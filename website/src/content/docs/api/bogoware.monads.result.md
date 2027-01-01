@@ -1,6 +1,6 @@
 ---
 title: "Result class API reference"
-description: "API reference for the Result class of Bogoware.Monads. Members, signatures and parameters."
+description: "API reference for the Result class of Bogoware.Monads: Creates a Result<TValue>, and runs code that can throw."
 sidebar:
   label: "Result"
   order: 99
@@ -9,16 +9,20 @@ sidebar:
 
 Namespace: Bogoware.Monads
 
+Creates a [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/), and runs code that can throw.
+
 ```csharp
 public static class Result
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Result](/Monads/api/bogowaremonadsresult/)<br>
-Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
+Inheritance [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → [Result](/Monads/api/bogowaremonadsresult/)<br>
+Attributes [NullableContextAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
 ## Properties
 
 ### **Unit**
+
+The success of an operation that returns nothing.
 
 ```csharp
 public static Result<Unit> Unit { get; }
@@ -65,7 +69,7 @@ public static Result<TValue> Failure<TValue>(string errorMessage)
 
 #### Parameters
 
-`errorMessage` [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+`errorMessage` [String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
 
 #### Returns
 
@@ -103,9 +107,9 @@ public static Result<Unit> Ensure(bool condition, Func<Error> error)
 
 #### Parameters
 
-`condition` [Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+`condition` [Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
-`error` [Func&lt;Error&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-1)<br>
+`error` [Func&lt;Error&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1)<br>
 
 #### Returns
 
@@ -123,9 +127,9 @@ public static Result<Unit> Ensure(Func<bool> predicate, Func<Error> error)
 
 #### Parameters
 
-`predicate` [Func&lt;Boolean&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-1)<br>
+`predicate` [Func&lt;Boolean&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1)<br>
 
-`error` [Func&lt;Error&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-1)<br>
+`error` [Func&lt;Error&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1)<br>
 
 #### Returns
 
@@ -138,18 +142,18 @@ If the `predicate` evaluates to `true` then initializes a new successful instanc
  with the given `error`.
 
 ```csharp
-public static Task<Result<Unit>> Ensure(Func<Task<bool>> predicate, Func<Error> error)
+public static async Task<Result<Unit>> Ensure(Func<Task<bool>> predicate, Func<Error> error)
 ```
 
 #### Parameters
 
-`predicate` [Func&lt;Task&lt;Boolean&gt;&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-1)<br>
+`predicate` [Func&lt;Task&lt;Boolean&gt;&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1)<br>
 
-`error` [Func&lt;Error&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-1)<br>
+`error` [Func&lt;Error&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1)<br>
 
 #### Returns
 
-[Task&lt;Result&lt;Unit&gt;&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
+[Task&lt;Result&lt;Unit&gt;&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
 
 ### **Bind&lt;TValue&gt;(Func&lt;Result&lt;TValue&gt;&gt;)**
 
@@ -211,47 +215,75 @@ public static Result<T> From<T>(T value)
 
 Result&lt;T&gt;<br>
 
-### **Execute(Action)**
+### **Try(Action, CancellationToken)**
 
-Wraps the execution of the given `action` in a [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
- catching any thrown exception and returning it as an [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/) .
+Runs the action, and turns an exception into a failure with a [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/).
 
 ```csharp
-public static Result<Unit> Execute(Action action)
+public static Result<Unit> Try(Action action, CancellationToken cancellationToken = null)
 ```
 
 #### Parameters
 
-`action` [Action](https://docs.microsoft.com/en-us/dotnet/api/system.action)<br>
+`action` [Action](https://learn.microsoft.com/en-us/dotnet/api/system.action)<br>
+The action to run.
+
+`cancellationToken` [CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken)<br>
+A token whose cancellation is not a failure: when it is cancelled, the
+ [OperationCanceledException](https://learn.microsoft.com/en-us/dotnet/api/system.operationcanceledexception) is thrown.
 
 #### Returns
 
 [Result&lt;Unit&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
-### **Execute(Func&lt;Task&gt;)**
+### **Try(Func&lt;Task&gt;, CancellationToken)**
 
-Wraps the execution of the given `action` in a [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
- catching any thrown exception and returning it as an [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/) .
+Runs the action, and turns an exception into a failure with a [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/).
 
 ```csharp
-public static Task<Result<Unit>> Execute(Func<Task> action)
+public static async Task<Result<Unit>> Try(Func<Task> action, CancellationToken cancellationToken = null)
 ```
 
 #### Parameters
 
-`action` [Func&lt;Task&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-1)<br>
+`action` [Func&lt;Task&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1)<br>
+The action to run.
+
+`cancellationToken` [CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken)<br>
+A token whose cancellation is not a failure: when it is cancelled, the
+ [OperationCanceledException](https://learn.microsoft.com/en-us/dotnet/api/system.operationcanceledexception) is thrown.
 
 #### Returns
 
-[Task&lt;Result&lt;Unit&gt;&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
+[Task&lt;Result&lt;Unit&gt;&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
 
-### **Execute&lt;TValue&gt;(Func&lt;TValue&gt;)**
+### **Try(Func&lt;ValueTask&gt;, CancellationToken)**
 
-Wraps the execution of the given `function` in a [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
- catching any thrown exception and returning it as an [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/) .
+Runs the action, and turns an exception into a failure with a [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/).
 
 ```csharp
-public static Result<TValue> Execute<TValue>(Func<TValue> function)
+public static async Task<Result<Unit>> Try(Func<ValueTask> action, CancellationToken cancellationToken = null)
+```
+
+#### Parameters
+
+`action` [Func&lt;ValueTask&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-1)<br>
+The action to run.
+
+`cancellationToken` [CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken)<br>
+A token whose cancellation is not a failure: when it is cancelled, the
+ [OperationCanceledException](https://learn.microsoft.com/en-us/dotnet/api/system.operationcanceledexception) is thrown.
+
+#### Returns
+
+[Task&lt;Result&lt;Unit&gt;&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
+
+### **Try&lt;TValue&gt;(Func&lt;TValue&gt;, CancellationToken)**
+
+Runs the function, and turns an exception into a failure with a [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/).
+
+```csharp
+public static Result<TValue> Try<TValue>(Func<TValue> function, CancellationToken cancellationToken = null)
 ```
 
 #### Type Parameters
@@ -261,18 +293,22 @@ public static Result<TValue> Execute<TValue>(Func<TValue> function)
 #### Parameters
 
 `function` Func&lt;TValue&gt;<br>
+The function to run. A `null` result is a failure.
+
+`cancellationToken` [CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken)<br>
+A token whose cancellation is not a failure: when it is cancelled, the
+ [OperationCanceledException](https://learn.microsoft.com/en-us/dotnet/api/system.operationcanceledexception) is thrown.
 
 #### Returns
 
 Result&lt;TValue&gt;<br>
 
-### **Execute&lt;TValue&gt;(Func&lt;Task&lt;TValue&gt;&gt;)**
+### **Try&lt;TValue&gt;(Func&lt;Task&lt;TValue&gt;&gt;, CancellationToken)**
 
-Wraps the execution of the given `function` in a [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)
- catching any thrown exception and returning it as an [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/) .
+Runs the function, and turns an exception into a failure with a [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/).
 
 ```csharp
-public static Task<Result<TValue>> Execute<TValue>(Func<Task<TValue>> function)
+public static async Task<Result<TValue>> Try<TValue>(Func<Task<TValue>> function, CancellationToken cancellationToken = null)
 ```
 
 #### Type Parameters
@@ -282,6 +318,36 @@ public static Task<Result<TValue>> Execute<TValue>(Func<Task<TValue>> function)
 #### Parameters
 
 `function` Func&lt;Task&lt;TValue&gt;&gt;<br>
+The function to run. A `null` result is a failure.
+
+`cancellationToken` [CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken)<br>
+A token whose cancellation is not a failure: when it is cancelled, the
+ [OperationCanceledException](https://learn.microsoft.com/en-us/dotnet/api/system.operationcanceledexception) is thrown.
+
+#### Returns
+
+Task&lt;Result&lt;TValue&gt;&gt;<br>
+
+### **Try&lt;TValue&gt;(Func&lt;ValueTask&lt;TValue&gt;&gt;, CancellationToken)**
+
+Runs the function, and turns an exception into a failure with a [RuntimeError](/Monads/api/bogowaremonadsruntimeerror/).
+
+```csharp
+public static async Task<Result<TValue>> Try<TValue>(Func<ValueTask<TValue>> function, CancellationToken cancellationToken = null)
+```
+
+#### Type Parameters
+
+`TValue`<br>
+
+#### Parameters
+
+`function` Func&lt;ValueTask&lt;TValue&gt;&gt;<br>
+The function to run. A `null` result is a failure.
+
+`cancellationToken` [CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken)<br>
+A token whose cancellation is not a failure: when it is cancelled, the
+ [OperationCanceledException](https://learn.microsoft.com/en-us/dotnet/api/system.operationcanceledexception) is thrown.
 
 #### Returns
 

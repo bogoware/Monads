@@ -1,6 +1,6 @@
 ---
 title: "Maybe class API reference"
-description: "API reference for the Maybe class of Bogoware.Monads. Members, signatures and parameters."
+description: "API reference for the Maybe class of Bogoware.Monads: Creates a Maybe<TValue>."
 sidebar:
   label: "Maybe"
   order: 99
@@ -9,16 +9,20 @@ sidebar:
 
 Namespace: Bogoware.Monads
 
+Creates a [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/).
+
 ```csharp
 public static class Maybe
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Maybe](/Monads/api/bogowaremonadsmaybe/)<br>
-Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
+Inheritance [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → [Maybe](/Monads/api/bogowaremonadsmaybe/)<br>
+Attributes [NullableContextAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
 ## Methods
 
 ### **From&lt;T&gt;(T)**
+
+Gives the value, or a `None` if it is `null`.
 
 ```csharp
 public static Maybe<T> From<T>(T value)
@@ -36,12 +40,12 @@ public static Maybe<T> From<T>(T value)
 
 Maybe&lt;T&gt;<br>
 
-### **From&lt;T&gt;(Nullable&lt;T&gt;)**
+### **From&lt;T&gt;(T?)**
 
 Lifts a nullable value type: `null` becomes `None`.
 
 ```csharp
-public static Maybe<T> From<T>(Nullable<T> value)
+public static Maybe<T> From<T>(T? value) where T : struct
 ```
 
 #### Type Parameters
@@ -50,13 +54,15 @@ public static Maybe<T> From<T>(Nullable<T> value)
 
 #### Parameters
 
-`value` Nullable&lt;T&gt;<br>
+`value` T?<br>
 
 #### Returns
 
 Maybe&lt;T&gt;<br>
 
 ### **From&lt;T&gt;(Maybe&lt;T&gt;)**
+
+Gives the same [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/).
 
 ```csharp
 public static Maybe<T> From<T>(Maybe<T> maybe)
@@ -76,7 +82,7 @@ Maybe&lt;T&gt;<br>
 
 ### **Some&lt;T&gt;(T)**
 
-Creates a `Some` from a value that is not `null`.
+Creates a `Some`. A `null` becomes `None`, as everywhere in the library.
 
 ```csharp
 public static Maybe<T> Some<T>(T value)
@@ -94,15 +100,12 @@ public static Maybe<T> Some<T>(T value)
 
 Maybe&lt;T&gt;<br>
 
-#### Exceptions
+### **Some&lt;T&gt;(T?)**
 
-[ArgumentNullException](https://docs.microsoft.com/en-us/dotnet/api/system.argumentnullexception)<br>
-The value is `null`.
-
-### **Some&lt;T&gt;(Nullable&lt;T&gt;)**
+Gives the value, or a `None` if it is `null`.
 
 ```csharp
-public static Maybe<T> Some<T>(Nullable<T> value)
+public static Maybe<T> Some<T>(T? value) where T : struct
 ```
 
 #### Type Parameters
@@ -111,13 +114,15 @@ public static Maybe<T> Some<T>(Nullable<T> value)
 
 #### Parameters
 
-`value` Nullable&lt;T&gt;<br>
+`value` T?<br>
 
 #### Returns
 
 Maybe&lt;T&gt;<br>
 
 ### **Some&lt;T&gt;(Maybe&lt;T&gt;)**
+
+Gives the same [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/), which has to have a value: a `None` throws a [MaybeNoneException](/Monads/api/bogowaremonadsmaybenoneexception/).
 
 ```csharp
 public static Maybe<T> Some<T>(Maybe<T> maybe)
@@ -137,6 +142,8 @@ Maybe&lt;T&gt;<br>
 
 ### **None&lt;T&gt;()**
 
+Gives a `None`.
+
 ```csharp
 public static Maybe<T> None<T>()
 ```
@@ -150,6 +157,8 @@ public static Maybe<T> None<T>()
 Maybe&lt;T&gt;<br>
 
 ### **None()**
+
+Gives a `None` of [Unit](/Monads/api/bogowaremonadsunit/).
 
 ```csharp
 public static Maybe<Unit> None()

@@ -8,8 +8,10 @@ using System.Text.Json.Serialization;
 
 namespace Bogoware.Monads;
 
+/// <summary>Creates a <see cref="Maybe{T}"/>.</summary>
 public static class Maybe
 {
+    /// <summary>Gives the value, or a <c>None</c> if it is <c>null</c>.</summary>
     public static Maybe<T> From<T>(T? value) => new(value);
 
     /// <summary>
@@ -17,6 +19,7 @@ public static class Maybe
     /// </summary>
     public static Maybe<T> From<T>(T? value) where T : struct => value.HasValue ? new(value.Value) : Maybe<T>.None;
 
+    /// <summary>Gives the same <see cref="Maybe{T}"/>.</summary>
     public static Maybe<T> From<T>(Maybe<T> maybe) => new(maybe);
 
     /// <summary>
@@ -24,9 +27,10 @@ public static class Maybe
     /// </summary>
     public static Maybe<T> Some<T>(T? value) => new(value);
 
-    /// <inheritdoc cref="Some{T}(T)"/>
+    /// <summary>Gives the value, or a <c>None</c> if it is <c>null</c>.</summary>
     public static Maybe<T> Some<T>(T? value) where T : struct => From(value);
 
+    /// <summary>Gives the same <see cref="Maybe{T}"/>, which has to have a value: a <c>None</c> throws a <see cref="MaybeNoneException"/>.</summary>
     public static Maybe<T> Some<T>(Maybe<T> maybe)
     {
         if (maybe.IsNone) throw new MaybeNoneException();
@@ -34,8 +38,10 @@ public static class Maybe
         return new(maybe);
     }
 
+    /// <summary>Gives a <c>None</c>.</summary>
     public static Maybe<T> None<T>() => Maybe<T>.None;
 
+    /// <summary>Gives a <c>None</c> of <see cref="Unit"/>.</summary>
     public static Maybe<Unit> None() => Maybe<Unit>.None;
 }
 
@@ -274,7 +280,9 @@ public readonly partial struct Maybe<TValue> : IMaybe, IEquatable<Maybe<TValue>>
 
     JsonConverter MaybeJsonConverter.IJsonConverterSource.CreateConverter() => new MaybeJsonConverter.Converter<TValue>();
 
+    /// <summary>Turns a value into a <c>Some</c>, and <c>null</c> into a <c>None</c>.</summary>
     public static implicit operator Maybe<TValue>(TValue? value) => new(value);
 
+    /// <summary>Turns <see cref="Monads.None"/> into the <c>None</c> of this type.</summary>
     public static implicit operator Maybe<TValue>(None none) => default;
 }

@@ -5,7 +5,9 @@ namespace Bogoware.Monads;
 /// </summary>
 public interface IMaybe
 {
+    /// <summary>Tells if there is a value.</summary>
     bool IsSome { get; }
+    /// <summary>Tells if there is no value.</summary>
     bool IsNone { get; }
 }
 

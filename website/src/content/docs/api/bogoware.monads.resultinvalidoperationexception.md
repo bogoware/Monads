@@ -15,70 +15,70 @@ Base exception for invalid operation performed against a [Result&lt;TValue&gt;](
 public class ResultInvalidOperationException : System.InvalidOperationException, System.Runtime.Serialization.ISerializable
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception) → [SystemException](https://docs.microsoft.com/en-us/dotnet/api/system.systemexception) → [InvalidOperationException](https://docs.microsoft.com/en-us/dotnet/api/system.invalidoperationexception) → [ResultInvalidOperationException](/Monads/api/bogowaremonadsresultinvalidoperationexception/)<br>
-Implements [ISerializable](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.serialization.iserializable)
+Inheritance [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → [Exception](https://learn.microsoft.com/en-us/dotnet/api/system.exception) → [SystemException](https://learn.microsoft.com/en-us/dotnet/api/system.systemexception) → [InvalidOperationException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception) → [ResultInvalidOperationException](/Monads/api/bogowaremonadsresultinvalidoperationexception/)<br>
+Implements [ISerializable](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.serialization.iserializable)
 
 ## Properties
 
 ### **TargetSite**
 
 ```csharp
-public MethodBase TargetSite { get; }
+public MethodBase? TargetSite { get; }
 ```
 
 #### Property Value
 
-[MethodBase](https://docs.microsoft.com/en-us/dotnet/api/system.reflection.methodbase)<br>
+[MethodBase](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.methodbase)<br>
 
 ### **Message**
 
 ```csharp
-public string Message { get; }
+public virtual string Message { get; }
 ```
 
 #### Property Value
 
-[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+[String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
 
 ### **Data**
 
 ```csharp
-public IDictionary Data { get; }
+public virtual IDictionary Data { get; }
 ```
 
 #### Property Value
 
-[IDictionary](https://docs.microsoft.com/en-us/dotnet/api/system.collections.idictionary)<br>
+[IDictionary](https://learn.microsoft.com/en-us/dotnet/api/system.collections.idictionary)<br>
 
 ### **InnerException**
 
 ```csharp
-public Exception InnerException { get; }
+public Exception? InnerException { get; }
 ```
 
 #### Property Value
 
-[Exception](https://docs.microsoft.com/en-us/dotnet/api/system.exception)<br>
+[Exception](https://learn.microsoft.com/en-us/dotnet/api/system.exception)<br>
 
 ### **HelpLink**
 
 ```csharp
-public string HelpLink { get; set; }
+public virtual string? HelpLink { get; set; }
 ```
 
 #### Property Value
 
-[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+[String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
 
 ### **Source**
 
 ```csharp
-public string Source { get; set; }
+public virtual string? Source { get; set; }
 ```
 
 #### Property Value
 
-[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+[String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
 
 ### **HResult**
 
@@ -88,29 +88,31 @@ public int HResult { get; set; }
 
 #### Property Value
 
-[Int32](https://docs.microsoft.com/en-us/dotnet/api/system.int32)<br>
+[Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32)<br>
 
 ### **StackTrace**
 
 ```csharp
-public string StackTrace { get; }
+public virtual string? StackTrace { get; }
 ```
 
 #### Property Value
 
-[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+[String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
 
 ## Constructors
 
-### **ResultInvalidOperationException(String)**
+### **ResultInvalidOperationException(String, Exception)**
 
 ```csharp
-protected ResultInvalidOperationException(string message)
+protected ResultInvalidOperationException(string message, Exception? innerException = null)
 ```
 
 #### Parameters
 
-`message` [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+`message` [String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
+
+`innerException` [Exception](https://learn.microsoft.com/en-us/dotnet/api/system.exception)?<br>
 
 ## Events
 
@@ -123,5 +125,5 @@ BinaryFormatter serialization is obsolete and should not be used. See https://ak
 ---
 
 ```csharp
-protected event EventHandler<SafeSerializationEventArgs> SerializeObjectState;
+protected event EventHandler<SafeSerializationEventArgs>? SerializeObjectState;
 ```

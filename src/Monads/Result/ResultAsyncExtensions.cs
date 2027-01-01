@@ -228,10 +228,10 @@ public static partial class ResultAsyncExtensions
             return result.IsSuccess ? result.SuccessValue : await defaultValue();
         }
 
-        /// <inheritdoc cref="Result{TValue}.GetValueOrThrow"/>
+        /// <summary>Returns the value of a success, otherwise throws a <see cref="ResultFailedException"/>. Prefer <c>Match</c> or <c>GetValue</c>, which say what happens on a failure.</summary>
         public async Task<TValue> GetValueOrThrow() => (await resultTask).GetValueOrThrow();
 
-        /// <inheritdoc cref="Result{TValue}.GetErrorOrThrow"/>
+        /// <summary>Returns the error of a failure, otherwise throws a <see cref="ResultSuccessException"/>. Prefer <c>Match</c>, which says what happens on a success.</summary>
         public async Task<Error> GetErrorOrThrow() => (await resultTask).GetErrorOrThrow();
 
         /// <summary>Tells if it is a success and its value satisfies the predicate.</summary>

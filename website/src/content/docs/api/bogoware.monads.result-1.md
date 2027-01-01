@@ -12,54 +12,22 @@ Namespace: Bogoware.Monads
 Represents the result of an operation that may fail.
 
 ```csharp
-public struct Result<TValue>
+public readonly struct Result<TValue>
 ```
 
 ## Type Parameters
 
 `TValue`<br>
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [ValueType](https://docs.microsoft.com/en-us/dotnet/api/system.valuetype) → [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
-Implements IResult&lt;TValue&gt;, [IResult](/Monads/api/bogowaremonadsiresult/), IEquatable&lt;Result&lt;TValue&gt;&gt;, IEnumerable&lt;TValue&gt;, [IEnumerable](https://docs.microsoft.com/en-us/dotnet/api/system.collections.ienumerable)<br>
-Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [IsReadOnlyAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.isreadonlyattribute)
+Inheritance [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → [ValueType](https://learn.microsoft.com/en-us/dotnet/api/system.valuetype) → [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
+Implements [IResult](/Monads/api/bogowaremonadsiresult/), IEquatable&lt;Result&lt;TValue&gt;&gt;, IUnionMembers&lt;TValue&gt;<br>
+Attributes [NullableContextAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute), [IsReadOnlyAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.isreadonlyattribute), UnionAttribute, [JsonConverterAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.serialization.jsonconverterattribute)
+
+**Remarks:**
+
+A [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) whose value is an [Error](/Monads/api/bogowaremonadserror/) is not supported: nothing tells its two cases apart.
 
 ## Properties
-
-### **Value**
-
-Returns the value if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogowaremonadsresult-1/#issuccess)
- otherwise throw an [ResultFailedException](/Monads/api/bogowaremonadsresultfailedexception/).
- This method should be avoided in favor of pure functional composition style.
-
-```csharp
-public TValue Value { get; }
-```
-
-#### Property Value
-
-TValue<br>
-
-#### Exceptions
-
-[ResultFailedException](/Monads/api/bogowaremonadsresultfailedexception/)<br>
-
-### **Error**
-
-Returns the error if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsFailure](/Monads/api/bogowaremonadsresult-1/#isfailure)
- otherwise throw an [ResultSuccessException](/Monads/api/bogowaremonadsresultsuccessexception/).
- This method should be avoided in favor of pure functional composition style.
-
-```csharp
-public Error Error { get; }
-```
-
-#### Property Value
-
-[Error](/Monads/api/bogowaremonadserror/)<br>
-
-#### Exceptions
-
-[ResultFailedException](/Monads/api/bogowaremonadsresultfailedexception/)<br>
 
 ### **IsSuccess**
 
@@ -71,7 +39,7 @@ public bool IsSuccess { get; }
 
 #### Property Value
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
 ### **IsFailure**
 
@@ -83,7 +51,7 @@ public bool IsFailure { get; }
 
 #### Property Value
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
 ## Constructors
 
@@ -92,29 +60,41 @@ public bool IsFailure { get; }
 Initializes a successful instance of the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) with the given `value`.
 
 ```csharp
-Result(TValue value)
+public Result(TValue value)
 ```
 
 #### Parameters
 
 `value` TValue<br>
 
+#### Exceptions
+
+[ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception)<br>
+The value is `null`: an optional success is a `Result<Maybe<T>>`.
+
 ### **Result(Error)**
 
 Initializes a failed instance of the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) with the given `error`.
 
 ```csharp
-Result(Error error)
+public Result(Error error)
 ```
 
 #### Parameters
 
 `error` [Error](/Monads/api/bogowaremonadserror/)<br>
 
+#### Exceptions
+
+[ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception)<br>
+The error is `null`.
+
 ### **Result(Result&lt;TValue&gt;)**
 
+Copies a result.
+
 ```csharp
-Result(Result<TValue> result)
+public Result(Result<TValue> result)
 ```
 
 #### Parameters
@@ -125,88 +105,46 @@ Result(Result<TValue> result)
 
 ### **GetValueOrThrow()**
 
+Returns the value of a success, otherwise throws a [ResultFailedException](/Monads/api/bogowaremonadsresultfailedexception/).
+ This method is unsafe: prefer a `switch`, `Match` or `GetValue`, which say what happens on a failure.
+
 ```csharp
-TValue GetValueOrThrow()
+public TValue GetValueOrThrow()
 ```
 
 #### Returns
 
 TValue<br>
 
+#### Exceptions
+
+[ResultFailedException](/Monads/api/bogowaremonadsresultfailedexception/)<br>
+The result is a failure.
+
 ### **GetErrorOrThrow()**
 
+Returns the error of a failure, otherwise throws a [ResultSuccessException](/Monads/api/bogowaremonadsresultsuccessexception/).
+ This method is unsafe: prefer a `switch` or `Match`, which say what happens on a success.
+
 ```csharp
-Error GetErrorOrThrow()
+public Error GetErrorOrThrow()
 ```
 
 #### Returns
 
 [Error](/Monads/api/bogowaremonadserror/)<br>
 
-### **Map&lt;TNewValue&gt;(TNewValue)**
+#### Exceptions
 
-In case of success returns the `newValue`..
-
-```csharp
-Result<TNewValue> Map<TNewValue>(TNewValue newValue)
-```
-
-#### Type Parameters
-
-`TNewValue`<br>
-
-#### Parameters
-
-`newValue` TNewValue<br>
-
-#### Returns
-
-Result&lt;TNewValue&gt;<br>
-
-### **Map&lt;TNewValue&gt;(Func&lt;TNewValue&gt;)**
-
-In case of success returns the `functor` result.
-
-```csharp
-Result<TNewValue> Map<TNewValue>(Func<TNewValue> functor)
-```
-
-#### Type Parameters
-
-`TNewValue`<br>
-
-#### Parameters
-
-`functor` Func&lt;TNewValue&gt;<br>
-
-#### Returns
-
-Result&lt;TNewValue&gt;<br>
-
-### **Map&lt;TNewValue&gt;(Func&lt;Task&lt;TNewValue&gt;&gt;)**
-
-```csharp
-Task<Result<TNewValue>> Map<TNewValue>(Func<Task<TNewValue>> functor)
-```
-
-#### Type Parameters
-
-`TNewValue`<br>
-
-#### Parameters
-
-`functor` Func&lt;Task&lt;TNewValue&gt;&gt;<br>
-
-#### Returns
-
-Task&lt;Result&lt;TNewValue&gt;&gt;<br>
+[ResultSuccessException](/Monads/api/bogowaremonadsresultsuccessexception/)<br>
+The result is a success.
 
 ### **Map&lt;TNewValue&gt;(Func&lt;TValue, TNewValue&gt;)**
 
-In case of success transform the original value by applying the `functor`.
+Maps the value of a success to a new one; a failure keeps its error.
 
 ```csharp
-Result<TNewValue> Map<TNewValue>(Func<TValue, TNewValue> functor)
+public Result<TNewValue> Map<TNewValue>(Func<TValue, TNewValue> map)
 ```
 
 #### Type Parameters
@@ -215,7 +153,7 @@ Result<TNewValue> Map<TNewValue>(Func<TValue, TNewValue> functor)
 
 #### Parameters
 
-`functor` Func&lt;TValue, TNewValue&gt;<br>
+`map` Func&lt;TValue, TNewValue&gt;<br>
 
 #### Returns
 
@@ -223,8 +161,10 @@ Result&lt;TNewValue&gt;<br>
 
 ### **Map&lt;TNewValue&gt;(Func&lt;TValue, Task&lt;TNewValue&gt;&gt;)**
 
+Maps the value of a success to a new one; a failure keeps its error.
+
 ```csharp
-Task<Result<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue>> functor)
+public async Task<Result<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue>> map)
 ```
 
 #### Type Parameters
@@ -233,51 +173,43 @@ Task<Result<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue>> functor)
 
 #### Parameters
 
-`functor` Func&lt;TValue, Task&lt;TNewValue&gt;&gt;<br>
+`map` Func&lt;TValue, Task&lt;TNewValue&gt;&gt;<br>
 
 #### Returns
 
 Task&lt;Result&lt;TNewValue&gt;&gt;<br>
 
-### **Map(Action)**
+### **Map&lt;TNewValue&gt;(Func&lt;TValue, ValueTask&lt;TNewValue&gt;&gt;)**
 
-In case of success runs the `functor`.
+Maps the value of a success to a new one; a failure keeps its error.
 
 ```csharp
-Result<Unit> Map(Action functor)
+public async Task<Result<TNewValue>> Map<TNewValue>(Func<TValue, ValueTask<TNewValue>> map)
 ```
+
+#### Type Parameters
+
+`TNewValue`<br>
 
 #### Parameters
 
-`functor` [Action](https://docs.microsoft.com/en-us/dotnet/api/system.action)<br>
+`map` Func&lt;TValue, ValueTask&lt;TNewValue&gt;&gt;<br>
 
 #### Returns
 
-[Result&lt;Unit&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
-
-### **Map(Func&lt;Task&gt;)**
-
-```csharp
-Task<Result<Unit>> Map(Func<Task> functor)
-```
-
-#### Parameters
-
-`functor` [Func&lt;Task&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-1)<br>
-
-#### Returns
-
-[Task&lt;Result&lt;Unit&gt;&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
+Task&lt;Result&lt;TNewValue&gt;&gt;<br>
 
 ### **Map(Action&lt;TValue&gt;)**
 
+Runs the action on a success, and returns a success of [Unit](/Monads/api/bogowaremonadsunit/); a failure keeps its error.
+
 ```csharp
-Result<Unit> Map(Action<TValue> functor)
+public Result<Unit> Map(Action<TValue> action)
 ```
 
 #### Parameters
 
-`functor` Action&lt;TValue&gt;<br>
+`action` Action&lt;TValue&gt;<br>
 
 #### Returns
 
@@ -285,170 +217,42 @@ Result<Unit> Map(Action<TValue> functor)
 
 ### **Map(Func&lt;TValue, Task&gt;)**
 
+Runs the action on a success, and returns a success of [Unit](/Monads/api/bogowaremonadsunit/); a failure keeps its error.
+
 ```csharp
-Task<Result<Unit>> Map(Func<TValue, Task> functor)
+public async Task<Result<Unit>> Map(Func<TValue, Task> action)
 ```
 
 #### Parameters
 
-`functor` Func&lt;TValue, Task&gt;<br>
+`action` Func&lt;TValue, Task&gt;<br>
 
 #### Returns
 
-[Task&lt;Result&lt;Unit&gt;&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
+[Task&lt;Result&lt;Unit&gt;&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
 
-### **MapError(Error)**
+### **Map(Func&lt;TValue, ValueTask&gt;)**
 
-In case of failure return the `newError`.
+Runs the action on a success, and returns a success of [Unit](/Monads/api/bogowaremonadsunit/); a failure keeps its error.
 
 ```csharp
-Result<TValue> MapError(Error newError)
+public async Task<Result<Unit>> Map(Func<TValue, ValueTask> action)
 ```
 
 #### Parameters
 
-`newError` [Error](/Monads/api/bogowaremonadserror/)<br>
+`action` Func&lt;TValue, ValueTask&gt;<br>
 
 #### Returns
 
-[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
-
-### **MapError&lt;TNewError&gt;(Func&lt;TNewError&gt;)**
-
-In case of failure return the `newErrorFunctor` result.
-
-```csharp
-Result<TValue> MapError<TNewError>(Func<TNewError> newErrorFunctor)
-```
-
-#### Type Parameters
-
-`TNewError`<br>
-
-#### Parameters
-
-`newErrorFunctor` Func&lt;TNewError&gt;<br>
-
-#### Returns
-
-[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
-
-### **MapError&lt;TNewError&gt;(Func&lt;Error, TNewError&gt;)**
-
-```csharp
-Result<TValue> MapError<TNewError>(Func<Error, TNewError> newErrorFunctor)
-```
-
-#### Type Parameters
-
-`TNewError`<br>
-
-#### Parameters
-
-`newErrorFunctor` Func&lt;Error, TNewError&gt;<br>
-
-#### Returns
-
-[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
-
-### **MapError&lt;TNewError&gt;(Func&lt;Task&lt;TNewError&gt;&gt;)**
-
-```csharp
-Task<Result<TValue>> MapError<TNewError>(Func<Task<TNewError>> newErrorFunctor)
-```
-
-#### Type Parameters
-
-`TNewError`<br>
-
-#### Parameters
-
-`newErrorFunctor` Func&lt;Task&lt;TNewError&gt;&gt;<br>
-
-#### Returns
-
-Task&lt;Result&lt;TValue&gt;&gt;<br>
-
-### **MapError&lt;TNewError&gt;(Func&lt;Error, Task&lt;TNewError&gt;&gt;)**
-
-```csharp
-Task<Result<TValue>> MapError<TNewError>(Func<Error, Task<TNewError>> newErrorFunctor)
-```
-
-#### Type Parameters
-
-`TNewError`<br>
-
-#### Parameters
-
-`newErrorFunctor` Func&lt;Error, Task&lt;TNewError&gt;&gt;<br>
-
-#### Returns
-
-Task&lt;Result&lt;TValue&gt;&gt;<br>
-
-### **Bind&lt;TNewValue&gt;(Result&lt;TNewValue&gt;)**
-
-In case of success return the `newResult`.
-
-```csharp
-Result<TNewValue> Bind<TNewValue>(Result<TNewValue> newResult)
-```
-
-#### Type Parameters
-
-`TNewValue`<br>
-
-#### Parameters
-
-`newResult` Result&lt;TNewValue&gt;<br>
-
-#### Returns
-
-Result&lt;TNewValue&gt;<br>
-
-### **Bind&lt;TNewValue&gt;(Func&lt;Result&lt;TNewValue&gt;&gt;)**
-
-In case of success return the `functor` result.
-
-```csharp
-Result<TNewValue> Bind<TNewValue>(Func<Result<TNewValue>> functor)
-```
-
-#### Type Parameters
-
-`TNewValue`<br>
-
-#### Parameters
-
-`functor` Func&lt;Result&lt;TNewValue&gt;&gt;<br>
-
-#### Returns
-
-Result&lt;TNewValue&gt;<br>
-
-### **Bind&lt;TNewValue&gt;(Func&lt;Task&lt;Result&lt;TNewValue&gt;&gt;&gt;)**
-
-```csharp
-Task<Result<TNewValue>> Bind<TNewValue>(Func<Task<Result<TNewValue>>> functor)
-```
-
-#### Type Parameters
-
-`TNewValue`<br>
-
-#### Parameters
-
-`functor` Func&lt;Task&lt;Result&lt;TNewValue&gt;&gt;&gt;<br>
-
-#### Returns
-
-Task&lt;Result&lt;TNewValue&gt;&gt;<br>
+[Task&lt;Result&lt;Unit&gt;&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
 
 ### **Bind&lt;TNewValue&gt;(Func&lt;TValue, Result&lt;TNewValue&gt;&gt;)**
 
+Goes on with the operation that gives another [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/); a failure keeps its error.
+
 ```csharp
-Result<TNewValue> Bind<TNewValue>(Func<TValue, Result<TNewValue>> functor)
+public Result<TNewValue> Bind<TNewValue>(Func<TValue, Result<TNewValue>> map)
 ```
 
 #### Type Parameters
@@ -457,7 +261,7 @@ Result<TNewValue> Bind<TNewValue>(Func<TValue, Result<TNewValue>> functor)
 
 #### Parameters
 
-`functor` Func&lt;TValue, Result&lt;TNewValue&gt;&gt;<br>
+`map` Func&lt;TValue, Result&lt;TNewValue&gt;&gt;<br>
 
 #### Returns
 
@@ -465,8 +269,10 @@ Result&lt;TNewValue&gt;<br>
 
 ### **Bind&lt;TNewValue&gt;(Func&lt;TValue, Task&lt;Result&lt;TNewValue&gt;&gt;&gt;)**
 
+Goes on with the operation that gives another [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/); a failure keeps its error.
+
 ```csharp
-Task<Result<TNewValue>> Bind<TNewValue>(Func<TValue, Task<Result<TNewValue>>> functor)
+public Task<Result<TNewValue>> Bind<TNewValue>(Func<TValue, Task<Result<TNewValue>>> map)
 ```
 
 #### Type Parameters
@@ -475,199 +281,59 @@ Task<Result<TNewValue>> Bind<TNewValue>(Func<TValue, Task<Result<TNewValue>>> fu
 
 #### Parameters
 
-`functor` Func&lt;TValue, Task&lt;Result&lt;TNewValue&gt;&gt;&gt;<br>
+`map` Func&lt;TValue, Task&lt;Result&lt;TNewValue&gt;&gt;&gt;<br>
 
 #### Returns
 
 Task&lt;Result&lt;TNewValue&gt;&gt;<br>
 
-### **Match&lt;TResult&gt;(Func&lt;TValue, TResult&gt;, TResult)**
+### **MapError(Func&lt;Error, Error&gt;)**
 
-In case of success evaluate the `successful` functor, otherwise returns `failure`.
-
-```csharp
-TResult Match<TResult>(Func<TValue, TResult> successful, TResult failure)
-```
-
-#### Type Parameters
-
-`TResult`<br>
-
-#### Parameters
-
-`successful` Func&lt;TValue, TResult&gt;<br>
-
-`failure` TResult<br>
-
-#### Returns
-
-TResult<br>
-
-### **Match&lt;TResult&gt;(Func&lt;TValue, Task&lt;TResult&gt;&gt;, TResult)**
+Changes the error of a failure; a success does not change.
 
 ```csharp
-Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> successful, TResult failure)
-```
-
-#### Type Parameters
-
-`TResult`<br>
-
-#### Parameters
-
-`successful` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
-
-`failure` TResult<br>
-
-#### Returns
-
-Task&lt;TResult&gt;<br>
-
-### **Match&lt;TResult&gt;(Func&lt;TValue, TResult&gt;, Func&lt;Error, TResult&gt;)**
-
-```csharp
-TResult Match<TResult>(Func<TValue, TResult> successful, Func<Error, TResult> failure)
-```
-
-#### Type Parameters
-
-`TResult`<br>
-
-#### Parameters
-
-`successful` Func&lt;TValue, TResult&gt;<br>
-
-`failure` Func&lt;Error, TResult&gt;<br>
-
-#### Returns
-
-TResult<br>
-
-### **Match&lt;TResult&gt;(Func&lt;TValue, Task&lt;TResult&gt;&gt;, Func&lt;Error, TResult&gt;)**
-
-```csharp
-Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> successful, Func<Error, TResult> failure)
-```
-
-#### Type Parameters
-
-`TResult`<br>
-
-#### Parameters
-
-`successful` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
-
-`failure` Func&lt;Error, TResult&gt;<br>
-
-#### Returns
-
-Task&lt;TResult&gt;<br>
-
-### **Match&lt;TResult&gt;(Func&lt;TValue, TResult&gt;, Func&lt;Error, Task&lt;TResult&gt;&gt;)**
-
-```csharp
-Task<TResult> Match<TResult>(Func<TValue, TResult> successful, Func<Error, Task<TResult>> failure)
-```
-
-#### Type Parameters
-
-`TResult`<br>
-
-#### Parameters
-
-`successful` Func&lt;TValue, TResult&gt;<br>
-
-`failure` Func&lt;Error, Task&lt;TResult&gt;&gt;<br>
-
-#### Returns
-
-Task&lt;TResult&gt;<br>
-
-### **Match&lt;TResult&gt;(Func&lt;TValue, Task&lt;TResult&gt;&gt;, Func&lt;Error, Task&lt;TResult&gt;&gt;)**
-
-```csharp
-Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> successful, Func<Error, Task<TResult>> failure)
-```
-
-#### Type Parameters
-
-`TResult`<br>
-
-#### Parameters
-
-`successful` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
-
-`failure` Func&lt;Error, Task&lt;TResult&gt;&gt;<br>
-
-#### Returns
-
-Task&lt;TResult&gt;<br>
-
-### **RecoverWith(TValue)**
-
-```csharp
-Result<TValue> RecoverWith(TValue newValue)
+public Result<TValue> MapError(Func<Error, Error> map)
 ```
 
 #### Parameters
 
-`newValue` TValue<br>
+`map` [Func&lt;Error, Error&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2)<br>
 
 #### Returns
 
 [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
-### **RecoverWith(Func&lt;TValue&gt;)**
+### **MapError(Func&lt;Error, Task&lt;Error&gt;&gt;)**
+
+Changes the error of a failure; a success does not change.
 
 ```csharp
-Result<TValue> RecoverWith(Func<TValue> functor)
+public async Task<Result<TValue>> MapError(Func<Error, Task<Error>> map)
 ```
 
 #### Parameters
 
-`functor` Func&lt;TValue&gt;<br>
-
-#### Returns
-
-[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
-
-### **RecoverWith(Func&lt;Error, TValue&gt;)**
-
-```csharp
-Result<TValue> RecoverWith(Func<Error, TValue> functor)
-```
-
-#### Parameters
-
-`functor` Func&lt;Error, TValue&gt;<br>
-
-#### Returns
-
-[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
-
-### **RecoverWith(Func&lt;Task&lt;TValue&gt;&gt;)**
-
-```csharp
-Task<Result<TValue>> RecoverWith(Func<Task<TValue>> functor)
-```
-
-#### Parameters
-
-`functor` Func&lt;Task&lt;TValue&gt;&gt;<br>
+`map` [Func&lt;Error, Task&lt;Error&gt;&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2)<br>
 
 #### Returns
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **RecoverWith(Func&lt;Error, Task&lt;TValue&gt;&gt;)**
+### **MapError&lt;TError&gt;(Func&lt;Error, Task&lt;TError&gt;&gt;)**
+
+Changes the error of a failure; a success does not change.
 
 ```csharp
-Task<Result<TValue>> RecoverWith(Func<Error, Task<TValue>> functor)
+public async Task<Result<TValue>> MapError<TError>(Func<Error, Task<TError>> map) where TError : Error
 ```
+
+#### Type Parameters
+
+`TError`<br>
 
 #### Parameters
 
-`functor` Func&lt;Error, Task&lt;TValue&gt;&gt;<br>
+`map` Func&lt;Error, Task&lt;TError&gt;&gt;<br>
 
 #### Returns
 
@@ -675,12 +341,11 @@ Task&lt;Result&lt;TValue&gt;&gt;<br>
 
 ### **Ensure(Func&lt;TValue, Boolean&gt;, Error)**
 
-If the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogowaremonadsresult-1/#issuccess) is true then evaluate the `predicate`
- and return the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) if the predicate is true, otherwise return
- a new [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/) provided by `error`.
+Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+ created only then.
 
 ```csharp
-Result<TValue> Ensure(Func<TValue, bool> predicate, Error error)
+public Result<TValue> Ensure(Func<TValue, bool> predicate, Error error)
 ```
 
 #### Parameters
@@ -692,27 +357,14 @@ Result<TValue> Ensure(Func<TValue, bool> predicate, Error error)
 #### Returns
 
 [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
-
-### **Ensure(Func&lt;TValue, Task&lt;Boolean&gt;&gt;, Error)**
-
-```csharp
-Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Error error)
-```
-
-#### Parameters
-
-`predicate` Func&lt;TValue, Task&lt;Boolean&gt;&gt;<br>
-
-`error` [Error](/Monads/api/bogowaremonadserror/)<br>
-
-#### Returns
-
-Task&lt;Result&lt;TValue&gt;&gt;<br>
 
 ### **Ensure(Func&lt;TValue, Boolean&gt;, Func&lt;TValue, Error&gt;)**
 
+Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+ created only then.
+
 ```csharp
-Result<TValue> Ensure(Func<TValue, bool> predicate, Func<TValue, Error> error)
+public Result<TValue> Ensure(Func<TValue, bool> predicate, Func<TValue, Error> error)
 ```
 
 #### Parameters
@@ -725,10 +377,55 @@ Result<TValue> Ensure(Func<TValue, bool> predicate, Func<TValue, Error> error)
 
 [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
 
-### **Ensure(Func&lt;TValue, Task&lt;Boolean&gt;&gt;, Func&lt;TValue, Error&gt;)**
+### **Ensure&lt;TError&gt;(Func&lt;TValue, Boolean&gt;, Func&lt;TValue, Task&lt;TError&gt;&gt;)**
+
+Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+ created only then.
 
 ```csharp
-Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Func<TValue, Error> error)
+public async Task<Result<TValue>> Ensure<TError>(Func<TValue, bool> predicate, Func<TValue, Task<TError>> error) where TError : Error
+```
+
+#### Type Parameters
+
+`TError`<br>
+
+#### Parameters
+
+`predicate` Func&lt;TValue, Boolean&gt;<br>
+
+`error` Func&lt;TValue, Task&lt;TError&gt;&gt;<br>
+
+#### Returns
+
+Task&lt;Result&lt;TValue&gt;&gt;<br>
+
+### **Ensure(Func&lt;TValue, Task&lt;Boolean&gt;&gt;, Error)**
+
+Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+ created only then.
+
+```csharp
+public async Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Error error)
+```
+
+#### Parameters
+
+`predicate` Func&lt;TValue, Task&lt;Boolean&gt;&gt;<br>
+
+`error` [Error](/Monads/api/bogowaremonadserror/)<br>
+
+#### Returns
+
+Task&lt;Result&lt;TValue&gt;&gt;<br>
+
+### **Ensure(Func&lt;TValue, Task&lt;Boolean&gt;&gt;, Func&lt;TValue, Error&gt;)**
+
+Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+ created only then.
+
+```csharp
+public async Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Func<TValue, Error> error)
 ```
 
 #### Parameters
@@ -741,44 +438,367 @@ Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Func<TValue, Err
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **Ensure(Func&lt;TValue, Boolean&gt;, Func&lt;TValue, Task&lt;Error&gt;&gt;)**
+### **Ensure&lt;TError&gt;(Func&lt;TValue, Task&lt;Boolean&gt;&gt;, Func&lt;TValue, Task&lt;TError&gt;&gt;)**
+
+Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+ created only then.
 
 ```csharp
-Task<Result<TValue>> Ensure(Func<TValue, bool> predicate, Func<TValue, Task<Error>> error)
+public async Task<Result<TValue>> Ensure<TError>(Func<TValue, Task<bool>> predicate, Func<TValue, Task<TError>> error) where TError : Error
+```
+
+#### Type Parameters
+
+`TError`<br>
+
+#### Parameters
+
+`predicate` Func&lt;TValue, Task&lt;Boolean&gt;&gt;<br>
+
+`error` Func&lt;TValue, Task&lt;TError&gt;&gt;<br>
+
+#### Returns
+
+Task&lt;Result&lt;TValue&gt;&gt;<br>
+
+### **RecoverWith(Func&lt;Error, TValue&gt;)**
+
+Turns a failure into a success with the value; a success does not change.
+
+```csharp
+public Result<TValue> RecoverWith(Func<Error, TValue> value)
+```
+
+#### Parameters
+
+`value` Func&lt;Error, TValue&gt;<br>
+
+#### Returns
+
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
+
+### **RecoverWith(Func&lt;Error, Task&lt;TValue&gt;&gt;)**
+
+Turns a failure into a success with the value; a success does not change.
+
+```csharp
+public async Task<Result<TValue>> RecoverWith(Func<Error, Task<TValue>> value)
+```
+
+#### Parameters
+
+`value` Func&lt;Error, Task&lt;TValue&gt;&gt;<br>
+
+#### Returns
+
+Task&lt;Result&lt;TValue&gt;&gt;<br>
+
+### **Match&lt;TResult&gt;(Func&lt;TValue, TResult&gt;, TResult)**
+
+Gives the result of the first function on the value of a success, or the second argument on a failure.
+
+```csharp
+public TResult Match<TResult>(Func<TValue, TResult> success, TResult failure)
+```
+
+#### Type Parameters
+
+`TResult`<br>
+
+#### Parameters
+
+`success` Func&lt;TValue, TResult&gt;<br>
+
+`failure` TResult<br>
+
+#### Returns
+
+TResult<br>
+
+### **Match&lt;TResult&gt;(Func&lt;TValue, TResult&gt;, Func&lt;Error, TResult&gt;)**
+
+Gives the result of the first function on the value of a success, or the second argument on a failure.
+
+```csharp
+public TResult Match<TResult>(Func<TValue, TResult> success, Func<Error, TResult> failure)
+```
+
+#### Type Parameters
+
+`TResult`<br>
+
+#### Parameters
+
+`success` Func&lt;TValue, TResult&gt;<br>
+
+`failure` Func&lt;Error, TResult&gt;<br>
+
+#### Returns
+
+TResult<br>
+
+### **Match&lt;TResult&gt;(Func&lt;TValue, TResult&gt;, Func&lt;Error, Task&lt;TResult&gt;&gt;)**
+
+Gives the result of the first function on the value of a success, or the second argument on a failure.
+
+```csharp
+public Task<TResult> Match<TResult>(Func<TValue, TResult> success, Func<Error, Task<TResult>> failure)
+```
+
+#### Type Parameters
+
+`TResult`<br>
+
+#### Parameters
+
+`success` Func&lt;TValue, TResult&gt;<br>
+
+`failure` Func&lt;Error, Task&lt;TResult&gt;&gt;<br>
+
+#### Returns
+
+Task&lt;TResult&gt;<br>
+
+### **Match&lt;TResult&gt;(Func&lt;TValue, Task&lt;TResult&gt;&gt;, TResult)**
+
+Gives the result of the first function on the value of a success, or the second argument on a failure.
+
+```csharp
+public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, TResult failure)
+```
+
+#### Type Parameters
+
+`TResult`<br>
+
+#### Parameters
+
+`success` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
+
+`failure` TResult<br>
+
+#### Returns
+
+Task&lt;TResult&gt;<br>
+
+### **Match&lt;TResult&gt;(Func&lt;TValue, Task&lt;TResult&gt;&gt;, Func&lt;Error, TResult&gt;)**
+
+Gives the result of the first function on the value of a success, or the second argument on a failure.
+
+```csharp
+public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<Error, TResult> failure)
+```
+
+#### Type Parameters
+
+`TResult`<br>
+
+#### Parameters
+
+`success` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
+
+`failure` Func&lt;Error, TResult&gt;<br>
+
+#### Returns
+
+Task&lt;TResult&gt;<br>
+
+### **Match&lt;TResult&gt;(Func&lt;TValue, Task&lt;TResult&gt;&gt;, Func&lt;Error, Task&lt;TResult&gt;&gt;)**
+
+Gives the result of the first function on the value of a success, or the second argument on a failure.
+
+```csharp
+public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<Error, Task<TResult>> failure)
+```
+
+#### Type Parameters
+
+`TResult`<br>
+
+#### Parameters
+
+`success` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
+
+`failure` Func&lt;Error, Task&lt;TResult&gt;&gt;<br>
+
+#### Returns
+
+Task&lt;TResult&gt;<br>
+
+### **Match&lt;TResult&gt;(Func&lt;TValue, TResult&gt;, Func&lt;TResult&gt;)**
+
+Gives the result of the first function on the value of a success, or the second argument on a failure.
+
+```csharp
+public TResult Match<TResult>(Func<TValue, TResult> success, Func<TResult> failure)
+```
+
+#### Type Parameters
+
+`TResult`<br>
+
+#### Parameters
+
+`success` Func&lt;TValue, TResult&gt;<br>
+
+`failure` Func&lt;TResult&gt;<br>
+
+#### Returns
+
+TResult<br>
+
+### **Match&lt;TResult&gt;(Func&lt;TValue, TResult&gt;, Func&lt;Task&lt;TResult&gt;&gt;)**
+
+Gives the result of the first function on the value of a success, or the second argument on a failure.
+
+```csharp
+public Task<TResult> Match<TResult>(Func<TValue, TResult> success, Func<Task<TResult>> failure)
+```
+
+#### Type Parameters
+
+`TResult`<br>
+
+#### Parameters
+
+`success` Func&lt;TValue, TResult&gt;<br>
+
+`failure` Func&lt;Task&lt;TResult&gt;&gt;<br>
+
+#### Returns
+
+Task&lt;TResult&gt;<br>
+
+### **Match&lt;TResult&gt;(Func&lt;TValue, Task&lt;TResult&gt;&gt;, Func&lt;TResult&gt;)**
+
+Gives the result of the first function on the value of a success, or the second argument on a failure.
+
+```csharp
+public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<TResult> failure)
+```
+
+#### Type Parameters
+
+`TResult`<br>
+
+#### Parameters
+
+`success` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
+
+`failure` Func&lt;TResult&gt;<br>
+
+#### Returns
+
+Task&lt;TResult&gt;<br>
+
+### **Match&lt;TResult&gt;(Func&lt;TValue, Task&lt;TResult&gt;&gt;, Func&lt;Task&lt;TResult&gt;&gt;)**
+
+Gives the result of the first function on the value of a success, or the second argument on a failure.
+
+```csharp
+public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<Task<TResult>> failure)
+```
+
+#### Type Parameters
+
+`TResult`<br>
+
+#### Parameters
+
+`success` Func&lt;TValue, Task&lt;TResult&gt;&gt;<br>
+
+`failure` Func&lt;Task&lt;TResult&gt;&gt;<br>
+
+#### Returns
+
+Task&lt;TResult&gt;<br>
+
+### **GetValue(TValue)**
+
+Returns the value of a success, or the default one on a failure.
+
+```csharp
+public TValue GetValue(TValue defaultValue)
+```
+
+#### Parameters
+
+`defaultValue` TValue<br>
+
+#### Returns
+
+TValue<br>
+
+### **GetValue(Func&lt;TValue&gt;)**
+
+Returns the value of a success, or the default one on a failure.
+
+```csharp
+public TValue GetValue(Func<TValue> defaultValue)
+```
+
+#### Parameters
+
+`defaultValue` Func&lt;TValue&gt;<br>
+
+#### Returns
+
+TValue<br>
+
+### **GetValue(Func&lt;Task&lt;TValue&gt;&gt;)**
+
+Returns the value of a success, or the default one on a failure.
+
+```csharp
+public async Task<TValue> GetValue(Func<Task<TValue>> defaultValue)
+```
+
+#### Parameters
+
+`defaultValue` Func&lt;Task&lt;TValue&gt;&gt;<br>
+
+#### Returns
+
+Task&lt;TValue&gt;<br>
+
+### **Satisfy(Func&lt;TValue, Boolean&gt;)**
+
+Tells if it is a success and its value satisfies the predicate.
+
+```csharp
+public bool Satisfy(Func<TValue, bool> predicate)
 ```
 
 #### Parameters
 
 `predicate` Func&lt;TValue, Boolean&gt;<br>
 
-`error` Func&lt;TValue, Task&lt;Error&gt;&gt;<br>
-
 #### Returns
 
-Task&lt;Result&lt;TValue&gt;&gt;<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
-### **Ensure(Func&lt;TValue, Task&lt;Boolean&gt;&gt;, Func&lt;TValue, Task&lt;Error&gt;&gt;)**
+### **Satisfy(Func&lt;TValue, Task&lt;Boolean&gt;&gt;)**
+
+Tells if it is a success and its value satisfies the predicate.
 
 ```csharp
-Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Func<TValue, Task<Error>> error)
+public Task<bool> Satisfy(Func<TValue, Task<bool>> predicate)
 ```
 
 #### Parameters
 
 `predicate` Func&lt;TValue, Task&lt;Boolean&gt;&gt;<br>
 
-`error` Func&lt;TValue, Task&lt;Error&gt;&gt;<br>
-
 #### Returns
 
-Task&lt;Result&lt;TValue&gt;&gt;<br>
+[Task&lt;Boolean&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
 
 ### **OnSuccess(Action&lt;TValue&gt;)**
 
-Execute the action if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsSuccess](/Monads/api/bogowaremonadsresult-1/#issuccess) is true.
+Runs the action on a success, and returns the same [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).
 
 ```csharp
-Result<TValue> OnSuccess(Action<TValue> action)
+public Result<TValue> OnSuccess(Action<TValue> action)
 ```
 
 #### Parameters
@@ -791,8 +811,10 @@ Result<TValue> OnSuccess(Action<TValue> action)
 
 ### **OnSuccess(Func&lt;TValue, Task&gt;)**
 
+Runs the action on a success, and returns the same [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).
+
 ```csharp
-Task<Result<TValue>> OnSuccess(Func<TValue, Task> action)
+public async Task<Result<TValue>> OnSuccess(Func<TValue, Task> action)
 ```
 
 #### Parameters
@@ -803,17 +825,33 @@ Task<Result<TValue>> OnSuccess(Func<TValue, Task> action)
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **OnFailure(Action&lt;Error&gt;)**
+### **OnSuccess(Func&lt;TValue, ValueTask&gt;)**
 
-Execute the action if the [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).[Result&lt;TValue&gt;.IsFailure](/Monads/api/bogowaremonadsresult-1/#isfailure) is true.
+Runs the action on a success, and returns the same [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).
 
 ```csharp
-Result<TValue> OnFailure(Action<Error> action)
+public async Task<Result<TValue>> OnSuccess(Func<TValue, ValueTask> action)
 ```
 
 #### Parameters
 
-`action` [Action&lt;Error&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.action-1)<br>
+`action` Func&lt;TValue, ValueTask&gt;<br>
+
+#### Returns
+
+Task&lt;Result&lt;TValue&gt;&gt;<br>
+
+### **OnFailure(Action&lt;Error&gt;)**
+
+Runs the action on a failure, and returns the same [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).
+
+```csharp
+public Result<TValue> OnFailure(Action<Error> action)
+```
+
+#### Parameters
+
+`action` [Action&lt;Error&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.action-1)<br>
 
 #### Returns
 
@@ -821,13 +859,79 @@ Result<TValue> OnFailure(Action<Error> action)
 
 ### **OnFailure(Func&lt;Error, Task&gt;)**
 
+Runs the action on a failure, and returns the same [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).
+
 ```csharp
-Task<Result<TValue>> OnFailure(Func<Error, Task> action)
+public async Task<Result<TValue>> OnFailure(Func<Error, Task> action)
 ```
 
 #### Parameters
 
-`action` [Func&lt;Error, Task&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-2)<br>
+`action` [Func&lt;Error, Task&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2)<br>
+
+#### Returns
+
+Task&lt;Result&lt;TValue&gt;&gt;<br>
+
+### **OnFailure(Func&lt;Error, ValueTask&gt;)**
+
+Runs the action on a failure, and returns the same [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).
+
+```csharp
+public async Task<Result<TValue>> OnFailure(Func<Error, ValueTask> action)
+```
+
+#### Parameters
+
+`action` [Func&lt;Error, ValueTask&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-2)<br>
+
+#### Returns
+
+Task&lt;Result&lt;TValue&gt;&gt;<br>
+
+### **OnEither(Action&lt;Result&lt;TValue&gt;&gt;)**
+
+Runs the action in both cases, and returns the same [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).
+
+```csharp
+public Result<TValue> OnEither(Action<Result<TValue>> action)
+```
+
+#### Parameters
+
+`action` Action&lt;Result&lt;TValue&gt;&gt;<br>
+
+#### Returns
+
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
+
+### **OnEither(Func&lt;Result&lt;TValue&gt;, Task&gt;)**
+
+Runs the action in both cases, and returns the same [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).
+
+```csharp
+public async Task<Result<TValue>> OnEither(Func<Result<TValue>, Task> action)
+```
+
+#### Parameters
+
+`action` Func&lt;Result&lt;TValue&gt;, Task&gt;<br>
+
+#### Returns
+
+Task&lt;Result&lt;TValue&gt;&gt;<br>
+
+### **OnEither(Func&lt;Result&lt;TValue&gt;, ValueTask&gt;)**
+
+Runs the action in both cases, and returns the same [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/).
+
+```csharp
+public async Task<Result<TValue>> OnEither(Func<Result<TValue>, ValueTask> action)
+```
+
+#### Parameters
+
+`action` Func&lt;Result&lt;TValue&gt;, ValueTask&gt;<br>
 
 #### Returns
 
@@ -836,7 +940,7 @@ Task&lt;Result&lt;TValue&gt;&gt;<br>
 ### **Equals(Result&lt;TValue&gt;)**
 
 ```csharp
-bool Equals(Result<TValue> other)
+public new bool Equals(Result<TValue> other)
 ```
 
 #### Parameters
@@ -845,48 +949,104 @@ bool Equals(Result<TValue> other)
 
 #### Returns
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
-
-### **GetEnumerator()**
-
-```csharp
-IEnumerator<TValue> GetEnumerator()
-```
-
-#### Returns
-
-IEnumerator&lt;TValue&gt;<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
 ### **Equals(Object)**
 
 ```csharp
-bool Equals(object obj)
+public override bool Equals(object? obj)
 ```
 
 #### Parameters
 
-`obj` [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object)<br>
+`obj` [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object)?<br>
 
 #### Returns
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
 ### **GetHashCode()**
 
 ```csharp
-int GetHashCode()
+public override int GetHashCode()
 ```
 
 #### Returns
 
-[Int32](https://docs.microsoft.com/en-us/dotnet/api/system.int32)<br>
+[Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32)<br>
 
 ### **ToString()**
 
 ```csharp
-string ToString()
+public override string ToString()
 ```
 
 #### Returns
 
-[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+[String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
+
+## Operators
+
+### **implicit operator Result&lt;TValue&gt;(TValue)**
+
+Turns a value into a success. A `null` throws an [ArgumentNullException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentnullexception).
+
+```csharp
+public static implicit operator Result<TValue>(TValue value)
+```
+
+#### Parameters
+
+`value` TValue<br>
+
+#### Returns
+
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
+
+### **implicit operator Result&lt;TValue&gt;(Error)**
+
+Turns an error into a failure.
+
+```csharp
+public static implicit operator Result<TValue>(Error error)
+```
+
+#### Parameters
+
+`error` [Error](/Monads/api/bogowaremonadserror/)<br>
+
+#### Returns
+
+[Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
+
+### **operator ==(Result&lt;TValue&gt;, Result&lt;TValue&gt;)**
+
+```csharp
+public static bool operator ==(Result<TValue> left, Result<TValue> right)
+```
+
+#### Parameters
+
+`left` [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
+
+`right` [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
+
+#### Returns
+
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+
+### **operator !=(Result&lt;TValue&gt;, Result&lt;TValue&gt;)**
+
+```csharp
+public static bool operator !=(Result<TValue> left, Result<TValue> right)
+```
+
+#### Parameters
+
+`left` [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
+
+`right` [Result&lt;TValue&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
+
+#### Returns
+
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>

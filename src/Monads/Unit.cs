@@ -8,6 +8,7 @@ namespace Bogoware.Monads;
 /// </summary>
 public sealed class Unit : IEquatable<Unit>
 {
+    /// <summary>The only value of this type.</summary>
     public static readonly Unit Instance = new();
 
     private Unit()

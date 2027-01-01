@@ -15,8 +15,8 @@ Operations that lift an ordinary value, or the first one of a sequence, to a [Ma
 public static class MaybeConditionExtensions
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [MaybeConditionExtensions](/Monads/api/bogowaremonadsmaybeconditionextensions/)<br>
-Attributes [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
+Inheritance [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → [MaybeConditionExtensions](/Monads/api/bogowaremonadsmaybeconditionextensions/)<br>
+Attributes [ExtensionAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.extensionattribute)
 
 ## Methods
 
@@ -25,7 +25,7 @@ Attributes [ExtensionAttribute](https://docs.microsoft.com/en-us/dotnet/api/syst
 Returns `Some` if the value is not `null` and satisfies the predicate, otherwise `None`.
 
 ```csharp
-public static Maybe<TValue> SomeIf<TValue>(TValue value, Func<TValue, bool> predicate)
+public static Maybe<TValue> SomeIf<TValue>(TValue value, Func<TValue, bool> predicate) where TValue : class
 ```
 
 #### Type Parameters
@@ -35,26 +35,6 @@ public static Maybe<TValue> SomeIf<TValue>(TValue value, Func<TValue, bool> pred
 #### Parameters
 
 `value` TValue<br>
-
-`predicate` Func&lt;TValue, Boolean&gt;<br>
-
-#### Returns
-
-Maybe&lt;TValue&gt;<br>
-
-### **SomeIf&lt;TValue&gt;(Nullable&lt;TValue&gt;, Func&lt;TValue, Boolean&gt;)**
-
-```csharp
-public static Maybe<TValue> SomeIf<TValue>(Nullable<TValue> value, Func<TValue, bool> predicate)
-```
-
-#### Type Parameters
-
-`TValue`<br>
-
-#### Parameters
-
-`value` Nullable&lt;TValue&gt;<br>
 
 `predicate` Func&lt;TValue, Boolean&gt;<br>
 
@@ -67,7 +47,7 @@ Maybe&lt;TValue&gt;<br>
 Returns `Some` if the value is not `null` and does not satisfy the predicate, otherwise `None`.
 
 ```csharp
-public static Maybe<TValue> SomeUnless<TValue>(TValue value, Func<TValue, bool> predicate)
+public static Maybe<TValue> SomeUnless<TValue>(TValue value, Func<TValue, bool> predicate) where TValue : class
 ```
 
 #### Type Parameters
@@ -84,10 +64,12 @@ public static Maybe<TValue> SomeUnless<TValue>(TValue value, Func<TValue, bool> 
 
 Maybe&lt;TValue&gt;<br>
 
-### **SomeUnless&lt;TValue&gt;(Nullable&lt;TValue&gt;, Func&lt;TValue, Boolean&gt;)**
+### **SomeIf&lt;TValue&gt;(TValue?, Func&lt;TValue, Boolean&gt;)**
+
+Returns `Some` if the value is not `null` and satisfies the predicate, otherwise `None`.
 
 ```csharp
-public static Maybe<TValue> SomeUnless<TValue>(Nullable<TValue> value, Func<TValue, bool> predicate)
+public static Maybe<TValue> SomeIf<TValue>(TValue? value, Func<TValue, bool> predicate) where TValue : struct
 ```
 
 #### Type Parameters
@@ -96,7 +78,7 @@ public static Maybe<TValue> SomeUnless<TValue>(Nullable<TValue> value, Func<TVal
 
 #### Parameters
 
-`value` Nullable&lt;TValue&gt;<br>
+`value` TValue?<br>
 
 `predicate` Func&lt;TValue, Boolean&gt;<br>
 
@@ -104,13 +86,12 @@ public static Maybe<TValue> SomeUnless<TValue>(Nullable<TValue> value, Func<TVal
 
 Maybe&lt;TValue&gt;<br>
 
-### **ToMaybe&lt;TValue&gt;(IEnumerable&lt;TValue&gt;)**
+### **SomeUnless&lt;TValue&gt;(TValue?, Func&lt;TValue, Boolean&gt;)**
 
-Returns the first value of the sequence, `None` if the sequence is `null` or empty or starts with
- `null`. The sequence is read once and no further than its first value.
+Returns `Some` if the value is not `null` and does not satisfy the predicate, otherwise `None`.
 
 ```csharp
-public static Maybe<TValue> ToMaybe<TValue>(IEnumerable<TValue> values)
+public static Maybe<TValue> SomeUnless<TValue>(TValue? value, Func<TValue, bool> predicate) where TValue : struct
 ```
 
 #### Type Parameters
@@ -119,16 +100,21 @@ public static Maybe<TValue> ToMaybe<TValue>(IEnumerable<TValue> values)
 
 #### Parameters
 
-`values` IEnumerable&lt;TValue&gt;<br>
+`value` TValue?<br>
+
+`predicate` Func&lt;TValue, Boolean&gt;<br>
 
 #### Returns
 
 Maybe&lt;TValue&gt;<br>
 
-### **ToMaybe&lt;TValue&gt;(IEnumerable&lt;Nullable&lt;TValue&gt;&gt;)**
+### **FirstOrNone&lt;TValue&gt;(IEnumerable&lt;TValue&gt;)**
+
+Returns the first value of the sequence, `None` if the sequence is `null` or empty or starts with
+ `null`. The sequence is read once and no further than its first value.
 
 ```csharp
-public static Maybe<TValue> ToMaybe<TValue>(IEnumerable<Nullable<TValue>> values)
+public static Maybe<TValue> FirstOrNone<TValue>(IEnumerable<TValue>? values)
 ```
 
 #### Type Parameters
@@ -137,7 +123,28 @@ public static Maybe<TValue> ToMaybe<TValue>(IEnumerable<Nullable<TValue>> values
 
 #### Parameters
 
-`values` IEnumerable&lt;Nullable&lt;TValue&gt;&gt;<br>
+`values` IEnumerable&lt;TValue&gt;?<br>
+
+#### Returns
+
+Maybe&lt;TValue&gt;<br>
+
+### **FirstOrNone&lt;TValue&gt;(IEnumerable&lt;TValue?&gt;)**
+
+Returns the first value of the sequence, `None` if the sequence is `null` or empty or starts with
+ `null`. The sequence is read once and no further than its first value.
+
+```csharp
+public static Maybe<TValue> FirstOrNone<TValue>(IEnumerable<TValue?>? values) where TValue : struct
+```
+
+#### Type Parameters
+
+`TValue`<br>
+
+#### Parameters
+
+`values` IEnumerable&lt;TValue?&gt;?<br>
 
 #### Returns
 

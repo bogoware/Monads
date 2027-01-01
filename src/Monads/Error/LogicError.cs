@@ -36,13 +36,16 @@ namespace Bogoware.Monads;
 /// </example>
 public class LogicError : Error, IEquatable<LogicError>
 {
+    /// <summary>What went wrong, in words.</summary>
     public override string Message { get; }
+    /// <summary>Creates an error with its message.</summary>
     public LogicError(string message)
     {
         if (message is null) throw new ArgumentNullException(nameof(message));
         Message = message;
     }
 
+    /// <summary>Tells if the other error has the same type and the same message. Override it if yours has other data.</summary>
     public virtual bool Equals(LogicError? other)
     {
         if (ReferenceEquals(null, other)) return false;
@@ -57,6 +60,7 @@ public class LogicError : Error, IEquatable<LogicError>
     public static bool operator ==(LogicError? left, LogicError? right) => Equals(left, right);
 
     public static bool operator !=(LogicError? left, LogicError? right) => !Equals(left, right);
+    /// <summary>Gives the message.</summary>
     public void Deconstruct(out string message)
     {
         message = Message;
@@ -64,5 +68,6 @@ public class LogicError : Error, IEquatable<LogicError>
 
     public override string ToString() => $"""LogicError: "{Message}".""";
 
+    /// <summary>Turns a text into an error with that message.</summary>
     public static implicit operator LogicError(string message) => new(message);
 }

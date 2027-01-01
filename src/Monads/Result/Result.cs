@@ -4,8 +4,10 @@ using System.Text.Json.Serialization;
 
 namespace Bogoware.Monads;
 
+/// <summary>Creates a <see cref="Result{T}"/>, and runs code that can throw.</summary>
 public static partial class Result
 {
+    /// <summary>The success of an operation that returns nothing.</summary>
     public static Result<Unit> Unit { get; } = new(Monads.Unit.Instance);
 
     /// <summary>
@@ -230,6 +232,7 @@ public readonly partial struct Result<TValue> : IResult, IEquatable<Result<TValu
         _error = error;
     }
 
+    /// <summary>Copies a result.</summary>
     public Result(Result<TValue> result) =>
         (_value, _error) = (result._value, result._error);
 
@@ -243,7 +246,9 @@ public readonly partial struct Result<TValue> : IResult, IEquatable<Result<TValu
     /// </summary>
     public bool IsFailure => !IsSuccess;
 
+    /// <summary>Turns a value into a success. A <c>null</c> throws an <see cref="ArgumentNullException"/>.</summary>
     public static implicit operator Result<TValue>(TValue value) => new(value);
+    /// <summary>Turns an error into a failure.</summary>
     public static implicit operator Result<TValue>(Error error) => new(error);
 
     /// <summary>
