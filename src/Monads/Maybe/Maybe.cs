@@ -147,7 +147,7 @@ public readonly partial struct Maybe<TValue> : IMaybe, IEquatable<Maybe<TValue>>
 
     /// <summary>Goes on with the operation that gives another <see cref="Maybe{T}"/>, if there is a value.</summary>
     public Task<Maybe<TNewValue>> Bind<TNewValue>(Func<TValue, Task<Maybe<TNewValue>>> map)
-        => IsSome ? map(_value!) : Task.FromResult(default(Maybe<TNewValue>));
+        => IsSome ? map(_value!) : NoneTask<TNewValue>.Instance;
 
     /// <summary>Gives the result of the first function on the value, or the second argument if there is none.</summary>
     public TResult Match<TResult>(Func<TValue, TResult> value, TResult none)

@@ -7,6 +7,8 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
 
+        <!-- AllocationTests measures the optimized code, not the one that runs first -->
+        <TieredCompilation>false</TieredCompilation>
         <IsPackable>false</IsPackable>
         <AssemblyName>Bogoware.Monads.UnitTests</AssemblyName>
         <RootNamespace>Bogoware.Monads.UnitTests</RootNamespace>

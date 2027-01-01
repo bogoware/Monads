@@ -36,7 +36,18 @@ public static class ResultEnumerableExtensions
         /// Turns a sequence of results into the result of a sequence: a success with all the values, or a failure with an
         /// <see cref="AggregateError"/> of all the errors. The sequence is read once, when the method is called.
         /// </summary>
-        public Result<IEnumerable<TValue>> AggregateResults() => new ResultCollection<TValue>(results).ToResult();
+        public Result<IEnumerable<TValue>> AggregateResults()
+        {
+            var values = new List<TValue>(results.TryGetNonEnumeratedCount(out var count) ? count : 0);
+            List<Error>? errors = null;
+            foreach (var result in results)
+            {
+                if (result.IsFailure) (errors ??= []).Add(result.FailureError);
+                else if (errors is null) values.Add(result.SuccessValue);
+            }
+
+            return errors is null ? Result.Success<IEnumerable<TValue>>(values.AsReadOnly()) : new AggregateError(errors);
+        }
     }
 
     extension(IEnumerable<IResult> results)

@@ -197,6 +197,8 @@ public static partial class Result
 public readonly partial struct Result<TValue> : IResult, IEquatable<Result<TValue>>, Result<TValue>.IUnionMembers
 {
     private readonly TValue? _value;
+
+    // SuccessMarker.Instance on a success, null on default(Result<TValue>), which is a failure
     private readonly Error? _error;
 
     /// <summary>The value, meaningful only on a success.</summary>
@@ -214,7 +216,7 @@ public readonly partial struct Result<TValue> : IResult, IEquatable<Result<TValu
     public Result(TValue value)
     {
         if (value is null) throw new ArgumentNullException(nameof(value));
-        (_value, IsSuccess) = (value, true);
+        (_value, _error) = (value, SuccessMarker.Instance);
     }
 
     /// <summary>
@@ -225,16 +227,16 @@ public readonly partial struct Result<TValue> : IResult, IEquatable<Result<TValu
     public Result(Error error)
     {
         ArgumentNullException.ThrowIfNull(error);
-        (_error, IsSuccess) = (error, false);
+        _error = error;
     }
 
     public Result(Result<TValue> result) =>
-        (_value, _error, IsSuccess) = (result._value, result._error, result.IsSuccess);
+        (_value, _error) = (result._value, result._error);
 
     /// <summary>
     /// Is <c>true</c> if the <see cref="Result{TValue}"/> is successful, otherwise <c>false</c>.
     /// </summary>
-    public bool IsSuccess { get; }
+    public bool IsSuccess => ReferenceEquals(_error, SuccessMarker.Instance);
 
     /// <summary>
     /// Is <c>true</c> if the <see cref="Result{TValue}"/> is failed, otherwise <c>false</c>.

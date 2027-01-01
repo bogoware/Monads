@@ -37,6 +37,11 @@ updates the changelog and the upgrade guide.
 - 2.4 `Maybe` is read and written by `System.Text.Json`, `Result` is refused. Proof: tests on .NET 10 and .NET 11.
 - 2.5 One test covers the forms of each operation. Proof: coverage is not lower than before, with fewer lines.
 
+## Increment 3
+- 3.1 One command measures version 11.5.2 and the branch on the same calls. Proof: a table with time and memory of both.
+- 3.2 Each gain of the design is there, or the change is dropped. Proof: the table, before and after the change.
+- 3.3 The figures do not get worse unseen. Proof: tests on the bytes allocated and on the size of the types.
+
 ## Constraints
 - Targets net10.0 and net11.0; C# 15 (owner, 2027-01-01).
 - No runtime dependency (requirements.md).
