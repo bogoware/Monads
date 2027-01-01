@@ -19,6 +19,12 @@
 | 4.1 | done | ec2768f | 47 cases reported or left alone; no diagnostic in the samples and the tests, and one appears when a `Result` is ignored in a sample |
 | 4.2 | done | ec2768f | a project that compiles with 11.5.2 has no error left after the fixes; 22 cases one by one |
 | 4.3 | done | ec2768f | `dotnet format` of SDK 10.0.204 on that project, with the package: 0 errors after two runs |
+| 5.1 | done | bb36ed6 | every C# example of the 12 pages and of the README compiles with C# 15, apart from two marked as version 11 |
+| 5.2 | done | bb36ed6 | the figures measured again after the fixes: 16 operations in both versions |
+| 5.3 | done | bb36ed6 | home in both languages and Performance looked at in a browser, at 1280 and 390 pixels |
+| 5.4 | done | 168bb59 | 29 pages from the .NET 10 build; those of the 11 types that are gone are deleted |
+| 5.5 | done | 395eb5e | a member taken out of the record gives an error; 86 accepted differences from 11.5.2 |
+| 5.6 | done | 395eb5e | static and browser checks pass; the script of the documentation rules has no finding |
 
 ## Choices
 - The LINQ operators on a value came with 1.5 instead of increment 2: without them the types could not stop being
@@ -64,3 +70,7 @@
   with a function in a variable, an old name inside the arguments of a base class, `maybe.Value` checked for `null`
   elsewhere). Closed with the seven serious ones; the tests now run the real "fix all". Left: `{ Value: var v }` in a pattern
   is not reported by `BMON003`, the compiler reports it.
+- The sub-nanosecond times of `Match` and `switch` are not published as a gain: the same code of 11, measured twice, gives 0.8
+  and 1.5 ns. The page says that neither allocates memory.
+- The API pages leave out what only the compiler or the serializer uses: the extension blocks, `IUnionMembers`, the converters.
+- The package is compared with 11.5.2 in Release only: a Debug build has no real version.

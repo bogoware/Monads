@@ -7,18 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/Monads/guides/upgrading-to-12/) says what to change, and which changes the compiler does not report.
+To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/Monads/guides/upgrading-to-12/) says what to change, and which changes the compiler does not report. [Made for C# 15](https://bogoware.github.io/Monads/concepts/csharp-15/) shows the new features at work.
 
 ### Added
-- `Result<T>` and `Maybe<T>` are C# 15 unions: a `switch` takes the value out, and the compiler reports a case you forgot. `result switch { int value => ..., Error error => ... }`, `maybe switch { string value => ..., None => ... }`. It allocates no memory, for a value type too
+- `Result<T>` and `Maybe<T>` are C# 15 unions: a `switch` takes the value out, and the compiler reports a case you forgot. `result switch { int value => ..., Error error => ... }`, `maybe switch { string value => ..., None => ... }`. It allocates no memory, for a value type too. See [Made for C# 15](https://bogoware.github.io/Monads/concepts/csharp-15/)
 - [Analyzer rules](https://bogoware.github.io/Monads/guides/analyzer-rules/), in the same package: `BMON001`, a task inside a `Maybe` or a `Result` that nobody awaits; `BMON002`, a `Result` that is ignored; `BMON003`, a name of version 11, with an automatic fix for a whole project
 - `None`, a type of its own: `None.Instance` converts to every `Maybe<T>`
 - `AggregateError` is built with a collection expression: `[with("Invalid order"), first, second]` in C# 15, `AggregateError.Create("Invalid order", [first, second])` in C# 14
-- A LINQ query on a `Maybe<T>` gives a `Maybe`, and one on a `Result<T>` gives a `Result` that keeps the error. The sources can be tasks, all of them or some: the result is a task of the same type
-- `Maybe<T>` is read and written by `System.Text.Json` as its value or `null`. With the source generator, list the type of the value too if nothing else uses it: `[JsonSerializable(typeof(int))]`. A `Result<T>` is refused, with a message that says to match it first
-- `Result.Try` takes a `CancellationToken`: its cancellation is thrown, and every other exception is a failure
+- A [LINQ query](https://bogoware.github.io/Monads/guides/linq-queries/) on a `Maybe<T>` gives a `Maybe`, and one on a `Result<T>` gives a `Result` that keeps the error. The sources can be tasks, all of them or some: the result is a task of the same type
+- `Maybe<T>` is read and written by [`System.Text.Json`](https://bogoware.github.io/Monads/concepts/maybe-monad/#json) as its value or `null`. With the source generator, list the type of the value too if nothing else uses it: `[JsonSerializable(typeof(int))]`. A `Result<T>` is refused, with a message that says to match it first
+- `Result.Try` takes a [`CancellationToken`](https://bogoware.github.io/Monads/concepts/async-programming/#cancellation): its cancellation is thrown, and every other exception is a failure
 - Every operation has the same forms on a value and on a task of it. New on a task: `GetValue`, `GetValueOrThrow`, `GetErrorOrThrow`, `Map(value)`, and `Ensure` with an error made from the value; new on `Result<T>`: `Satisfy` on a value type; new on `Maybe<T>`: `OnEither(() => ...)` and an asynchronous `Where`; new on a sequence: a function for the other case in `MatchEach`
-- Operations on `IAsyncEnumerable<Maybe<T>>`: `MapEach`, `BindEach`, `MatchEach`, `Where`, `WhereNot`, `SelectValues`, `AllSome`, `AllNone`, `AnySome` and `AnyNone`. Those that take a function also accept an asynchronous one, `async x => ...` or `async (x, token) => ...`
+- Operations on [`IAsyncEnumerable<Maybe<T>>`](https://bogoware.github.io/Monads/guides/working-with-collections/#asynchronous-streams): `MapEach`, `BindEach`, `MatchEach`, `Where`, `WhereNot`, `SelectValues`, `AllSome`, `AllNone`, `AnySome` and `AnyNone`. Those that take a function also accept an asynchronous one, `async x => ...` or `async (x, token) => ...`
 - `Maybe<T>` supports value types in every operation: `Maybe.Some("hello").Map(s => s.Length)` is a `Maybe<int>`
 - `Maybe.From`, `Maybe.Some`, `Map`, `MapEach` and `FirstOrNone` turn a nullable value type into a `Maybe` of its value: an `int?` gives a `Maybe<int>`
 - `Map` with an action on `Maybe<T>`, and with an action that takes no value on `Result<T>`, which give a `Unit`
@@ -44,7 +44,7 @@ To be released as 12.0.0. [Upgrading to version 12](https://bogoware.github.io/M
 - **Breaking:** the operations that do not take the value are extension methods in `MaybeExtensions` and `ResultExtensions`, and those on a task in `MaybeAsyncExtensions` and `ResultAsyncExtensions`: a file that calls them needs `using Bogoware.Monads;`
 
 ### Performance
-Measured against 11.5.2 on .NET 10, with the project in `benchmarks/`:
+Measured against 11.5.2 on .NET 10, with the project in `benchmarks/`. All the figures are in [Performance](https://bogoware.github.io/Monads/guides/performance/):
 - `SelectValues` on 100 elements takes a seventh of the time, and 112 bytes instead of 6,496 (`Maybe`) or 9,696 (`Result`); `Where`, `MapEach` and `SelectValues` in a row take a quarter of the time and a fifth of the memory
 - `Map` with an asynchronous function takes half the time and half the memory on a task that is already completed
 - Comparing two `Maybe<int>` takes a sixth of the time and allocates nothing; it used to allocate 24 bytes. The same goes for every value type that implements `IEquatable<T>`
