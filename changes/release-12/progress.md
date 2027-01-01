@@ -8,6 +8,11 @@
 | 1.4 | done | 510fb3b | a `switch` on the three errors has no warning, one without `AggregateError` has it |
 | 1.5 | done | 510fb3b | tests of `switch`, `default` and `null`; 0 bytes allocated by eight matches |
 | 1.6 | done | 3f936a2 | ten laws pass on 100 random cases each |
+| 2.1 | done | ec75368 | 343 calls give the expected type, also with the compiler of the .NET 10 SDK; 78 of the new ones failed before |
+| 2.2 | done | ec75368 | tests of `Try` with a token, with `null`, and of the inner exception |
+| 2.3 | done | ec75368 | queries on values, tasks and both equal the chain of `Bind` and `Map` |
+| 2.4 | done | 1b3a36b | 9 JSON tests on .NET 10 and .NET 11, one with the source generator |
+| 2.5 | done | ec75368 | lines covered from 81.7% to 97.0%, branches from 76.9% to 96.4%; test code from 4,093 to about 2,850 lines |
 
 ## Choices
 - The LINQ operators on a value came with 1.5 instead of increment 2: without them the types could not stop being
@@ -15,3 +20,13 @@
 - `AggregateError` has a `GetEnumerator`, which a collection expression needs, and does not implement
   `IEnumerable<Error>`: `new AggregateError(aggregate)` would have taken the inner errors instead of the error.
 - The .NET 11 SDK is installed for the user in `~/.dotnet`, without administrator rights.
+- Review of increment 1: no critical finding. Its serious one, the script of the API pages that reads the removed .NET 8
+  build, is closed in increment 5; of the minor ones, the coverage collector has no version for the new test platform, and
+  the coverage is measured with `coverlet.console`. The others are fixed.
+- `Try` takes the token as an optional argument, `Try(() => LoadAsync(token), token)`, and not as an argument of the
+  function: no new overload, and the lambda already has the token.
+- `MapError` and the asynchronous error of `Ensure` also take a `Task` of a derived error: without it, calls that
+  compiled in 11 would not. In `Ensure` an `async` lambda that returns two types of error has to declare `Error`.
+- `GetValue` stays a member of the types, against the rule of the design: it has no form that could be ambiguous, and
+  as an extension it broke files without `using Bogoware.Monads`.
+- The check that the site's examples compile goes with the rewriting of the pages, in increment 5.
