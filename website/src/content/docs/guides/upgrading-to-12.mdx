@@ -1,0 +1,151 @@
+---
+title: Upgrading to version 12
+description: "What to change in your code to move from Bogoware.Monads 11 to 12, and which changes the compiler does not report."
+sidebar:
+  label: Upgrading to 12
+  order: 10
+---
+
+import { LinkCard } from '@astrojs/starlight/components';
+
+Version 12 fixes calls that compiled and gave a wrong result. Some of your code will stop compiling, and some will
+compile and behave differently. This page lists both.
+
+## In which order
+
+1. Before you change the version, look for the calls in [Changes the compiler does not report](#changes-the-compiler-does-not-report).
+2. Update the package, and correct what stops compiling with the help of [Changes that stop the build](#changes-that-stop-the-build).
+3. Run your tests.
+
+The supported frameworks are the same as in version 11, and you do not need a newer C#.
+
+## Changes the compiler does not report
+
+### `Where` on a string or on a list
+
+In version 11 the library added `Where` and `WhereNot` to every class. On a list they tested the list itself instead of
+its elements. They are now `SomeIf` and `SomeUnless`, and `Where` is the one of LINQ.
+
+If the value is a sequence, as a `string` is, the old call still compiles and now filters its elements:
+
+```csharp
+// 11: a Maybe<string>. 12: the characters of the name
+var valid = name.Where(n => n != null);
+
+// 12
+var valid = name.SomeIf(n => n.Length > 0); // Maybe<string>
+```
+
+**Look for** `.Where(` and `.WhereNot(` on a single value, on a `string` first. On a list that is not a list of
+`Maybe<T>` or `Result<T>`, check whether your code made up for the wrong result.
+
+### `Maybe<T>` of a value type
+
+`Maybe.None<int>()` was a `Some` that contained `0`. It is now a `None`.
+
+| Expression | 11 | 12 |
+|---|---|---|
+| `Maybe.None<int>().IsSome` | `true` | `false` |
+| `Maybe.None<int>().GetValue(7)` | `0` | `7` |
+| `Maybe.Some(0) == Maybe.None<int>()` | `true` | `false` |
+
+**Look for** `Maybe<int>`, `Maybe<bool>`, `Maybe<Guid>` and the like, and for checks that treat `0` or `Guid.Empty` as
+missing.
+
+### `Map` with an action
+
+`Map(() => { ... })` wrapped the action without running it. It now runs the action, once, if there is a value.
+
+```csharp
+var saved = result.Map(() => { Save(); }); // 11: Result<Action>, nothing saved. 12: Result<Unit>, saved
+```
+
+An `async` action is awaited, so its exceptions reach you. **Look for** `.Map(() =>` and `.Map(async () =>`, and
+remove what you wrote to run the action yourself.
+
+### Equality
+
+- Two `LogicError`s are equal only if they have the same type. Errors with other data override the comparison:
+
+  ```csharp
+  public class DomainError(string message, int code) : LogicError(message)
+  {
+      public int Code { get; } = code;
+
+      public override bool Equals(LogicError? other) => base.Equals(other) && Code == ((DomainError)other!).Code;
+      public override int GetHashCode() => HashCode.Combine(base.GetHashCode(), Code);
+  }
+  ```
+
+- `Result.Success(0) == default(Result<int>)` is `false`: the second is a failure.
+- `Unit.Instance == null` is `false`.
+
+### Smaller changes
+
+| Call | 11 | 12 |
+|---|---|---|
+| `result.Ensure(predicate, () => CreateError())` | Created the error every time | Creates it only if the predicate fails |
+| `values.ToMaybe()` when the first value is `null` | Threw an exception | `None` |
+| `maybe.OfType<TBase>()`, with a base type or an interface | `None` | `Some` |
+| Message of `MaybeNoneException` | `Value cannot be null. (Parameter 'The Maybe is None')` | `The Maybe is None` |
+
+## Changes that stop the build
+
+### `Maybe<T>.Value` is gone
+
+It returned `null` on a `None`, so it was easy to forget the empty case. Say what happens in both cases:
+
+| Instead of | Write |
+|---|---|
+| `maybe.Value ?? "default"` | `maybe.GetValue("default")` |
+| `maybe.Value?.Length` | `maybe.Map(s => s.Length)` |
+| `if (maybe.Value is { } value) Use(value);` | `maybe.IfSome(value => Use(value))` |
+| `maybe.Value is null ? "none" : maybe.Value` | `maybe.Match(value => value, "none")` |
+
+If a `None` is a bug at that point, `GetValueOrThrow()` throws a `MaybeNoneException`. `Result<T>.Value` does not
+change.
+
+### Renamed methods
+
+| 11 | 12 |
+|---|---|
+| `value.Where(predicate)`, on a single value | `value.SomeIf(predicate)` |
+| `value.WhereNot(predicate)`, on a single value | `value.SomeUnless(predicate)` |
+| `task.Map(() => error)`, to change the error of a `Task<Result<T>>` | `task.MapError(() => error)` |
+| `task.RecoverWith(async value => ..., error)`, with a predicate | `task.Ensure(async value => ..., error)` |
+| `result.RecoverWith<T, TError>(value)` | `result.RecoverWith(value)` |
+
+### Nullable value types
+
+`Maybe.From`, `Maybe.Some`, `Map`, `MapEach` and `ToMaybe` give a `Maybe` of the value, and `null` becomes `None`:
+
+```csharp
+int? age = null;
+
+Maybe<int?> before = Maybe.From(age); // 11
+Maybe<int> after = Maybe.From(age);   // 12
+```
+
+Remove the `?` from the types you declared. Only a type written explicitly, as in `Maybe.None<int?>()`, keeps it.
+
+### Ambiguous `Where` on `Maybe`s of a value type
+
+LINQ and the library both have a `Where` for a sequence of `Maybe<int>`. If the lambda is valid for both, write its type:
+
+```csharp
+ages.Where((int age) => true);                        // on the values
+ages.Where((Maybe<int> age) => age == Maybe.Some(1)); // on the Maybes
+```
+
+### Calls that name the extension class
+
+`ToMaybe` is in `MaybeConditionExtensions`, and the `Map` methods of `MaybeExtensions` and `MaybeAsyncExtensions` are in
+`MaybeMapExtensions` and `MaybeMapAsyncExtensions`. Calls written as `value.ToMaybe()` do not change.
+
+## What you can simplify
+
+- `name.Map(n => n.Length)` gives a `Maybe<int>`: you no longer need a class around a number.
+- `MapEach`, `Where` and the other operations on sequences also work on an `IAsyncEnumerable<Maybe<T>>`.
+
+<LinkCard title="Working with Collections" description="Operations on sequences and asynchronous streams" href="/Monads/guides/working-with-collections/" />
+<LinkCard title="Changelog" description="Everything that changed in each version" href="/Monads/changelog/" />

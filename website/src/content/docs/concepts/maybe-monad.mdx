@@ -102,15 +102,8 @@ var result = maybe
 
 ## Avoid extracting the value
 
-`Value` and `GetValueOrThrow()` throw a `MaybeNoneException` on a `None`. Prefer the operations that say what happens in
-both cases:
-
-| Instead of | Write |
-|---|---|
-| `maybe.Value ?? "default"` | `maybe.GetValue("default")` |
-| `maybe.Value?.Length` | `maybe.Map(s => s.Length)` |
-| `if (maybe.Value is { } value) Use(value);` | `maybe.IfSome(value => Use(value))` |
-| `maybe.Value is null ? "none" : maybe.Value` | `maybe.Match(value => value, "none")` |
+`GetValueOrThrow()` is unsafe: it throws a `MaybeNoneException` on a `None`. Prefer the operations that say what
+happens in both cases: `Match`, `Map`, `IfSome` and `GetValue`.
 
 ## See Also
 

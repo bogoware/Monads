@@ -981,17 +981,10 @@ var value = maybe.GetValue("default"); // Returns "default"
 var value2 = maybe.GetValue(() => GetDefaultValue()); // Lazy evaluation
 ```
 
-##### Value and GetValueOrThrow
+##### GetValueOrThrow
 
-`Value` and `GetValueOrThrow()` are unsafe: they throw a `MaybeNoneException` on a `None`. Prefer the operations that
-say what happens in both cases:
-
-| Instead of | Write |
-|---|---|
-| `maybe.Value ?? "default"` | `maybe.GetValue("default")` |
-| `maybe.Value?.Length` | `maybe.Map(s => s.Length)` |
-| `if (maybe.Value is { } value) Use(value);` | `maybe.IfSome(value => Use(value))` |
-| `maybe.Value is null ? "none" : maybe.Value` | `maybe.Match(value => value, "none")` |
+`GetValueOrThrow()` is unsafe: it throws a `MaybeNoneException` on a `None`. Prefer the operations that say what
+happens in both cases: `Match`, `Map`, `IfSome` and `GetValue`.
 
 ##### OfType
 Safe type casting, to a derived type, a base type or an interface of the value:

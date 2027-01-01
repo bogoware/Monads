@@ -59,25 +59,6 @@ public bool IsNone { get; }
 
 [Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
-### **Value**
-
-Gets the value if the maybe is some, otherwise throws a [MaybeNoneException](/Monads/api/bogowaremonadsmaybenoneexception/).
- This property is unsafe: prefer `Match`, `Map`, `IfSome` or `GetValue`, which say what
- happens on a `None`.
-
-```csharp
-public TValue Value { get; }
-```
-
-#### Property Value
-
-TValue<br>
-
-#### Exceptions
-
-[MaybeNoneException](/Monads/api/bogowaremonadsmaybenoneexception/)<br>
-The maybe is none.
-
 ## Constructors
 
 ### **Maybe(TValue)**
@@ -108,7 +89,9 @@ Maybe(Maybe<TValue> maybe)
 
 ### **GetValueOrThrow()**
 
-Returns the value if the maybe is some, otherwise throws an exception.
+Returns the value if the maybe is some, otherwise throws a [MaybeNoneException](/Monads/api/bogowaremonadsmaybenoneexception/).
+ This method is unsafe: prefer `Match`, `Map`, `IfSome` or `GetValue`, which say what
+ happens on a `None`.
 
 ```csharp
 TValue GetValueOrThrow()
@@ -121,6 +104,7 @@ TValue<br>
 #### Exceptions
 
 [MaybeNoneException](/Monads/api/bogowaremonadsmaybenoneexception/)<br>
+The maybe is none.
 
 ### **Map&lt;TNewValue&gt;(Func&lt;TValue, TNewValue&gt;)**
 
