@@ -1,16 +1,14 @@
 ---
 title: Installare Bogoware.Monads
-description: Installa Bogoware.Monads da NuGet e comincia a usare le monadi Result e Maybe nei tuoi progetti C#.
+description: Installa Bogoware.Monads da NuGet, scegli la versione di C# e scrivi i primi Result e Maybe in un progetto .NET 10 o .NET 11.
 sidebar:
   label: Installazione
   order: 1
 ---
 
-import { Tabs, TabItem, Steps, LinkCard } from '@astrojs/starlight/components';
+import { Tabs, TabItem, LinkCard } from '@astrojs/starlight/components';
 
 ## Il pacchetto NuGet
-
-Installa Bogoware.Monads da NuGet:
 
 <Tabs>
   <TabItem label=".NET CLI">
@@ -25,31 +23,56 @@ Installa Bogoware.Monads da NuGet:
   </TabItem>
 </Tabs>
 
+Il pacchetto non ha dipendenze. Contiene la libreria e il suo [analizzatore](/Monads/it/guides/analyzer-rules/), che segnala
+i task persi e i risultati ignorati mentre scrivi.
+
 ## Piattaforme supportate
 
-| Piattaforma | Versione |
-|-------------|----------|
-| .NET Standard | 2.1 |
-| .NET | 8.0, 9.0, 10.0 |
+| Piattaforma | C# | Che cosa puoi usare |
+|---|---|---|
+| .NET 11 | 15, predefinito | Tutto |
+| .NET 10 | 14, predefinito | Tutto, tranne `switch` su un `Result` o un `Maybe` e il `with(...)` nelle espressioni di collezione |
+| .NET 10 | 15, con l'SDK di .NET 11 | Tutto |
 
-## Uso di base
+Per usare C# 15 in un progetto .NET 10, installa l'SDK di .NET 11 e aggiungi questa riga al file di progetto. Il progetto
+continua a funzionare su .NET 10:
 
-<Steps>
+```xml
+<LangVersion>15</LangVersion>
+```
 
-1. Aggiungi il namespace al codice:
+Sui framework precedenti usa la versione 11 del pacchetto.
 
-   ```csharp
-   using Bogoware.Monads;
-   ```
+## Primi passi
 
-2. Ora puoi usare `Result<T>` e `Maybe<T>` nei tuoi progetti.
+`Maybe<T>` è un valore che può mancare. `Result<T>` è l'esito di un'operazione che può fallire. Aggiungi uno `using` e
+lascia che siano i tipi a dire che cosa può succedere:
 
-</Steps>
+```csharp
+using Bogoware.Monads;
+
+Result<int> ParseAge(string text)
+    => int.TryParse(text, out var age) ? age : new LogicError($"'{text}' non è un numero");
+
+var message = ParseAge("42").Ensure(age => age >= 18, new LogicError("Troppo giovane")) switch
+{
+    int age => $"Ti diamo il benvenuto: hai {age} anni",
+    Error error => error.Message
+};
+```
+
+Un valore e un errore si convertono entrambi in un `Result`, quindi un metodo restituisce quello che ha. Lo `switch` copre
+i due casi, e se ne dimentichi uno il compilatore te lo dice. In C# 14 scrivi la stessa cosa con `Match`:
+
+```csharp
+var message = FindOrder(1).Match(order => $"Totale: {order.Total}", error => error.Message);
+```
 
 ## Per continuare
 
 Queste pagine sono in inglese.
 
-<LinkCard title={'La monade Result&lt;T&gt;'} description="Come modellare le operazioni che possono fallire" href="/Monads/it/concepts/result-monad/" />
-<LinkCard title={'La monade Maybe&lt;T&gt;'} description="Come gestire in sicurezza i valori facoltativi" href="/Monads/it/concepts/maybe-monad/" />
-<LinkCard title="Riferimento API" description="La documentazione completa delle API" href="/Monads/api/" />
+<LinkCard title={'Result&lt;T&gt;'} description="Le operazioni che possono fallire" href="/Monads/it/concepts/result-monad/" />
+<LinkCard title={'Maybe&lt;T&gt;'} description="I valori che possono mancare" href="/Monads/it/concepts/maybe-monad/" />
+<LinkCard title="Fatta per C# 15" description="Union, gerarchie chiuse ed espressioni di collezione" href="/Monads/it/concepts/csharp-15/" />
+<LinkCard title="Passare alla versione 12" description="Che cosa cambiare se arrivi dalla versione 11" href="/Monads/it/guides/upgrading-to-12/" />

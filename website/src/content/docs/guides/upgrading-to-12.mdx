@@ -4,17 +4,20 @@ description: "What to change in your code to move from Bogoware.Monads 11 to 12,
 sidebar:
   label: Upgrading to 12
   order: 10
+  badge: { text: New in 12, variant: tip }
 ---
 
 import { LinkCard } from '@astrojs/starlight/components';
 
-Version 12 fixes calls that compiled and gave a wrong result. Some of your code will stop compiling, and some will
-compile and behave differently. This page lists both.
+Version 12 is [made for C# 15](/Monads/concepts/csharp-15/), is [much faster](/Monads/guides/performance/), and fixes calls that
+compiled and gave a wrong result. Some of your code will stop compiling, and some will compile and behave differently. This
+page lists both.
 
 ## In which order
 
 1. Before you change the version, look for the calls in [Changes the compiler does not report](#changes-the-compiler-does-not-report).
-2. Update the package, and let the analyzer write the new names. Repeat this command until it changes nothing:
+2. Update the package in every project that uses the library, and add it to those that get it through another project: the
+   analyzer does not reach them. Then let it write the new names. Repeat this command until it changes nothing:
 
    ```bash
    dotnet format analyzers --diagnostics BMON003 --severity error
@@ -41,11 +44,8 @@ its elements. They are now `SomeIf` and `SomeUnless`, and `Where` is the one of 
 If the value is a sequence, as a `string` is, the old call still compiles and now filters its elements:
 
 ```csharp
-// 11: a Maybe<string>. 12: the characters of the name
-var valid = name.Where(n => n != null);
-
-// 12
-var valid = name.SomeIf(n => n.Length > 0); // Maybe<string>
+var before = name.Where(n => n != null);    // 11: a Maybe<string>. 12: the characters of the name
+var after = name.SomeIf(n => n.Length > 0); // 12: a Maybe<string>
 ```
 
 **Look for** `.Where(` and `.WhereNot(` on a single value, on a `string` first. On a list that is not a list of
@@ -69,7 +69,7 @@ missing.
 `Map(() => { ... })` wrapped the action without running it. It now runs the action, once, if there is a value.
 
 ```csharp
-var saved = result.Map(() => { Save(); }); // 11: Result<Action>, nothing saved. 12: Result<Unit>, saved
+var saved = FindOrder(1).Map(() => { Log("found"); }); // 11: nothing is logged. 12: it is, and saved is a Result<Unit>
 ```
 
 An `async` action is awaited, so its exceptions reach you. **Look for** `.Map(() =>` and `.Map(async () =>`, and
@@ -81,9 +81,11 @@ remove what you wrote to run the action yourself.
 `Result` and a function that gives `null` to `Map`. In `Result.Try` a `null` is a failure.
 
 ```csharp
-Result<User> user = repository.Find(id);               // throws if Find gives null
-Result<Maybe<User>> user = Maybe.From(repository.Find(id)); // the absence is part of the success
-Result<User> user = Maybe.From(repository.Find(id)).MapToResult(() => new LogicError("No such user")); // it is an error
+string? home = Environment.GetEnvironmentVariable("HOME");
+
+Result<string> first = home!;                     // throws if it is null
+Result<Maybe<string>> second = Maybe.From(home);  // the absence is part of the success
+Result<string> third = Maybe.From(home).MapToResult(() => new LogicError("No HOME")); // it is an error
 ```
 
 `Result.Failure<T>(null)` and a `null` error throw too.
@@ -139,13 +141,18 @@ If a `None` is a bug at that point, `GetValueOrThrow()` throws a `MaybeNoneExcep
 
 They threw an exception in the wrong case. Say what happens in both, with a `switch` or with `Match`:
 
+{/* not compiled: version 11 */}
 ```csharp
 // 11
-if (result.IsSuccess) Show(result.Value); else Show(result.Error.Message);
+if (result.IsSuccess) Log(result.Value.Id); else Log(result.Error.Message);
+```
+
+```csharp
+var result = FindOrder(1);
 
 // 12
-Show(result switch { string value => value, Error error => error.Message }); // C# 15
-Show(result.Match(value => value, error => error.Message));                  // C# 14
+Log(result switch { Order order => $"{order.Id}", Error error => error.Message }); // C# 15
+Log(result.Match(order => $"{order.Id}", error => error.Message));                 // C# 14
 ```
 
 Where you already know the case, in a test for example, `GetValueOrThrow()` and `GetErrorOrThrow()` do what the two
@@ -156,12 +163,19 @@ properties did.
 You could write `foreach` on a single `Maybe`, and a query on a `Result` lost its error. Now a query gives a `Maybe` or a
 `Result`, and a sequence of them gives its values with `SelectValues()`:
 
+{/* not compiled: version 11 */}
 ```csharp
-IEnumerable<string> before = from a in first from b in second select a + b; // 11
-Maybe<string> after = from a in first from b in second select a + b;        // 12
+// 11
+IEnumerable<string> titles = from author in FindAuthor(1) from book in FindLatestBook(author) select book.Title;
+var names = from maybe in authors from author in maybe select author.Name;
+```
 
-var before = from maybe in maybes from value in maybe select value.Name; // 11
-var after = from value in maybes.SelectValues() select value.Name;       // 12
+```csharp
+Maybe<Author>[] authors = [FindAuthor(1), FindAuthor(2)];
+
+// 12
+Maybe<string> title = from author in FindAuthor(1) from book in FindLatestBook(author) select book.Title;
+var names = from author in authors.SelectValues() select author.Name;
 ```
 
 `foreach (var value in maybe)` becomes `maybe.OnSome(value => ...)`. A query on a `Result` has no `where`, because a
@@ -199,17 +213,16 @@ condition that fails needs an error: use `Ensure`.
 | `result.Match(1, 2)` | `result.Match(_ => 1, 2)` |
 | `result.Match(() => 1, () => 2)` | `result.Match(_ => 1, () => 2)` |
 
-The second argument is a value or a function, as before.
+The second argument is a value or a function, as before. `MatchEach`, on a sequence of `Maybe`, now takes a function too, so a
+bare `null` is ambiguous there: write `maybes.MatchEach(s => s + "!", (string?)null)`.
 
 ### Nullable value types
 
 `Maybe.From`, `Maybe.Some`, `Map`, `MapEach` and `FirstOrNone` give a `Maybe` of the value, and `null` becomes `None`:
 
 ```csharp
-int? age = null;
-
-Maybe<int?> before = Maybe.From(age); // 11
-Maybe<int> after = Maybe.From(age);   // 12
+// 11: Maybe<int?>
+Maybe<int> age = Maybe.From((int?)null);
 ```
 
 Remove the `?` from the types you declared. Only a type written explicitly, as in `Maybe.None<int?>()`, keeps it.
@@ -219,8 +232,10 @@ Remove the `?` from the types you declared. Only a type written explicitly, as i
 LINQ and the library both have a `Where` for a sequence of `Maybe<int>`. If the lambda is valid for both, write its type:
 
 ```csharp
-ages.Where((int age) => true);                        // on the values
-ages.Where((Maybe<int> age) => age == Maybe.Some(1)); // on the Maybes
+Maybe<int>[] ages = [18, 42];
+
+var first = ages.Where((int age) => true);                         // on the values
+var second = ages.Where((Maybe<int> age) => age == Maybe.Some(1)); // on the Maybes
 ```
 
 ### Functions that return a `ValueTask`
@@ -229,8 +244,10 @@ ages.Where((Maybe<int> age) => age == Maybe.Some(1)); // on the Maybes
 a `Task` to await:
 
 ```csharp
-Result<ValueTask<int>> before = result.Map(x => LoadAsync(x)); // 11
-Result<int> after = await result.Map(x => LoadAsync(x));       // 12
+static ValueTask<int> CountAsync(Order order) => new(1);
+
+// 11: a Result<ValueTask<int>>, without await
+Result<int> count = await FindOrder(1).Map(order => CountAsync(order));
 ```
 
 The compiler reports the old type where you declared it, but not a call whose result you ignore, such as
@@ -248,9 +265,9 @@ They are in `MaybeExtensions` and `ResultExtensions`, and those on a task in `Ma
 
 - A `Match` with long functions reads better as a `switch`, and the compiler tells you when a case is missing.
 - `name.Map(n => n.Length)` gives a `Maybe<int>`: you no longer need a class around a number.
-- `try` and `catch` around an operation that can be cancelled become `Result.Try(() => LoadAsync(token), token)`, which
+- A `try` and a `catch` around an operation that can be cancelled becomes `Result.Try(() => LoadAsync(token), token)`, which
   throws the cancellation and turns the other exceptions into a failure.
 - `MapEach`, `Where` and the other operations on sequences also work on an `IAsyncEnumerable<Maybe<T>>`.
 
-<LinkCard title="Working with Collections" description="Operations on sequences and asynchronous streams" href="/Monads/guides/working-with-collections/" />
+<LinkCard title="Working with collections" description="Operations on sequences and asynchronous streams" href="/Monads/guides/working-with-collections/" />
 <LinkCard title="Changelog" description="Everything that changed in each version" href="/Monads/changelog/" />

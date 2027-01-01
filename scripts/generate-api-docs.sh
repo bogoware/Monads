@@ -6,9 +6,8 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 DOCS_API_DIR="$ROOT_DIR/website/src/content/docs/api"
-# xmldoc2md runs on .NET 8 and cannot load the net9.0 or net10.0 builds, and find returns the target
-# folders in no fixed order: always read the net8.0 build.
-API_TFM="net8.0"
+# The public API is the same on each target, and find returns the folders in no fixed order: always read this one
+API_TFM="net10.0"
 
 echo "=== Generating API Documentation ==="
 
@@ -47,6 +46,8 @@ node "$SCRIPT_DIR/resolve-extension-docs.js" "$XML_FILE"
 
 # Create output directory
 mkdir -p "$DOCS_API_DIR"
+# The pages of the types that are gone have to go too
+rm -f "$DOCS_API_DIR"/*.md
 
 # Generate markdown documentation
 echo "Generating markdown from XML documentation..."

@@ -1,103 +1,130 @@
 ---
-title: "The Result<T> Monad for Error Handling"
-description: "Use Result<T> to model operations that can fail with explicit, composable error handling in C#."
+title: "Result<T>: operations that can fail"
+description: "Use Result<T> to write operations that can fail as a chain of steps: the error is in the signature, and the first failure ends the chain."
 sidebar:
-  label: "Result<T> Monad"
-  order: 1
+  label: "Result<T>"
+  order: 2
 ---
 
-import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Badge, LinkCard } from '@astrojs/starlight/components';
 
-The `Result<T>` monad is designed for modeling operations that can either fail or return a value. It is a generic type, with `T` representing the type of the value returned by the successful operation.
-
-## Design Goals
-
-`Result<T>` provides a set of methods that facilitate chaining operations in a functional way:
-
-| Method | Purpose |
-|--------|---------|
-| `Map` | Transform the value (happy flow) |
-| `MapError` | Transform the error (unhappy flow) |
-| `Bind` | Chain operations returning `Result<T>` |
-| `Match` | Handle both success and failure paths |
-| `RecoverWith` | Recover from an error |
-| `Ensure` | Assert a condition on the value |
-| `OnSuccess` | Execute side effects on success |
-| `OnFailure` | Execute side effects on failure |
-
-## Creating Results
+A `Result<T>` is a success with a value, or a failure with an [`Error`](/Monads/concepts/error-types/). A method that returns
+one says in its signature that it can fail, and who calls it cannot take the value without noticing.
 
 ```csharp
-// Success
-var success = Result.Success(42);
-var unitSuccess = Result.Unit; // For void operations
-
-// Failure
-var failure = Result.Failure<int>("Something went wrong");
-var customFailure = Result.Failure<int>(new CustomError("Details"));
-
-// From values
-var fromValue = Result.From(42);
+public async Task<string> Checkout(int orderId)
+    => await FindOrder(orderId)
+        .Ensure(order => order.Total > 0, new LogicError("The order is empty"))
+        .Bind(order => CheckStock(order))
+        .Bind(order => PayAsync(order))
+        .OnSuccess(receipt => SendReceiptAsync(receipt))
+        .OnFailure(error => Log(error))
+        .Match(receipt => $"Paid {receipt.Total}", error => error.Message);
 ```
 
-## Core Operations
+Read it from top to bottom: it is the list of what happens. Each step runs only if the ones before succeeded, and an error
+goes straight to the end. There is no `try`, no `if`, and no step that runs on a value that does not exist.
 
-### Map
+## Create a result
 
-Transforms the value if the result is successful:
+A value and an error convert to a `Result`, so you return what you have:
 
 ```csharp
-var result = Result.Success(42);
-var doubled = result.Map(x => x * 2); // Result<int> with 84
-var text = result.Map(x => $"Value: {x}"); // Result<string>
+Result<decimal> Discount(string code) => code switch
+{
+    "SUMMER" => 0.20m,
+    "" => new LogicError("No code"),
+    _ => new LogicError($"Unknown code: {code}")
+};
 ```
 
-### Bind
+| Method | Gives |
+|---|---|
+| `Result.Success(value)` | A success |
+| `Result.Failure<T>(error)`, `Result.Failure<T>("message")` | A failure |
+| `Result.Unit` | The success of an operation that returns nothing, a `Result<Unit>` |
+| `Result.Ensure(condition, () => error)` | A success if the condition holds: a good start for a chain |
+| `Result.Try(() => ...)` | The value of a function, or a failure with its exception |
 
-Chains operations that return `Result<T>`:
+A success is never `null`. If a success can have no value, say so with a `Result<Maybe<T>>`.
+
+### Call code that throws
+
+<Badge text="Improved in 12" variant="note" />
+
+`Result.Try` runs a function and turns an exception into a failure with a `RuntimeError`. Give it a token, and the
+cancellation of that token is thrown, because a cancelled operation did not fail:
 
 ```csharp
-public Result<int> ParseNumber(string text) =>
-    int.TryParse(text, out var num)
-        ? Result.Success(num)
-        : Result.Failure<int>("Invalid number");
-
-var result = ParseNumber("42")
-    .Bind(n => ValidateRange(n))
-    .Map(n => n * 2);
+async Task<Result<string>> ReadAsync(string path, CancellationToken token)
+    => await Result.Try(() => File.ReadAllTextAsync(path, token), token);
 ```
 
-### Match
+## Go on
 
-Handles both success and failure cases:
+| Operation | On a success | On a failure |
+|---|---|---|
+| `Map` | Changes the value | Keeps the error |
+| `Bind` | Goes on with an operation that returns a `Result` | Keeps the error |
+| `Ensure` | Becomes a failure if the value does not satisfy a condition | Keeps the error |
+| `MapError` | Keeps the value | Changes the error |
+| `RecoverWith` | Keeps the value | Becomes a success with another value |
+| `OnSuccess`, `OnFailure`, `OnEither` | Run a side effect, and give back the same result | The same |
+
+`Map` takes a function that always works, and `Bind` one that can fail:
 
 ```csharp
-var message = result.Match(
-    value => $"Success: {value}",
-    error => $"Failed: {error.Message}"
-);
+Result<string> label = FindOrder(1).Map(order => $"Order {order.Id}");
+Result<Order> ready = FindOrder(1).Bind(order => CheckStock(order));
 ```
 
-## Unsafe Methods
-
-<Aside type="danger" title="Unsafe Methods">
-These methods deviate from the functional paradigm and should be used sparingly. They throw exceptions when called on the wrong state, bypassing the safety guarantees that `Result<T>` provides.
-</Aside>
+The error of an `Ensure` can use the value, and is created only if the condition fails:
 
 ```csharp
-// Extract value (throws if failure)
-var value = result.Value;
-var value2 = result.GetValueOrThrow();
-
-// Extract error (throws if success)
-var error = failedResult.Error;
-
-// Throw if failure
-result.ThrowIfFailure();
+Result<Order> affordable = FindOrder(1)
+    .Ensure(order => order.Total < 500, order => new LogicError($"{order.Total} is over the limit"));
 ```
 
-## See Also
+Every function can be asynchronous, and every operation works on a `Task<Result<T>>` as it does on a `Result<T>`: see
+[Async programming](/Monads/concepts/async-programming/).
 
-<LinkCard title="Error Types" description="Learn about the structured error hierarchy" href="/Monads/concepts/error-types/" />
-<LinkCard title={'Maybe&lt;T&gt; Monad'} description="Handle optional values with Maybe" href="/Monads/concepts/maybe-monad/" />
-<LinkCard title="Async Programming" description="Use Result with async/await patterns" href="/Monads/concepts/async-programming/" />
+## Take the value out
+
+<Badge text="New in 12" variant="tip" />
+
+At the end of the chain, a `switch` says what each case becomes:
+
+```csharp
+var text = FindOrder(1) switch
+{
+    Order order => $"Total: {order.Total}",
+    Error error => error.Message
+};
+```
+
+`Match` does the same inside a chain, and in C# 14:
+
+```csharp
+var total = FindOrder(1).Map(order => order.Total).Match(value => value.ToString("C"), "not available");
+```
+
+If all you need is a value to fall back on, `GetValue` is shorter. `Satisfy` answers a question about the value:
+
+```csharp
+decimal total = FindOrder(1).Map(order => order.Total).GetValue(0);
+bool isLarge = FindOrder(1).Satisfy(order => order.Total > 1000);
+```
+
+### When a failure is a bug
+
+`GetValueOrThrow()`, `GetErrorOrThrow()` and `ThrowIfFailure()` throw an exception in the other case. Their names say it,
+because they give up what a `Result` is for. Use them where you already know the case, as in a test.
+
+## Values, not references
+
+Two results are equal if they have equal values or equal errors. `default(Result<T>)`, which nobody gave a value or an error,
+is a failure. A `Result` cannot be written as JSON, because an error cannot be read back: match it first.
+
+<LinkCard title="Error types" description="The errors of a result, and your own" href="/Monads/concepts/error-types/" />
+<LinkCard title="Railway-oriented programming" description="How to design a chain of steps" href="/Monads/guides/railway-oriented-programming/" />
+<LinkCard title="Working with collections" description="Many results at once" href="/Monads/guides/working-with-collections/" />

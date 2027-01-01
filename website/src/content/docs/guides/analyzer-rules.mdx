@@ -4,10 +4,12 @@ description: "The mistakes with Result and Maybe that the package reports while 
 sidebar:
   label: Analyzer rules
   order: 9
+  badge: { text: New in 12, variant: tip }
 ---
 
 Some calls compile and do the wrong thing. The package contains an analyzer that reports them in the editor and in the
-build: there is nothing else to install.
+build. In a solution with several projects, add the package to each project that uses the library: an analyzer does not pass
+from a project to those that refer to it.
 
 | Rule | Reports | Severity |
 |---|---|---|
@@ -21,34 +23,39 @@ build: there is nothing else to install.
 read the value, and its exception is lost.
 
 ```csharp
-var prices = orders.MapEach(order => LoadPriceAsync(order)); // BMON001: IEnumerable<Result<Task<decimal>>>
+var prices = orders.MapEach(order => LoadPriceAsync(order)); // BMON001: a sequence of Result<Task<decimal>>
 ```
 
 Operations on a single value await the function, and give a task:
 
 ```csharp
-Result<decimal> price = await order.Map(o => LoadPriceAsync(o));
+Result<decimal> price = await FindOrder(1).Map(order => LoadPriceAsync(order));
 ```
 
 On a sequence, await each operation, or use an `IAsyncEnumerable<Maybe<T>>`, whose operations accept asynchronous
-functions. `Maybe.Some(task)`, `Maybe.From(task)` and `Result.Success(task)` are not reported: there the task is in plain
-sight.
+functions. `Maybe.Some(task)`, `Maybe.From(task)` and `Result.Success(task)` are not reported, and neither are the operations on what
+they give: there the task is in plain sight.
 
 ## BMON002
 
 **A method returned a `Result`, and the code does not look at it.** If it failed, nobody knows.
 
 ```csharp
-Save(order);                                  // BMON002
-order.OnSuccess(o => SaveAsync(o));           // BMON002: the Result of SaveAsync is lost
-Save(order).OnSuccess(o => Log(o));           // BMON002: what about the failure?
+Save(order);                                         // BMON002
+FindOrder(1).OnSuccess(found => SaveAsync(found));   // BMON002: the Result of SaveAsync is lost
+Save(order).OnSuccess(saved => Log(saved));          // BMON002: what about the failure?
+Task Handle(Order next) => SaveAsync(next);          // BMON002: the caller sees a plain Task
 
-Save(order).OnFailure(error => Log(error));   // handled
-return Save(order);                           // handed to the caller
-_ = Save(order);                              // ignored on purpose
+Save(order).OnFailure(error => Log(error));          // handled
+Result<Order> Store(Order next) => Save(next);       // handed to the caller
+_ = Save(order);                                     // ignored on purpose
 ```
 
-To go on with another operation that can fail, use `Bind`: `order.Bind(o => SaveAsync(o))`.
+To go on with another operation that can fail, use `Bind`: `FindOrder(1).Bind(found => SaveAsync(found))`.
+
+A side effect on a variable, as in `result.OnSuccess(...)`, is not reported: the rest of the code can still look at the
+variable. In a test, `Assert.ThrowsAsync<T>(() => SaveAsync(order))` is reported, because the function it takes returns a plain
+`Task`: write `async () => _ = await SaveAsync(order)`.
 
 ## BMON003
 
@@ -59,8 +66,14 @@ update the package, and repeat it until it changes nothing:
 dotnet format analyzers --diagnostics BMON003 --severity error
 ```
 
-The rule has no automatic fix for `maybe.Value` next to a check for `null`, as in `maybe.Value ?? "none"`: say what you
-mean with `GetValue`, `Map` or `Match`. [Upgrading to version 12](/Monads/guides/upgrading-to-12/) has an example of each.
+The fix writes only what does the same as before. These are reported, and left to you:
+
+- `maybe.Value`, unless a member of the value follows it, as in `maybe.Value.Length`. It gave `null` on a `None`, and your code may
+  count on it: say what you mean with `GetValue`, `Map` or `Match`.
+- A class that extends `Error` and has no text to pass to `LogicError` as the message.
+- A `Match` whose first argument contains an `await`.
+
+[Upgrading to version 12](/Monads/guides/upgrading-to-12/) has an example of each.
 
 ## Change the severity
 

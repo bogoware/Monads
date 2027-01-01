@@ -1,0 +1,125 @@
+---
+title: "Made for C# 15: unions and patterns"
+description: "How Result, Maybe and Error use the unions, closed hierarchies and collection expressions of C# 15, and what you gain in your code."
+sidebar:
+  label: "Made for C# 15"
+  order: 1
+  badge: { text: New in 12, variant: tip }
+---
+
+import { Badge, LinkCard } from '@astrojs/starlight/components';
+
+`Result<T>` is a value or an error. `Maybe<T>` is a value or nothing. Until now C# had no way to say "or", and a library had
+to hide it behind methods. C# 15 has unions, and version 12 is written on them: the language itself knows the cases.
+
+## A switch that knows every case
+
+<Badge text="New in 12" variant="tip" />
+
+```csharp
+string Describe(Result<Order> result) => result switch
+{
+    Order order => $"Order {order.Id}: {order.Total}",
+    Error error => $"Failed: {error.Message}"
+};
+
+string Greet(Maybe<string> name) => name switch
+{
+    string found => $"Hello, {found}!",
+    None => "Hello, stranger!"
+};
+```
+
+There is no property to read and no exception to fear: the pattern gives you the value only where there is one. There is no
+`_ =>` either. The two cases are all the cases, and if you forget one the compiler says which.
+
+It costs nothing. A `switch` on a union calls no function and allocates no memory, for a value type too: see
+[Performance](/Monads/guides/performance/).
+
+## Patterns go all the way down
+
+<Badge text="New in 12" variant="tip" />
+
+The pattern of a case can look inside the value, or inside the error:
+
+```csharp
+string Shipping(Result<Order> result) => result switch
+{
+    Order { Total: >= 50 } => "Free shipping",
+    Order { Customer.Phone: var phone } => phone switch
+    {
+        string number => $"We will call {number}",
+        None => "We will write to you"
+    },
+    OutOfStock { Title: var title } => $"'{title}' will be back soon",
+    Error error => error.Message
+};
+```
+
+Your own errors are in the same `switch` as the value. The special cases come first, and `Error` closes the list.
+
+`is` works too, when you need one case only:
+
+```csharp
+if (FindOrder(1) is Order { Total: > 1000 } large)
+    Log($"A large order: {large.Id}");
+```
+
+## Errors are a closed family
+
+<Badge text="New in 12" variant="tip" />
+
+`Error` is a `closed` class: it has three kinds, and nobody can add a fourth. A `switch` on the three is complete, with no
+default branch to write and to forget about:
+
+```csharp
+int StatusCode(Error error) => error switch
+{
+    LogicError => 400,
+    RuntimeError => 500,
+    AggregateError => 422
+};
+```
+
+The errors of your application extend `LogicError`: see [Error types](/Monads/concepts/error-types/).
+
+## Many errors in one expression
+
+<Badge text="New in 12" variant="tip" />
+
+An `AggregateError` is written as the list it is. `with(...)` gives it a message:
+
+```csharp
+AggregateError Check(Customer customer, IEnumerable<Error> others)
+    => [with($"{customer.Name} cannot order"), new LogicError("No address"), .. others];
+```
+
+## Queries that keep the error
+
+<Badge text="Improved in 12" variant="note" />
+
+The query syntax of LINQ reads a chain of steps from top to bottom, and each step can use the values of all the ones before:
+
+```csharp
+Result<Receipt> receipt =
+    from order in FindOrder(1)
+    from available in CheckStock(order)
+    from payment in Pay(available)
+    select new Receipt(order.Id, payment.Total);
+```
+
+The first step that fails ends the query, and its error is in the result. See [LINQ queries](/Monads/guides/linq-queries/).
+
+## With C# 14
+
+The same package works with C# 14 on .NET 10. Only two things need C# 15, and both have another form:
+
+| C# 15 | C# 14 |
+|---|---|
+| `result switch { int value => ..., Error error => ... }` | `result.Match(value => ..., error => ...)` |
+| `[with("message"), first, second]` | `AggregateError.Create("message", [first, second])` |
+
+To use C# 15 in a .NET 10 project, see [Installation](/Monads/getting-started/installation/#supported-platforms).
+
+<LinkCard title={'Result&lt;T&gt;'} description="Every operation on a result" href="/Monads/concepts/result-monad/" />
+<LinkCard title={'Maybe&lt;T&gt;'} description="Every operation on an optional value" href="/Monads/concepts/maybe-monad/" />

@@ -22,6 +22,9 @@ cd website && pnpm dev                      # Dev server on :4321
   `monads` entry of the harness's site registry
 - Node 24 and pnpm 11; the build runs the harness's static checks, and
   `pnpm exec mrbogomips-seo check:browser dist --site monads` runs the browser checks
+- Every C# example of the site and of the README is compiled by `test/Monads.UnitTests/Documentation/DocumentationTests.cs`, with
+  what `Shop.cs` beside it declares; write `{/* not compiled: why */}` on the line before one that cannot compile
+- Pages signal what a version brings with a badge (`New in 12`, `Improved in 12`)
 - Home: `website/src/components/home/`, a component for each section, with the words in both languages in `text.ts`
   and `operations.ts`; everything it says is in the HTML, and `play.ts` adds the interactions
 - Drawings: `website/src/components/drawing/` draws the two tracks for the home and for `RailwayDiagram.astro`, on the

@@ -1,0 +1,92 @@
+---
+title: LINQ queries on Result and Maybe
+description: "Write several steps that depend on one another as a LINQ query on Result, Maybe and their tasks: the error is kept and no lambda is nested."
+sidebar:
+  label: LINQ queries
+  order: 3
+  badge: { text: New in 12, variant: tip }
+---
+
+import { Badge, LinkCard } from '@astrojs/starlight/components';
+
+A chain is at its best when each step needs only the result of the one before. When a step needs the values of several steps, the
+lambdas have to be nested:
+
+```csharp
+Maybe<string> label = FindAuthor(1)
+    .Bind(author => FindLatestBook(author)
+        .Bind(book => book.Subtitle
+            .Map(subtitle => $"{book.Title}: {subtitle}, by {author.Name}")));
+```
+
+A query says the same, flat:
+
+```csharp
+Maybe<string> label =
+    from author in FindAuthor(1)
+    from book in FindLatestBook(author)
+    from subtitle in book.Subtitle
+    select $"{book.Title}: {subtitle}, by {author.Name}";
+```
+
+Each `from` takes the value out of a `Maybe`. If one is `None`, the query ends there and gives `None`.
+
+## On a result
+
+<Badge text="Improved in 12" variant="note" />
+
+The result of a query on a `Result` is a `Result`, and the first error is in it:
+
+```csharp
+Result<Receipt> receipt =
+    from order in FindOrder(1)
+    from available in CheckStock(order)
+    let total = available.Total * 1.22m
+    from payment in Pay(available)
+    select new Receipt(order.Id, total);
+```
+
+## On a task
+
+<Badge text="New in 12" variant="tip" />
+
+Some sources can be tasks, and some not. The query is a task, and one `await` is enough:
+
+```csharp
+Result<Receipt> receipt = await (
+    from order in FindOrderAsync(1)     // Task<Result<Order>>
+    from available in CheckStock(order) // Result<Order>
+    from payment in PayAsync(available) // Task<Result<Receipt>>
+    select payment);
+```
+
+## A condition
+
+On a `Maybe`, `where` turns a value that does not satisfy the condition into `None`:
+
+```csharp
+Maybe<string> title =
+    from author in FindAuthor(1)
+    from book in FindLatestBook(author)
+    where book.Price < 20
+    select book.Title;
+```
+
+A query on a `Result` has no `where`, because a condition that fails needs an error. Put an `Ensure` in the source:
+
+```csharp
+Result<decimal> total =
+    from order in FindOrder(1).Ensure(order => order.Total > 0, new LogicError("The order is empty"))
+    select order.Total;
+```
+
+## Which one to use
+
+| You have | Use |
+|---|---|
+| Steps that pass a value along | A chain of `Map` and `Bind` |
+| Steps that need values from several others | A query |
+| Side effects, recovery, a change of the error | A chain: a query has no word for them |
+
+<LinkCard title="Railway-oriented programming" description="How to design a chain of steps" href="/Monads/guides/railway-oriented-programming/" />
+<LinkCard title="Working with collections" description="LINQ on sequences of results and maybes" href="/Monads/guides/working-with-collections/" />

@@ -1,78 +1,88 @@
 ---
-title: Working with Collections
-description: "Extension methods for working with sequences of Result and Maybe values including MapEach, BindEach, and AggregateResults."
+title: Working with collections
+description: "Sequences and asynchronous streams of Result and Maybe: take the values out, map each element, and turn many results into one."
 sidebar:
-  order: 2
+  order: 4
 ---
 
-import { LinkCard } from '@astrojs/starlight/components';
+import { Badge, LinkCard } from '@astrojs/starlight/components';
 
-The library provides extension methods for working with sequences of `Maybe<T>` and `Result<T>` instances.
-
-## IEnumerable&lt;Maybe&lt;T&gt;&gt; Extensions
-
-### SelectValues
-
-Extract all Some values, discarding None:
+An operation on many elements gives many results, and some of them are failures. These operations work on the whole sequence, and
+leave each element in its case.
 
 ```csharp
-var books = new List<Maybe<Book>> {
-    Maybe.Some(new Book("1984")),
-    Maybe.None<Book>(),
-    Maybe.Some(new Book("Brave New World"))
+string[] titles = ["Dune", "The Hobbit", "Emma"];
+
+IEnumerable<string> found = titles
+    .Select(title => FindBook(title))       // IEnumerable<Maybe<Book>>
+    .Where(book => book.Price < 20)
+    .MapEach(book => book.Title.ToUpper())
+    .SelectValues();
+```
+
+They are lazy, as those of LINQ are: nothing runs until you read the sequence.
+
+## On each element
+
+| Operation | On a value | On a `None` or a failure |
+|---|---|---|
+| `MapEach` | Changes it | Stays so |
+| `BindEach` | Goes on with an operation that returns a `Maybe` or a `Result` | Stays so |
+| `MatchEach` | Becomes the result of the first function | Becomes the second argument, or its result |
+| `Where`, `WhereNot` | Stays if it satisfies the condition, or if it does not | Is dropped |
+| `SelectValues` | Comes out of its `Maybe` or `Result` | Is dropped |
+
+```csharp
+IEnumerable<string> lines = new[] { 1, 2, 3 }
+    .Select(id => FindOrder(id))
+    .MatchEach(order => $"{order.Id}: {order.Total}", error => error.Message);
+```
+
+### Fast
+
+<Badge text="Improved in 12" variant="note" />
+
+`SelectValues` is up to eight times faster than in version 11, and its memory does not grow with the sequence. See
+[Performance](/Monads/guides/performance/#sequences-of-100-elements).
+
+## One result from many
+
+`AggregateResults` turns a sequence of results into the result of a sequence. If all are successes you have all the values, and
+otherwise all the errors, in an [`AggregateError`](/Monads/concepts/error-types/#several-errors):
+
+```csharp
+var message = new[] { 1, 2, 3 }.Select(id => FindOrder(id)).AggregateResults() switch
+{
+    IEnumerable<Order> orders => $"All found: {orders.Sum(order => order.Total)}",
+    AggregateError { Errors: var errors } => $"{errors.Count} orders are missing",
+    Error error => error.Message
 };
-
-var validBooks = books.SelectValues(); // IEnumerable<Book> with 2 books
 ```
 
-### MapEach
+## Questions about the whole
 
-Transform each Maybe, preserving None values:
+| On maybes | On results |
+|---|---|
+| `AllSome()`, `AllNone()`, `AnySome()`, `AnyNone()` | `AllSuccess()`, `AllFailure()`, `AnySuccess()`, `AnyFailure()` |
+
+`FirstOrNone()` gives the first element of any sequence, as a `Maybe`:
 
 ```csharp
-var upperTitles = books.MapEach(book => book.Title.ToUpper());
-// IEnumerable<Maybe<string>> with 2 Some values and 1 None
+Maybe<Book> first = new List<Book>().FirstOrNone(); // None
 ```
 
-### BindEach
+## Asynchronous streams
 
-Chain operations on each Maybe:
+<Badge text="New in 12" variant="tip" />
 
-```csharp
-var authors = books.BindEach(book => book.Author);
-// IEnumerable<Maybe<Author>>
-```
-
-### MatchEach
-
-Transform all Maybes to a common type:
-
-```csharp
-var descriptions = books.MatchEach(
-    book => $"Book: {book.Title}",
-    "No book"
-); // IEnumerable<string>
-```
-
-### Predicates
-
-```csharp
-var names = new[] { Maybe.Some("Alice"), Maybe.None<string>(), Maybe.Some("Bob") };
-
-var allHaveValues = names.AllSome(); // false
-var allEmpty = names.AllNone(); // false
-```
-
-## IAsyncEnumerable&lt;Maybe&lt;T&gt;&gt; Extensions
-
-The operations above work on an asynchronous stream too. They are lazy and read an element at a time.
+The same operations work on an `IAsyncEnumerable<Maybe<T>>`. They read one element at a time:
 
 ```csharp
 static async Task PrintTitles(IAsyncEnumerable<Maybe<Book>> books, CancellationToken cancellationToken)
 {
     var titles = books
-        .Where(book => book.Title.Length > 0)
-        .MapEach(book => book.Title.ToUpper())
+        .Where(book => book.Price < 20)
+        .MapEach(async book => await TranslateAsync(book.Title))
         .SelectValues();
 
     await foreach (var title in titles.WithCancellation(cancellationToken))
@@ -80,89 +90,31 @@ static async Task PrintTitles(IAsyncEnumerable<Maybe<Book>> books, CancellationT
 }
 ```
 
-`MapEach`, `BindEach`, `MatchEach`, `Where` and `WhereNot` also accept an asynchronous function: one of the value that
-returns a `Task`, or one of the value and the token of the enumeration that returns a `ValueTask`. Write an `async`
-lambda around a method of any other shape:
+The functions can be asynchronous. A function that takes the token too gets the one of the enumeration:
 
 ```csharp
-var prices = books.MapEach(async book => await GetPriceAsync(book));
-var reviews = books.MapEach(async (book, token) => await GetReviewAsync(book, token));
+IAsyncEnumerable<Maybe<string>> translated = ReadBooks()
+    .MapEach(async (book, token) => await TranslateAsync(book.Title, token));
 ```
 
-Give the cancellation token once, at the end of the chain, with `WithCancellation`. The predicates read the stream, so
-they take it as an argument, and they stop at the element that decides:
+Give the token once, at the end of the chain, with `WithCancellation`. The questions read the stream, so they take it as an
+argument, and stop at the element that decides:
 
 ```csharp
-var complete = await books.AllSome(cancellationToken);
+async Task<bool> IsComplete(CancellationToken cancellationToken) => await ReadBooks().AllSome(cancellationToken);
 ```
 
-> **Ambiguous filters**: LINQ has a `Where` too, on `IEnumerable<T>` and, from .NET 10, on `IAsyncEnumerable<T>`. If a
-> lambda is valid both for the value and for the `Maybe<T>`, as `_ => true` is, the compiler reports an ambiguous call.
-> Write the type of the value to choose: `names.Where((string _) => true)`.
+## Which `Where`
 
-## IEnumerable&lt;Result&lt;T&gt;&gt; Extensions
-
-### SelectValues
-
-Extract all successful values:
+LINQ has a `Where` too. If a lambda is valid both for the value and for the `Maybe`, as `_ => true` is, the compiler reports an
+ambiguous call. Write the type to choose:
 
 ```csharp
-var operations = new[] {
-    Result.Success("file1.txt"),
-    Result.Failure<string>("Access denied"),
-    Result.Success("file3.txt")
-};
+Maybe<int>[] ages = [18, None.Instance, 42];
 
-var successfulFiles = operations.SelectValues(); // 2 files
+var values = ages.Where((int _) => true);        // on the values: two elements
+var all = ages.Where((Maybe<int> _) => true);    // on the maybes: three
 ```
 
-### MapEach / BindEach / MatchEach
-
-Same patterns as Maybe:
-
-```csharp
-var processed = operations.MapEach(file => file.ToUpper());
-var contents = operations.BindEach(ReadFileContent);
-var messages = operations.MatchEach(
-    file => $"Processed: {file}",
-    error => $"Error: {error.Message}"
-);
-```
-
-### Predicates
-
-```csharp
-var allSucceeded = results.AllSuccess();
-var allFailed = results.AllFailure();
-var anySucceeded = results.AnySuccess();
-var anyFailed = results.AnyFailure();
-```
-
-### AggregateResults
-
-Combine all results into a single Result:
-
-```csharp
-var userOperations = new[] {
-    CreateUser("john@example.com"),
-    CreateUser("jane@example.com"),
-    CreateUser("invalid-email") // Fails
-};
-
-var aggregated = userOperations.AggregateResults();
-// Result<IEnumerable<User>> - fails with AggregateError
-
-// If all succeed:
-var allSuccess = new[] {
-    Result.Success(1),
-    Result.Success(2),
-    Result.Success(3)
-};
-var combined = allSuccess.AggregateResults();
-// Result<IEnumerable<int>> with [1, 2, 3]
-```
-
-## See Also
-
-<LinkCard title={'Result&lt;T&gt; Monad'} description="Core Result monad operations and patterns" href="/Monads/concepts/result-monad/" />
-<LinkCard title={'Maybe&lt;T&gt; Monad'} description="Core Maybe monad operations and patterns" href="/Monads/concepts/maybe-monad/" />
+<LinkCard title="LINQ queries" description="Queries on a single Result or Maybe" href="/Monads/guides/linq-queries/" />
+<LinkCard title="Performance" description="Version 12 measured against version 11" href="/Monads/guides/performance/" />

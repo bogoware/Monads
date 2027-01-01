@@ -1,109 +1,85 @@
 ---
-title: Async Programming with Monads
-description: "Full async/await support for Result and Maybe operations including Map, Bind, Match, and side effects."
+title: Async programming with Result and Maybe
+description: "Mix synchronous and asynchronous steps in one chain: every operation of Result and Maybe accepts async functions and works on a task."
 sidebar:
-  order: 4
+  label: Async programming
+  order: 5
 ---
 
-import { Tabs, TabItem, LinkCard } from '@astrojs/starlight/components';
+import { Aside, Badge, LinkCard } from '@astrojs/starlight/components';
 
-Both `Result<T>` and `Maybe<T>` provide full async support for all major operations.
-
-## Async Map
-
-<Tabs>
-  <TabItem label="Result">
-    ```csharp
-    var result = await Result.Success("file.txt")
-        .Map(async fileName => await File.ReadAllTextAsync(fileName));
-    ```
-  </TabItem>
-  <TabItem label="Maybe">
-    ```csharp
-    var maybe = await Maybe.Some("data")
-        .Map(async data => await ProcessDataAsync(data));
-    ```
-  </TabItem>
-</Tabs>
-
-## Async Bind
-
-<Tabs>
-  <TabItem label="Result">
-    ```csharp
-    public async Task<Result<User>> GetUserAsync(int id) =>
-        await ValidateId(id)
-            .Bind(async validId => await database.GetUserAsync(validId));
-    ```
-  </TabItem>
-  <TabItem label="Maybe">
-    ```csharp
-    var result = await Maybe.Some(userId)
-        .Bind(async id => await FindUserAsync(id));
-    ```
-  </TabItem>
-</Tabs>
-
-## Async Side Effects
-
-<Tabs>
-  <TabItem label="Result">
-    ```csharp
-    var result = await CreateUserAsync(email)
-        .OnSuccess(async user => await SendWelcomeEmailAsync(user))
-        .OnFailure(async error => await LogErrorAsync(error));
-    ```
-  </TabItem>
-  <TabItem label="Maybe">
-    ```csharp
-    await maybe
-        .OnSome(async value => await ProcessValueAsync(value))
-        .OnNone(async () => await HandleMissingValueAsync());
-    ```
-  </TabItem>
-</Tabs>
-
-## Async Match
+One `await`, at the beginning, is enough for the whole chain:
 
 ```csharp
-var message = await result.Match(
-    async user => await FormatUserDetailsAsync(user),
-    async error => await FormatErrorMessageAsync(error)
-);
+Result<Receipt> receipt = await FindOrderAsync(1)   // Task<Result<Order>>
+    .Ensure(order => order.Total > 0, new LogicError("The order is empty"))
+    .Bind(order => CheckStock(order))               // synchronous
+    .Bind(order => PayAsync(order))                 // asynchronous
+    .OnSuccess(paid => SendReceiptAsync(paid))
+    .OnFailure(error => Log(error));
 ```
 
-## Async Ensure
+Synchronous and asynchronous steps follow one another, and you do not mark which is which.
+
+## The rule
+
+<Badge text="Improved in 12" variant="note" />
+
+- **Each function can be asynchronous.** Where you can write `x => Compute(x)`, you can write `async x => await ComputeAsync(x)`, or
+  pass a function that returns a task.
+- **Each operation that goes on works on a task.** What you can call on a `Result<T>` you can call on a `Task<Result<T>>`, and the
+  same goes for `Maybe<T>`.
 
 ```csharp
-var validated = await result
-    .Ensure(async user => await IsUserActiveAsync(user),
-            new LogicError("User is not active"));
+Maybe<Author> author = await FindAuthorAsync(1).Where(async found => await IsActiveAsync(found));
+decimal price = await FindOrder(1).Map(order => LoadPriceAsync(order)).GetValue(0);
 ```
 
-## Task Extensions
+`Map`, the side effects and `Result.Try` also accept a function that returns a `ValueTask`.
 
-All methods work seamlessly with `Task<Result<T>>` and `Task<Maybe<T>>`:
+<Aside type="caution" title="A Result inside a side effect is lost">
+`OnSuccess(order => PayAsync(order))` awaits the payment and ignores its failure. To go on only if it succeeds, use `Bind`. The
+analyzer reports it: see [BMON002](/Monads/guides/analyzer-rules/#bmon002).
+</Aside>
+
+## Cancellation
+
+<Badge text="New in 12" variant="tip" />
+
+Pass the token to the functions you call, as usual. Where you use `Result.Try`, pass it to `Try` too, so that a cancellation is
+thrown and not taken for a failure:
 
 ```csharp
-public async Task<Result<ProcessedData>> ProcessUserDataAsync(int userId)
-{
-    return await GetUserAsync(userId)          // Task<Result<User>>
-        .Bind(async user => await GetUserDataAsync(user.Id))
-        .Map(async data => await ProcessDataAsync(data))
-        .OnSuccess(async result => await CacheResultAsync(result));
-}
+async Task<Result<string>> DownloadAsync(HttpClient client, string url, CancellationToken token)
+    => await Result.Try(() => client.GetStringAsync(url, token), token)
+        .Ensure(page => page.Length > 0, new LogicError("The page is empty"));
 ```
 
-## Safe Async Execution
+A timeout of the client is not a cancellation of your token: it is a failure, with a `RuntimeError`.
+
+## Queries
+
+<Badge text="New in 12" variant="tip" />
+
+A LINQ query can mix values and tasks. If one of its sources is a task, the result is a task:
 
 ```csharp
-// Catches exceptions as RuntimeError
-var result = await Result.Execute(async () =>
-    await RiskyAsyncOperation()
-);
+Result<string> summary = await (
+    from order in FindOrderAsync(1)
+    from receipt in PayAsync(order)
+    select $"{order.Customer.Name} paid {receipt.Total}");
 ```
 
-## See Also
+## Streams
 
-<LinkCard title={'Result&lt;T&gt; Monad'} description="Core Result monad operations and patterns" href="/Monads/concepts/result-monad/" />
-<LinkCard title={'Maybe&lt;T&gt; Monad'} description="Core Maybe monad operations and patterns" href="/Monads/concepts/maybe-monad/" />
+An `IAsyncEnumerable<Maybe<T>>` has the operations of a sequence, and they accept asynchronous functions: see
+[Working with collections](/Monads/guides/working-with-collections/#asynchronous-streams).
+
+## Fast
+
+<Badge text="Improved in 12" variant="note" />
+
+`Map` with an asynchronous function on a task takes less than half the time it took in version 11, and half the memory. See
+[Performance](/Monads/guides/performance/).
+
+<LinkCard title="Railway-oriented programming" description="How to design a chain of steps" href="/Monads/guides/railway-oriented-programming/" />

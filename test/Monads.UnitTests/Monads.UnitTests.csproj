@@ -20,6 +20,12 @@
         <Using Include="Bogoware.Monads.UnitTests.Boilerplate" />
     </ItemGroup>
 
+    <!-- Compiled by DocumentationTests together with the examples -->
+    <ItemGroup>
+        <Compile Remove="Documentation/Shop.cs" />
+        <None Include="Documentation/Shop.cs" />
+    </ItemGroup>
+
     <ItemGroup>
         <PackageReference Include="AwesomeAssertions" Version="9.6.0" />
         <PackageReference Include="FsCheck" Version="3.6.1" />

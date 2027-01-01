@@ -54,7 +54,7 @@ export interface HomeText {
 
 const maybeCode = (hello: string): string => `using Bogoware.Monads;
 
-var person = new Person("Jane", Maybe.None<string>());
+var person = new Person("Jane", None.Instance);
 
 string greeting = person.LastName
     .Map(last => $"${hello}, {person.FirstName} {last}!")
@@ -69,18 +69,18 @@ const resultCode = (comment: string, created: string, failed: string): string =>
         .Map(_ => new User(email, password));
 
 // ${comment}
-var result = CreateUser("bad-email", "short");
-result.Match(
-    user => $"${created}: {user.Email}",
-    error => $"${failed}: {error.Message}"
-);`;
+var message = CreateUser("bad-email", "short") switch
+{
+    User user => $"${created}: {user.Email}",
+    Error error => $"${failed}: {error.Message}"
+};`;
 
 const en: HomeText = {
   opening: {
     tagline: 'Bring the elegance of functional error handling to your C# codebase.',
-    leadHtml: 'Composable <code>Result&lt;T&gt;</code> and <code>Maybe&lt;T&gt;</code> monads that replace exceptions with explicit, chainable pipelines — so your code reads like intent, not accident.',
+    leadHtml: 'Composable <code>Result&lt;T&gt;</code> and <code>Maybe&lt;T&gt;</code> monads that replace exceptions with explicit, chainable pipelines — so your code reads like intent, not accident. Version 12 is written on the unions of C# 15, and is up to eight times faster.',
     nuget: 'NuGet package',
-    platforms: '.NET Standard 2.1, .NET 8, 9 and 10',
+    platforms: '.NET 10 and .NET 11, C# 15',
     changelog: 'Changelog',
     tracks: { ok: 'success track', fail: 'failure track' },
     tracksShort: { ok: 'success', fail: 'failure' },
@@ -96,7 +96,7 @@ const en: HomeText = {
     steps: [
       { title: 'Exceptions are invisible control flow.', html: 'A method signature that returns <code>User</code> might throw five different exceptions — but the compiler won’t tell you, and the caller won’t know until production.' },
       { title: 'So you guess.', html: 'You’re left guessing which <code>try</code>/<code>catch</code> blocks to write, wrapping everything defensively, and hoping nothing slips through.' },
-      { title: 'Monads make failure explicit.', html: 'A method that returns <code>Result&lt;User&gt;</code> declares — right in its signature — that it can fail. The compiler won’t take it for a <code>User</code>. No hidden jumps, no forgotten catch blocks, no surprises.' },
+      { title: 'Monads make failure explicit.', html: 'A method that returns <code>Result&lt;User&gt;</code> declares — right in its signature — that it can fail. The compiler won’t take it for a <code>User</code>, and a <code>switch</code> that forgets the error gets a warning. No hidden jumps, no forgotten catch blocks, no surprises.' },
       { title: 'Two tracks, both in plain sight.', html: 'This is <em>railway-oriented programming</em>: your code flows along a success track until something fails, then it switches to the failure track. Every step is visible, composable, and testable.' },
     ],
   },
@@ -109,7 +109,7 @@ const en: HomeText = {
     emptyForNone: 'leave empty for None',
     noneRuns: 'None passes underneath',
     maybeScene: 'A track from LastName through Map to GetValue. Without a last name the value takes a second track, which passes under Map and comes back up at GetValue.',
-    resultScene: 'Two tracks. Validate, for the email, and Bind, for the password, can each send the value down to the failure track; Map, which makes the new User, cannot. Both tracks meet at Match.',
+    resultScene: 'Two tracks. Validate, for the email, and Bind, for the password, can each send the value down to the failure track; Map, which makes the new User, cannot. Both tracks meet at the switch.',
     validators: 'The two validators are stand-ins for this page: an email needs an @, a password eight characters.',
     maybeCode: maybeCode('Hello'),
     resultCode: resultCode('Errors short-circuit — no try/catch needed', 'Created', 'Failed'),
@@ -124,11 +124,11 @@ const en: HomeText = {
     text: 'Follow it down. It starts as an ordinary call and ends as a pipeline you can read.',
     items: [
       { title: 'Result Monad', text: 'Model operations that can fail with explicit, composable error handling — no more hidden exceptions.' },
-      { title: 'Maybe Monad', text: 'Handle optional values safely with chainable operations — a superior alternative to null checks.' },
+      { title: 'Maybe Monad', text: 'Handle optional values safely with chainable operations — a superior alternative to null checks, for numbers and dates too.' },
       { title: 'Railway-Oriented Programming', text: 'Chain operations fluently along success and failure tracks for clean, readable pipelines.' },
-      { title: 'Typed Error Hierarchy', text: 'Distinguish between logic errors and runtime errors with a structured, extensible error model.' },
-      { title: 'Collection Extensions', text: 'Work with sequences of monadic values using MapEach, BindEach, MatchEach, and AggregateResults.' },
-      { title: 'Full Async Support', text: 'Map, Bind, Match and the other core operations have async overloads that work seamlessly with Task-based patterns.' },
+      { title: 'Typed Error Hierarchy', text: 'Distinguish between logic errors and runtime errors with three kinds of error and no fourth one: a switch on them is complete.' },
+      { title: 'Collection Extensions', text: 'Work with sequences of monadic values and asynchronous streams of them, using MapEach, BindEach, MatchEach and AggregateResults.' },
+      { title: 'Full Async Support', text: 'Put synchronous and asynchronous steps in one chain, with a single await. Every operation takes an async function, and works on a task.' },
     ],
   },
   operations: {
@@ -142,11 +142,11 @@ const en: HomeText = {
     open: 'Open the documentation',
     stops: [
       { title: 'Installation Guide', text: 'Supported platforms, package setup, and first steps', path: 'getting-started/installation/' },
+      { title: 'Made for C# 15', text: 'Unions, closed hierarchies and collection expressions at work', path: 'concepts/csharp-15/' },
       { title: 'Result<T> Monad', text: 'Deep dive into explicit error handling and pipelines', path: 'concepts/result-monad/' },
       { title: 'Maybe<T> Monad', text: 'Safe optional value handling without null', path: 'concepts/maybe-monad/' },
       { title: 'Railway-Oriented Programming', text: 'The pattern behind composable success/failure pipelines', path: 'guides/railway-oriented-programming/' },
-      { title: 'Async Programming', text: 'Full async/await support for all major operations', path: 'concepts/async-programming/' },
-      { title: 'API Reference', text: 'Complete type and method documentation', path: 'api/' },
+      { title: 'Performance', text: 'Version 12 measured against version 11, and how to repeat it', path: 'guides/performance/' },
     ],
   },
 };
@@ -154,9 +154,9 @@ const en: HomeText = {
 const it: HomeText = {
   opening: {
     tagline: 'La gestione funzionale degli errori, con tutta la sua eleganza, nel tuo codice C#.',
-    leadHtml: 'Le monadi <code>Result&lt;T&gt;</code> e <code>Maybe&lt;T&gt;</code> sostituiscono le eccezioni con pipeline esplicite e concatenabili: il codice esprime ciò che vuoi fare, non tutto quello che può andare storto.',
+    leadHtml: 'Le monadi <code>Result&lt;T&gt;</code> e <code>Maybe&lt;T&gt;</code> sostituiscono le eccezioni con pipeline esplicite e concatenabili: il codice esprime ciò che vuoi fare, non tutto quello che può andare storto. La versione 12 è scritta sulle union di C# 15 ed è fino a otto volte più veloce.',
     nuget: 'Pacchetto NuGet',
-    platforms: '.NET Standard 2.1, .NET 8, 9 e 10',
+    platforms: '.NET 10 e .NET 11, C# 15',
     changelog: 'Changelog (in inglese)',
     tracks: { ok: 'binario del successo', fail: 'binario dell’errore' },
     tracksShort: { ok: 'successo', fail: 'errore' },
@@ -172,7 +172,7 @@ const it: HomeText = {
     steps: [
       { title: 'Le eccezioni sono un flusso di controllo invisibile.', html: 'Un metodo che restituisce <code>User</code> può lanciare cinque eccezioni diverse, ma il compilatore non lo dice e chi lo chiama lo scopre solo in produzione.' },
       { title: 'Si va a tentoni.', html: 'Non si sa quali blocchi <code>try</code>/<code>catch</code> scrivere: per prudenza si racchiude tutto e si spera che non sfugga niente.' },
-      { title: 'Con le monadi gli errori diventano espliciti.', html: 'Un metodo che restituisce <code>Result&lt;User&gt;</code> dichiara già nella firma che può fallire, e il compilatore non lo accetta al posto di uno <code>User</code>. Niente più salti nascosti, <code>catch</code> dimenticati o sorprese.' },
+      { title: 'Con le monadi gli errori diventano espliciti.', html: 'Un metodo che restituisce <code>Result&lt;User&gt;</code> dichiara già nella firma che può fallire, e il compilatore non lo accetta al posto di uno <code>User</code>. Se uno <code>switch</code> dimentica l’errore, arriva un avviso. Niente più salti nascosti, <code>catch</code> dimenticati o sorprese.' },
       { title: 'Due binari, entrambi in vista.', html: 'È la <em>railway-oriented programming</em>: l’esecuzione procede sul binario del successo e, se qualcosa fallisce, passa sul binario dell’errore. Ogni passo resta visibile, componibile e verificabile.' },
     ],
   },
@@ -185,7 +185,7 @@ const it: HomeText = {
     emptyForNone: 'vuoto per None',
     noneRuns: 'None passa sotto',
     maybeScene: 'Un binario va da LastName a GetValue passando per Map. Senza cognome il valore prende un secondo binario, che passa sotto Map e risale a GetValue.',
-    resultScene: 'Due binari. Validate, per l’email, e Bind, per la password, possono portare il valore sul binario dell’errore; Map, che crea il nuovo User, no. I due binari si riuniscono in Match.',
+    resultScene: 'Due binari. Validate, per l’email, e Bind, per la password, possono portare il valore sul binario dell’errore; Map, che crea il nuovo User, no. I due binari si riuniscono nello switch.',
     validators: 'I due controlli sono semplificati per questa pagina: l’email deve contenere una @, la password almeno otto caratteri.',
     maybeCode: maybeCode('Ciao'),
     resultCode: resultCode('Al primo errore la pipeline si ferma: nessun try/catch', 'Creato', 'Errore'),
@@ -200,11 +200,11 @@ const it: HomeText = {
     text: 'Segui la linea verso il basso: comincia come una chiamata qualsiasi e diventa una pipeline chiara da leggere.',
     items: [
       { title: 'La monade Result', text: 'Rappresenta le operazioni che possono fallire con gestione degli errori esplicita e componibile, senza eccezioni nascoste.' },
-      { title: 'La monade Maybe', text: 'Gestisce in modo sicuro i valori facoltativi con operazioni concatenabili: un’alternativa migliore ai controlli su null.' },
+      { title: 'La monade Maybe', text: 'Gestisce in modo sicuro i valori facoltativi con operazioni concatenabili: un’alternativa migliore ai controlli su null, anche per numeri e date.' },
       { title: 'Railway-oriented programming', text: 'Concatena le operazioni sui binari del successo e dell’errore in pipeline pulite e leggibili.' },
-      { title: 'Gerarchia di errori tipizzata', text: 'Distingue gli errori di logica da quelli di runtime grazie a un modello strutturato ed estensibile.' },
-      { title: 'Estensioni per le collezioni', text: 'Opera su sequenze di valori monadici con MapEach, BindEach, MatchEach e AggregateResults.' },
-      { title: 'Supporto completo ad async', text: 'Map, Bind, Match e le altre operazioni principali offrono varianti asincrone che si integrano direttamente con i pattern basati su Task.' },
+      { title: 'Gerarchia di errori tipizzata', text: 'Distingue gli errori di logica da quelli di runtime con tre tipi di errore e nessun quarto: uno switch che li elenca è completo.' },
+      { title: 'Estensioni per le collezioni', text: 'Opera su sequenze di valori monadici, anche asincrone, con MapEach, BindEach, MatchEach e AggregateResults.' },
+      { title: 'Supporto completo ad async', text: 'Passi sincroni e asincroni stanno nella stessa catena, con un solo await. Ogni operazione accetta una funzione asincrona e lavora su un task.' },
     ],
   },
   operations: {
@@ -218,11 +218,11 @@ const it: HomeText = {
     open: 'Apri la documentazione',
     stops: [
       { title: 'Installazione', text: 'Piattaforme supportate, configurazione del pacchetto e primi passi', path: 'it/getting-started/installation/' },
+      { title: 'Fatta per C# 15', text: 'Union, gerarchie chiuse ed espressioni di collezione all’opera', path: 'it/concepts/csharp-15/' },
       { title: 'La monade Result<T>', text: 'Gestione esplicita degli errori e pipeline nel dettaglio', path: 'it/concepts/result-monad/' },
       { title: 'La monade Maybe<T>', text: 'Valori facoltativi gestiti in modo sicuro, senza null', path: 'it/concepts/maybe-monad/' },
       { title: 'Railway-oriented programming', text: 'Il pattern alla base delle pipeline componibili per gestire successo ed errore', path: 'it/guides/railway-oriented-programming/' },
-      { title: 'Programmazione asincrona', text: 'Supporto ad async/await per tutte le operazioni principali', path: 'it/concepts/async-programming/' },
-      { title: 'Riferimento API', text: 'Documentazione completa di tipi e metodi', path: 'api/' },
+      { title: 'Prestazioni', text: 'La versione 12 misurata contro la 11, e come ripetere la misura', path: 'it/guides/performance/' },
     ],
   },
 };

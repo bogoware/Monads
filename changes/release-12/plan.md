@@ -48,6 +48,17 @@ updates the changelog and the upgrade guide.
 - 4.2 `BMON003` and its fix write the new names. Proof: a project that compiles with 11.5.2 compiles with 12 after the fixes.
 - 4.3 The package carries them. Proof: the same project upgraded with the real package and the .NET 10 SDK.
 
+## Increment 5
+- 5.1 The pages say how things are in 12, with C# 15 first, and signal what is new or improved. Proof: every C# example of
+  the site and of the README compiles, in a test that runs with the others.
+- 5.2 Performance has a page, with the figures of both versions. Proof: they are those of the table of increment 3, measured
+  again on the final code.
+- 5.3 The home, in both languages, and the README introduce 12 and lead to the site. Proof: the pages, looked at in a browser.
+- 5.4 The API pages come from the .NET 10 build. Proof: no page of a type that is gone, and none without a description.
+- 5.5 The public API is on record, and the package is compared with 11.5.2. Proof: a member removed makes the build fail, and
+  each accepted break is in the upgrade guide.
+- 5.6 The site passes its checks. Proof: the static ones, those in the browser and those on the documentation rules.
+
 ## Constraints
 - Targets net10.0 and net11.0; C# 15 (owner, 2027-01-01).
 - No runtime dependency (requirements.md).

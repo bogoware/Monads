@@ -74,7 +74,7 @@ export const maybeFigures = (text: HomeText['start']): string => maybeFigure(560
 const CREATE_USER: readonly Step[] = [{ label: 'Validate', sub: 'email' }, { label: 'Bind', sub: 'password' }, { label: 'Map', sub: 'new User', canFail: false }];
 
 export function resultFigures({ resultScene }: HomeText['start']): string {
-  const shared = { steps: CREATE_USER, match: 'Match', description: resultScene };
+  const shared = { steps: CREATE_USER, match: 'switch', description: resultScene };
   return (
     railwayAcross({ ...shared, width: 560, height: 280, top: 104, gap: 92, from: -20, to: 580, first: 64, tail: 176, matchGap: 30, halt: 542, weight: 8, cls: 'only-ml' }) +
     railwayDown({ ...shared, width: 340, pace: 96, left: 60, gap: 84, weight: 7, cls: 'only-s' })

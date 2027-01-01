@@ -27,3 +27,8 @@ jobs:
       run: dotnet build --no-restore -c Release
     - name: Test
       run: dotnet test --no-build -c Release
+    - name: The package contains the analyzers
+      run: |
+        unzip -l src/Monads/bin/Release/*.nupkg > package.txt
+        grep -q analyzers/dotnet/cs/Bogoware.Monads.Analyzers.dll package.txt
+        grep -q analyzers/dotnet/cs/Bogoware.Monads.CodeFixes.dll package.txt
