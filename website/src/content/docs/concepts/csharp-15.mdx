@@ -1,0 +1,158 @@
+---
+title: "Made for C# 15: unions and patterns"
+description: "How Result, Maybe and Error use the unions, closed hierarchies and collection expressions of C# 15, and what you gain in your code."
+sidebar:
+  label: "Made for C# 15"
+  order: 1
+  badge: { text: New in 12, variant: tip }
+---
+
+import { Badge, LinkCard } from '@astrojs/starlight/components';
+
+`Result<T>` is a value or an error. `Maybe<T>` is a value or nothing. Until now C# had no way to say "or", and a library had
+to hide it behind methods. C# 15 has unions, and version 12 is written on them: the language itself knows the cases.
+
+## A switch that knows every case
+
+<Badge text="New in 12" variant="tip" />
+
+```csharp
+string Describe(Result<Order> result) => result switch
+{
+    Order order => $"Order {order.Id}: {order.Total}",
+    Error error => $"Failed: {error.Message}"
+};
+
+string Greet(Maybe<string> name) => name switch
+{
+    string found => $"Hello, {found}!",
+    None => "Hello, stranger!"
+};
+```
+
+There is no property to read and no exception to fear: the pattern gives you the value only where there is one. There is no
+`_ =>` either. The two cases are all the cases, and if you forget one the compiler says which.
+
+It costs nothing: a `switch` on a union allocates no memory, for a value type too. See
+[Performance](/Monads/guides/performance/).
+
+## Patterns go all the way down
+
+<Badge text="New in 12" variant="tip" />
+
+The pattern of a case can look inside the value, or inside the error:
+
+```csharp
+string Shipping(Result<Order> result) => result switch
+{
+    Order { Total: >= 50 } => "Free shipping",
+    Order { Customer.Phone: var phone } => phone switch
+    {
+        string number => $"We will call {number}",
+        None => "We will write to you"
+    },
+    OutOfStock { Title: var title } => $"'{title}' will be back soon",
+    Error error => error.Message
+};
+```
+
+Your own errors are in the same `switch` as the value. The special cases come first, and `Error` closes the list.
+
+`is` works too, when you need one case only:
+
+```csharp
+if (FindOrder(1) is Order { Total: > 1000 } large)
+    Log($"A large order: {large.Id}");
+```
+
+## Errors are a closed family
+
+<Badge text="New in 12" variant="tip" />
+
+`Error` is a `closed` class: it has three kinds, and nobody can add a fourth. A `switch` on the three is complete, with no
+default branch to write and to forget about:
+
+```csharp
+int StatusCode(Error error) => error switch
+{
+    LogicError => 400,
+    RuntimeError => 500,
+    AggregateError => 422
+};
+```
+
+The errors of your application extend `LogicError`: see [Error types](/Monads/concepts/error-types/).
+
+## Many errors in one expression
+
+<Badge text="New in 12" variant="tip" />
+
+An `AggregateError` is written as the list it is. `with(...)` gives it a message:
+
+```csharp
+AggregateError Check(Customer customer, IEnumerable<Error> others)
+    => [with($"{customer.Name} cannot order"), new LogicError("No address"), .. others];
+```
+
+## Queries that keep the error
+
+<Badge text="Improved in 12" variant="tip" />
+
+The query syntax of LINQ reads a chain of steps from top to bottom, and each step can use the values of all the ones before:
+
+```csharp
+Result<Receipt> receipt =
+    from order in FindOrder(1)
+    from available in CheckStock(order)
+    from payment in Pay(available)
+    select new Receipt(order.Id, payment.Total);
+```
+
+The first step that fails ends the query, and its error is in the result. See [LINQ queries](/Monads/guides/linq-queries/).
+
+## With C# 14
+
+The package works on .NET 10 and on .NET 11, and every operation is in both. C# 15, which comes with .NET 11, adds the new
+syntax. In C# 14 there is another way to write each form:
+
+| With C# 15 | With C# 14 |
+|---|---|
+| `result switch { Order order => ..., Error error => ... }` | `result.Match(order => ..., error => ...)` |
+| `result is Error`, `maybe is None` | `result.IsFailure`, `maybe.IsNone` |
+| `result is Order order` | `result.OnSuccess(order => ...)`, or `Match` |
+| `result is Order { Total: > 100 }` | `result.Satisfy(order => order.Total > 100)` |
+| `[with("message"), first, second]` | `AggregateError.Create("message", [first, second])` |
+| `Result<IEnumerable<int>> result = numbers;`, when the value has the type of an interface | `Result.Success(numbers)`, `Maybe.From(numbers)` |
+
+A `switch` on the three kinds of `Error` is the same in both, with no default case.
+
+### Code that C# 14 misunderstands
+
+C# 14 does not know unions. To it a `Result` is an ordinary struct, so a pattern asks what the struct is, and not what is inside.
+Most of these patterns do not compile. Some do, and give the wrong answer:
+
+{/* not compiled: these are the mistakes that BMON004 reports */}
+```csharp
+Result<Order> result = new LogicError("Not found");
+
+bool failed = result is Error;       // C# 15: true.  C# 14: false, always
+bool isResult = result is IResult;   // C# 15: false. C# 14: true, always
+
+static bool Holds<T>(Result<T> result) where T : notnull
+    => result is T value;            // C# 15: true on a success. C# 14: false, always, and the compiler does not warn
+```
+
+You cannot make this mistake unseen: the analyzer in the package reports each of them as an error,
+[BMON004](/Monads/guides/analyzer-rules/#bmon004), and says what to write.
+
+### Move to C# 15
+
+We recommend it, also if you stay on .NET 10: the new syntax is where version 12 reads best. Install the .NET 11 SDK, and set
+the version of the language in the project. The application still runs on .NET 10:
+
+```xml
+<LangVersion>15</LangVersion>
+```
+
+<LinkCard title={'Result&lt;T&gt;'} description="Every operation on a result" href="/Monads/concepts/result-monad/" />
+<LinkCard title={'Maybe&lt;T&gt;'} description="Every operation on an optional value" href="/Monads/concepts/maybe-monad/" />

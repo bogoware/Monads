@@ -48,7 +48,7 @@ const field = { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellc
               <label><span>password</span><input {...field} value="short" data-password /></label>
             </div>
             <div class="live__fig"><Fragment set:html={resultFigures(t)} /></div>
-            <p class="live__out"><span>result.Match(…)</span><code data-out aria-live="polite" data-parity-ignore>{t.badEmail}</code></p>
+            <p class="live__out"><span>message</span><code data-out aria-live="polite" data-parity-ignore>{t.badEmail}</code></p>
             <p class="live__fine">{t.validators}</p>
           </div>
         </div>

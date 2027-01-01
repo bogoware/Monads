@@ -9,7 +9,8 @@
  *   sidebar label and a description taken from the type's summary;
  * - links between API pages point to the pages' URLs: root-relative, with a trailing slash, and with
  *   the dots of the file name dropped as Starlight does (bogoware.monads.unit.md is served at
- *   /Monads/api/bogowaremonadsunit/);
+ *   /Monads/api/bogowaremonadsunit/); a link to a page that does not exist becomes plain text, and a line of
+ *   the index that only had that link goes;
  * - the headings that come before the first section ("#### Type Parameters") become h2, so no
  *   heading level is skipped after the page title.
  */
@@ -90,7 +91,11 @@ function yaml(obj, indent = '') {
 }
 
 function rewriteLinks(body) {
-    return body.replace(/\]\(\.\/(bogoware\.monads\.[a-z0-9-]+)(#[^)]*)?\)/g, (_, page, hash = '') => `](${BASE_PATH}api/${page.replace(/\./g, '')}/${hash})`);
+    const exists = (page) => fs.existsSync(path.join(API_DIR, `${page}.md`));
+    return body
+        .replace(/^\[[^\]]*\]\(\.\/([^)#]+)\)\n\n?/gm, (line, page) => (exists(page) ? line : ''))
+        .replace(/\[([^\]]*)\]\(\.\/([^)#]+)(#[^)]*)?\)/g, (link, text, page) => (exists(page) ? link : text))
+        .replace(/\]\(\.\/(bogoware\.monads\.[a-z0-9-]+)(#[^)]*)?\)/g, (_, page, hash = '') => `](${BASE_PATH}api/${page.replace(/\./g, '')}/${hash})`);
 }
 
 function raiseLeadingHeadings(body) {

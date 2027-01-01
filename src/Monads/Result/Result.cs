@@ -1,11 +1,13 @@
-using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 
 namespace Bogoware.Monads;
 
-public static class Result
+/// <summary>Creates a <see cref="Result{T}"/>, and runs code that can throw.</summary>
+public static partial class Result
 {
+    /// <summary>The success of an operation that returns nothing.</summary>
     public static Result<Unit> Unit { get; } = new(Monads.Unit.Instance);
 
     /// <summary>
@@ -16,20 +18,17 @@ public static class Result
     /// <summary>
     /// Initializes a new successful instance of the <see cref="Result{TValue}"/> with the given <paramref name="value"/>.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Result<TValue> Success<TValue>(TValue value) => new(value);
 
     /// <summary>
     /// Initializes a new failed instance of the <see cref="Result{TValue}"/> with a <see cref="LogicError"/>
     /// with the message <paramref name="errorMessage"/>.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Result<TValue> Failure<TValue>(string errorMessage) => new(new LogicError(errorMessage));
 
     /// <summary>
     /// Initializes a new failed instance of the <see cref="Result{TValue}"/> with the given <paramref name="error"/>.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Result<TValue> Failure<TValue>(Error error) => new(error);
 
     /// <summary>
@@ -37,7 +36,6 @@ public static class Result
     /// of <see cref="Result{Unit}"/>, otherwise return a failed instance of <see cref="Result{Unit}"/>
     /// with the given <paramref name="error"/>.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Result<Unit> Ensure(bool condition, Func<Error> error) => condition ? Unit : error();
 
     /// <summary>
@@ -45,7 +43,6 @@ public static class Result
     /// of <see cref="Result{Unit}"/>, otherwise return a failed instance of <see cref="Result{Unit}"/>
     /// with the given <paramref name="error"/>.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Result<Unit> Ensure(Func<bool> predicate, Func<Error> error) => predicate() ? Unit : error();
 
     /// <summary>
@@ -53,26 +50,22 @@ public static class Result
     /// of <see cref="Result{Unit}"/>, otherwise return a failed instance of <see cref="Result{Unit}"/>
     /// with the given <paramref name="error"/>.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static async Task<Result<Unit>> Ensure(Func<Task<bool>> predicate, Func<Error> error) =>
         await predicate() ? Unit : error();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Result{TValue}"/> with the value returned by <paramref name="result"/>.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Result<TValue> Bind<TValue>(Func<Result<TValue>> result) => result();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Result{TValue}"/> with the value returned by <paramref name="result"/>.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<Result<TValue>> Bind<TValue>(Func<Task<Result<TValue>>> result) => result();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Result{TValue}"/> with the value.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Result<T> From<T>(T value)
     {
         if (value is Error error) return Result.Failure<T>(error);
@@ -80,379 +73,476 @@ public static class Result
     } 
 
     /// <summary>
-    /// Wraps the execution of the given <paramref name="action"/> in a <see cref="Result{TValue}"/>
-    /// catching any thrown exception and returning it as an <see cref="RuntimeError"/> .
+    /// Runs the action, and turns an exception into a failure with a <see cref="RuntimeError"/>.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Result<Unit> Execute(Action action)
+    /// <param name="action">The action to run.</param>
+    /// <param name="cancellationToken">A token whose cancellation is not a failure: when it is cancelled, the
+    /// <see cref="OperationCanceledException"/> is thrown.</param>
+    public static Result<Unit> Try(Action action, CancellationToken cancellationToken = default)
     {
-        RuntimeError? error = null;
         try
         {
             action();
+            return Unit;
         }
-        catch (Exception ex)
+        catch (Exception exception) when (!IsCancellation(exception, cancellationToken))
         {
-            error = new RuntimeError(ex);
+            return new RuntimeError(exception);
         }
-
-        return error ?? Unit;
     }
 
     /// <summary>
-    ///	Wraps the execution of the given <paramref name="action"/> in a <see cref="Result{TValue}"/>
-    /// catching any thrown exception and returning it as an <see cref="RuntimeError"/> .
+    /// Runs the action, and turns an exception into a failure with a <see cref="RuntimeError"/>.
     /// </summary>
-    public static async Task<Result<Unit>> Execute(Func<Task> action)
+    /// <param name="action">The action to run.</param>
+    /// <param name="cancellationToken">A token whose cancellation is not a failure: when it is cancelled, the
+    /// <see cref="OperationCanceledException"/> is thrown.</param>
+    [OverloadResolutionPriority(1)]
+    public static async Task<Result<Unit>> Try(Func<Task> action, CancellationToken cancellationToken = default)
     {
-        RuntimeError? error = null;
         try
         {
             await action();
+            return Unit;
         }
-        catch (Exception ex)
+        catch (Exception exception) when (!IsCancellation(exception, cancellationToken))
         {
-            error = new RuntimeError(ex);
+            return new RuntimeError(exception);
         }
-
-        return error ?? Unit;
     }
 
     /// <summary>
-    /// Wraps the execution of the given <paramref name="function"/> in a <see cref="Result{TValue}"/>
-    /// catching any thrown exception and returning it as an <see cref="RuntimeError"/> .
+    /// Runs the action, and turns an exception into a failure with a <see cref="RuntimeError"/>.
     /// </summary>
-    public static Result<TValue> Execute<TValue>(Func<TValue> function)
+    /// <param name="action">The action to run.</param>
+    /// <param name="cancellationToken">A token whose cancellation is not a failure: when it is cancelled, the
+    /// <see cref="OperationCanceledException"/> is thrown.</param>
+    public static async Task<Result<Unit>> Try(Func<ValueTask> action, CancellationToken cancellationToken = default)
     {
-        RuntimeError? error = null;
-        TValue? value = default;
         try
         {
-            value = function();
+            await action();
+            return Unit;
         }
-        catch (Exception ex)
+        catch (Exception exception) when (!IsCancellation(exception, cancellationToken))
         {
-            error = new RuntimeError(ex);
+            return new RuntimeError(exception);
         }
-
-        return error ?? new Result<TValue>(value!);
     }
 
     /// <summary>
-    /// Wraps the execution of the given <paramref name="function"/> in a <see cref="Result{TValue}"/>
-    /// catching any thrown exception and returning it as an <see cref="RuntimeError"/> .
+    /// Runs the function, and turns an exception into a failure with a <see cref="RuntimeError"/>.
     /// </summary>
-    public static async Task<Result<TValue>> Execute<TValue>(Func<Task<TValue>> function)
+    /// <param name="function">The function to run. A <c>null</c> result is a failure.</param>
+    /// <param name="cancellationToken">A token whose cancellation is not a failure: when it is cancelled, the
+    /// <see cref="OperationCanceledException"/> is thrown.</param>
+    public static Result<TValue> Try<TValue>(Func<TValue> function, CancellationToken cancellationToken = default)
     {
-        RuntimeError? error = null;
-        TValue? value = default;
         try
         {
-            value = await function();
+            return new(function());
         }
-        catch (Exception ex)
+        catch (Exception exception) when (!IsCancellation(exception, cancellationToken))
         {
-            error = new RuntimeError(ex);
+            return new RuntimeError(exception);
         }
-
-        return error ?? new Result<TValue>(value!);
     }
+
+    /// <summary>
+    /// Runs the function, and turns an exception into a failure with a <see cref="RuntimeError"/>.
+    /// </summary>
+    /// <param name="function">The function to run. A <c>null</c> result is a failure.</param>
+    /// <param name="cancellationToken">A token whose cancellation is not a failure: when it is cancelled, the
+    /// <see cref="OperationCanceledException"/> is thrown.</param>
+    [OverloadResolutionPriority(1)]
+    public static async Task<Result<TValue>> Try<TValue>(Func<Task<TValue>> function, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return new(await function());
+        }
+        catch (Exception exception) when (!IsCancellation(exception, cancellationToken))
+        {
+            return new RuntimeError(exception);
+        }
+    }
+
+    /// <summary>
+    /// Runs the function, and turns an exception into a failure with a <see cref="RuntimeError"/>.
+    /// </summary>
+    /// <param name="function">The function to run. A <c>null</c> result is a failure.</param>
+    /// <param name="cancellationToken">A token whose cancellation is not a failure: when it is cancelled, the
+    /// <see cref="OperationCanceledException"/> is thrown.</param>
+    public static async Task<Result<TValue>> Try<TValue>(Func<ValueTask<TValue>> function, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return new(await function());
+        }
+        catch (Exception exception) when (!IsCancellation(exception, cancellationToken))
+        {
+            return new RuntimeError(exception);
+        }
+    }
+
+    private static bool IsCancellation(Exception exception, CancellationToken cancellationToken)
+        => exception is OperationCanceledException && cancellationToken.IsCancellationRequested;
 }
 
 /// <summary>
 /// Represents the result of an operation that may fail.
 /// </summary>
 /// <typeparam name="TValue"></typeparam>
-public readonly struct Result<TValue> : IResult<TValue>, IEquatable<Result<TValue>>, IEnumerable<TValue>
+/// <remarks>A <see cref="Result{TValue}"/> whose value is an <see cref="Error"/> is not supported: nothing tells its two cases apart.</remarks>
+[Union]
+[JsonConverter(typeof(ResultJsonConverter))]
+public readonly partial struct Result<TValue> : IResult, IEquatable<Result<TValue>>, Result<TValue>.IUnionMembers
 {
     private readonly TValue? _value;
+
+    // SuccessMarker.Instance on a success, null on default(Result<TValue>), which is a failure
     private readonly Error? _error;
+
+    /// <summary>The value, meaningful only on a success.</summary>
+    internal TValue SuccessValue => _value!;
 
     /// <summary>
     /// The error of a failure, never <c>null</c>. Meaningful only when <see cref="IsFailure"/> is <c>true</c>.
     /// </summary>
-    private Error FailureError => _error ?? Result.UninitializedError;
-
-    /// <summary>
-    /// Returns the value if the <see cref="Result{TValue}"/>.<see cref="IsSuccess"/>
-    /// otherwise throw an <see cref="ResultFailedException"/>.
-    /// This method should be avoided in favor of pure functional composition style.
-    /// </summary>
-    /// <returns></returns>
-    /// <exception cref="ResultFailedException"></exception>
-    public TValue? Value
-    {
-        get
-        {
-            if (IsFailure) throw new ResultFailedException(Error!);
-            return _value;
-        }
-    }
-
-    /// <summary>
-    /// Returns the error if the <see cref="Result{TValue}"/>.<see cref="IsFailure"/>
-    /// otherwise throw an <see cref="ResultSuccessException"/>.
-    /// This method should be avoided in favor of pure functional composition style.
-    /// </summary>
-    /// <returns></returns>
-    /// <exception cref="ResultFailedException"></exception>
-    public Error? Error
-    {
-        get
-        {
-            if (IsSuccess) throw new ResultSuccessException();
-            return FailureError;
-        }
-    }
+    internal Error FailureError => _error ?? Result.UninitializedError;
 
     /// <summary>
     /// Initializes a successful instance of the <see cref="Result{TValue}"/> with the given <paramref name="value"/>.
     /// </summary>
-    public Result(TValue value) => 
-        (_value, IsSuccess) = (value, true);
+    /// <exception cref="ArgumentNullException">The value is <c>null</c>: an optional success is a <c>Result&lt;Maybe&lt;T&gt;&gt;</c>.</exception>
+    public Result(TValue value)
+    {
+        if (value is null) throw new ArgumentNullException(nameof(value));
+        (_value, _error) = (value, SuccessMarker.Instance);
+    }
 
     /// <summary>
     /// Initializes a failed instance of the <see cref="Result{TValue}"/> with the given <paramref name="error"/>.
     /// </summary>
     /// <param name="error"></param>
-    public Result(Error error) => (_error, IsSuccess) = (error, false);
+    /// <exception cref="ArgumentNullException">The error is <c>null</c>.</exception>
+    public Result(Error error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        _error = error;
+    }
 
+    /// <summary>Copies a result.</summary>
     public Result(Result<TValue> result) =>
-        (_value, _error, IsSuccess) = (result._value, result._error, result.IsSuccess);
+        (_value, _error) = (result._value, result._error);
 
     /// <summary>
     /// Is <c>true</c> if the <see cref="Result{TValue}"/> is successful, otherwise <c>false</c>.
     /// </summary>
-    public bool IsSuccess { get; }
+    public bool IsSuccess => ReferenceEquals(_error, SuccessMarker.Instance);
 
     /// <summary>
     /// Is <c>true</c> if the <see cref="Result{TValue}"/> is failed, otherwise <c>false</c>.
     /// </summary>
     public bool IsFailure => !IsSuccess;
 
+    /// <summary>Turns a value into a success. A <c>null</c> throws an <see cref="ArgumentNullException"/>.</summary>
     public static implicit operator Result<TValue>(TValue value) => new(value);
+    /// <summary>Turns an error into a failure.</summary>
     public static implicit operator Result<TValue>(Error error) => new(error);
 
-    /// <inheritdoc cref="Value"/>
-    public TValue GetValueOrThrow() => Value!;
-
-    /// <inheritdoc cref="Error"/>
-    public Error GetErrorOrThrow() => Error!;
+    /// <summary>
+    /// Returns the value of a success, otherwise throws a <see cref="ResultFailedException"/>.
+    /// This method is unsafe: prefer a <c>switch</c>, <c>Match</c> or <c>GetValue</c>, which say what happens on a failure.
+    /// </summary>
+    /// <exception cref="ResultFailedException">The result is a failure.</exception>
+    public TValue GetValueOrThrow() => IsSuccess ? _value! : throw new ResultFailedException(FailureError);
 
     /// <summary>
-    /// In case of success returns the <paramref name="newValue"/>..
+    /// Returns the error of a failure, otherwise throws a <see cref="ResultSuccessException"/>.
+    /// This method is unsafe: prefer a <c>switch</c> or <c>Match</c>, which say what happens on a success.
     /// </summary>
-    public Result<TNewValue> Map<TNewValue>(TNewValue newValue)
-        => IsSuccess ? newValue : FailureError;
+    /// <exception cref="ResultSuccessException">The result is a success.</exception>
+    public Error GetErrorOrThrow() => IsFailure ? FailureError : throw new ResultSuccessException();
+
+    /// <summary>Maps the value of a success to a new one; a failure keeps its error.</summary>
+    public Result<TNewValue> Map<TNewValue>(Func<TValue, TNewValue> map)
+        => IsSuccess ? new(map(_value!)) : new(FailureError);
+
+    /// <summary>Maps the value of a success to a new one; a failure keeps its error.</summary>
+    [OverloadResolutionPriority(1)]
+    public async Task<Result<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue>> map)
+        => IsSuccess ? new(await map(_value!)) : new(FailureError);
+
+    /// <summary>Maps the value of a success to a new one; a failure keeps its error.</summary>
+    public async Task<Result<TNewValue>> Map<TNewValue>(Func<TValue, ValueTask<TNewValue>> map)
+        => IsSuccess ? new(await map(_value!)) : new(FailureError);
 
     /// <summary>
-    /// In case of success returns the <paramref name="functor"/> result.
+    /// Runs the action on a success, and returns a success of <see cref="Unit"/>; a failure keeps its error.
     /// </summary>
-    public Result<TNewValue> Map<TNewValue>(Func<TNewValue> functor)
-        => IsSuccess ? functor() : FailureError;
-
-    /// <inheritdoc cref="Map{TNewValue}(System.Func{TNewValue})"/>
-    public async Task<Result<TNewValue>> Map<TNewValue>(Func<Task<TNewValue>> functor)
-        => IsSuccess ? await functor() : FailureError;
-
-    /// <summary>
-    /// In case of success transform the original value by applying the <paramref name="functor"/>.
-    /// </summary>
-    public Result<TNewValue> Map<TNewValue>(Func<TValue, TNewValue> functor)
-        => IsSuccess ? functor(_value!) : FailureError;
-
-    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map``1(System.Func{`0,``0})"/>
-    public async Task<Result<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue>> functor)
-        => IsSuccess ? await functor(_value!) : FailureError;
-
-    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map``1(System.Func{`0,``0})"/>
-    public Result<Unit> Map(Action<TValue> functor)
+    public Result<Unit> Map(Action<TValue> action)
     {
         if (IsFailure) return FailureError;
-        functor(_value!);
+        action(_value!);
         return Result.Unit;
     }
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Map``1(System.Func{`0,``0})"/>
-    public async Task<Result<Unit>> Map(Func<TValue, Task> functor)
+    /// <summary>
+    /// Runs the action on a success, and returns a success of <see cref="Unit"/>; a failure keeps its error.
+    /// </summary>
+    [OverloadResolutionPriority(1)]
+    public async Task<Result<Unit>> Map(Func<TValue, Task> action)
     {
-        if (IsFailure) return new Result<Unit>(FailureError);
-        await functor(_value!);
+        if (IsFailure) return FailureError;
+        await action(_value!);
         return Result.Unit;
     }
 
     /// <summary>
-    /// In case of failure return the <paramref name="newError"/>.
+    /// Runs the action on a success, and returns a success of <see cref="Unit"/>; a failure keeps its error.
     /// </summary>
-    public Result<TValue> MapError(Error newError)
-        => IsSuccess ? this : newError;
+    public async Task<Result<Unit>> Map(Func<TValue, ValueTask> action)
+    {
+        if (IsFailure) return FailureError;
+        await action(_value!);
+        return Result.Unit;
+    }
 
     /// <summary>
-    /// In case of failure return the <paramref name="newErrorFunctor"/> result.
+    /// Goes on with the operation that gives another <see cref="Result{TValue}"/>; a failure keeps its error.
     /// </summary>
-    public Result<TValue> MapError<TNewError>(Func<TNewError> newErrorFunctor)
-        where TNewError : Error
-        => IsSuccess ? this : newErrorFunctor();
-
-    /// <inheritdoc cref="MapError(Monads.Error)"/>
-    public Result<TValue> MapError<TNewError>(Func<Error, TNewError> newErrorFunctor)
-        where TNewError : Error
-        => IsSuccess ? this : newErrorFunctor(FailureError);
-
-    /// <inheritdoc cref="MapError(Monads.Error)"/>
-    public async Task<Result<TValue>> MapError<TNewError>(Func<Task<TNewError>> newErrorFunctor)
-        where TNewError : Error
-        => IsSuccess ? this : await newErrorFunctor();
-
-    /// <inheritdoc cref="MapError(Monads.Error)"/>
-    public async Task<Result<TValue>> MapError<TNewError>(Func<Error, Task<TNewError>> newErrorFunctor)
-        where TNewError : Error
-        => IsSuccess ? this : await newErrorFunctor(FailureError);
+    public Result<TNewValue> Bind<TNewValue>(Func<TValue, Result<TNewValue>> map)
+        => IsSuccess ? map(_value!) : new(FailureError);
 
     /// <summary>
-    /// In case of success return the <paramref name="newResult"/>.
+    /// Goes on with the operation that gives another <see cref="Result{TValue}"/>; a failure keeps its error.
     /// </summary>
-    public Result<TNewValue> Bind<TNewValue>(Result<TNewValue> newResult)
-        => IsSuccess ? newResult : FailureError;
+    public Task<Result<TNewValue>> Bind<TNewValue>(Func<TValue, Task<Result<TNewValue>>> map)
+        => IsSuccess ? map(_value!) : Task.FromResult(new Result<TNewValue>(FailureError));
+
+    /// <summary>Changes the error of a failure; a success does not change.</summary>
+    public Result<TValue> MapError(Func<Error, Error> map) => IsSuccess ? this : new(map(FailureError));
+
+    /// <summary>Changes the error of a failure; a success does not change.</summary>
+    public async Task<Result<TValue>> MapError(Func<Error, Task<Error>> map)
+        => IsSuccess ? this : new(await map(FailureError));
+
+    /// <summary>Changes the error of a failure; a success does not change.</summary>
+    public async Task<Result<TValue>> MapError<TError>(Func<Error, Task<TError>> map) where TError : Error
+        => IsSuccess ? this : new(await map(FailureError));
 
     /// <summary>
-    /// In case of success return the <paramref name="functor"/> result.
-    /// </summary>
-    public Result<TNewValue> Bind<TNewValue>(Func<Result<TNewValue>> functor)
-        => IsSuccess ? functor() : FailureError;
-
-    /// <inheritdoc cref="T:Bogoware.Monads.Result`1"/>
-    public Task<Result<TNewValue>> Bind<TNewValue>(Func<Task<Result<TNewValue>>> functor)
-        => IsSuccess ? functor() : Task.FromResult(new Result<TNewValue>(FailureError));
-
-    /// <inheritdoc cref="T:Bogoware.Monads.Result`1"/>
-    public Result<TNewValue> Bind<TNewValue>(Func<TValue, Result<TNewValue>> functor)
-        => IsSuccess ? functor(_value!) : FailureError;
-
-    /// <inheritdoc cref="T:Bogoware.Monads.Result`1"/>
-    public Task<Result<TNewValue>> Bind<TNewValue>(Func<TValue, Task<Result<TNewValue>>> functor)
-        => IsSuccess ? functor(_value!) : Task.FromResult(new Result<TNewValue>(FailureError));
-
-    /// <summary>
-    /// In case of success evaluate the <paramref name="successful"/> functor,  otherwise returns <paramref name="failure"/>.
-    /// </summary>
-    public TResult Match<TResult>(Func<TValue, TResult> successful, TResult failure)
-        => IsSuccess ? successful(_value!) : failure;
-
-    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Match``1(System.Func{`0,``0},``0)"/>
-    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> successful, TResult failure)
-        => IsSuccess ? successful(_value!) : Task.FromResult(failure);
-
-    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Match``1(System.Func{`0,``0},``0)"/>
-    public TResult Match<TResult>(Func<TValue, TResult> successful, Func<Error, TResult> failure)
-        => IsSuccess ? successful(_value!) : failure(FailureError);
-
-    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Match``1(System.Func{`0,``0},``0)"/>
-    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> successful, Func<Error, TResult> failure)
-        => IsSuccess ? successful(_value!) : Task.FromResult(failure(FailureError));
-
-    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Match``1(System.Func{`0,``0},``0)"/>
-    public Task<TResult> Match<TResult>(Func<TValue, TResult> successful, Func<Error, Task<TResult>> failure)
-        => IsSuccess ? Task.FromResult(successful(_value!)) : failure(FailureError);
-
-    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.Match``1(System.Func{`0,``0},``0)"/>
-    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> successful, Func<Error, Task<TResult>> failure)
-        => IsSuccess ? successful(_value!) : failure(FailureError);
-
-    public Result<TValue> RecoverWith(TValue newValue)
-        => IsSuccess ? this : newValue;
-
-    public Result<TValue> RecoverWith(Func<TValue> functor)
-        => IsSuccess ? this : functor();
-
-    public Result<TValue> RecoverWith(Func<Error, TValue> functor)
-        => IsSuccess ? this : functor(FailureError);
-
-    public async Task<Result<TValue>> RecoverWith(Func<Task<TValue>> functor)
-        => IsSuccess ? this : await functor();
-
-    public async Task<Result<TValue>> RecoverWith(Func<Error, Task<TValue>> functor)
-        => IsSuccess ? this : await functor(FailureError);
-
-    /// <summary>
-    /// If the <see cref="Result{TValue}"/>.<see cref="IsSuccess"/> is true then evaluate the <paramref name="predicate"/>
-    /// and return the <see cref="Result{TValue}"/> if the predicate is true, otherwise return
-    /// a new <see cref="Result{TValue}"/> provided by <paramref name="error"/>.
+    /// Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+    /// created only then.
     /// </summary>
     public Result<TValue> Ensure(Func<TValue, bool> predicate, Error error)
-        => IsFailure ? this
-            : predicate(_value!) ? this : new Result<TValue>(error);
-
-    /// <inheritdoc cref="Ensure(System.Func{TValue, bool}, Monads.Error)"/>
-    public async Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Error error)
-        => IsFailure ? this
-            : await predicate(_value!) ? this : new Result<TValue>(error);
-
-    /// <inheritdoc cref="Ensure(System.Func{TValue, bool}, Monads.Error)"/>
-    public Result<TValue> Ensure(Func<TValue, bool> predicate, Func<TValue, Error> error)
-        => IsFailure ? this
-            : predicate(_value!) ? this : new Result<TValue>(error(_value!));
-
-    /// <inheritdoc cref="Ensure(System.Func{TValue, bool}, Monads.Error)"/>
-    public async Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Func<TValue, Error> error)
-        => IsFailure ? this
-            : await predicate(_value!) ? this : new Result<TValue>(error(_value!));
-
-    /// <inheritdoc cref="Ensure(System.Func{TValue, bool}, Monads.Error)"/>
-    public async Task<Result<TValue>> Ensure(Func<TValue, bool> predicate, Func<TValue, Task<Error>> error)
-        => IsFailure ? this
-            : predicate(_value!) ? this : new Result<TValue>(await error(_value!));
-
-    /// <inheritdoc cref="Ensure(System.Func{TValue, bool}, Monads.Error)"/>
-    public async Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Func<TValue, Task<Error>> error)
-        => IsFailure ? this
-            : await predicate(_value!) ? this : new Result<TValue>(await error(_value!));
+        => IsFailure || predicate(_value!) ? this : new(error);
 
     /// <summary>
-    /// Execute the action if the <see cref="Result{TValue}"/>.<see cref="IsSuccess"/> is true.
+    /// Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+    /// created only then.
     /// </summary>
-    public Result<TValue> IfSuccess(Action<TValue> action)
+    public Result<TValue> Ensure(Func<TValue, bool> predicate, Func<TValue, Error> error)
+        => IsFailure || predicate(_value!) ? this : new(error(_value!));
+
+    /// <summary>
+    /// Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+    /// created only then.
+    /// </summary>
+    public async Task<Result<TValue>> Ensure<TError>(Func<TValue, bool> predicate, Func<TValue, Task<TError>> error) where TError : Error
+        => IsFailure || predicate(_value!) ? this : new(await error(_value!));
+
+    /// <summary>
+    /// Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+    /// created only then.
+    /// </summary>
+    public async Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Error error)
+        => IsFailure || await predicate(_value!) ? this : new(error);
+
+    /// <summary>
+    /// Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+    /// created only then.
+    /// </summary>
+    public async Task<Result<TValue>> Ensure(Func<TValue, Task<bool>> predicate, Func<TValue, Error> error)
+        => IsFailure || await predicate(_value!) ? this : new(error(_value!));
+
+    /// <summary>
+    /// Turns a success into a failure with the error if its value does not satisfy the predicate. The error is
+    /// created only then.
+    /// </summary>
+    public async Task<Result<TValue>> Ensure<TError>(Func<TValue, Task<bool>> predicate, Func<TValue, Task<TError>> error) where TError : Error
+        => IsFailure || await predicate(_value!) ? this : new(await error(_value!));
+
+    /// <summary>Turns a failure into a success with the value; a success does not change.</summary>
+    public Result<TValue> RecoverWith(Func<Error, TValue> value) => IsSuccess ? this : new(value(FailureError));
+
+    /// <summary>Turns a failure into a success with the value; a success does not change.</summary>
+    public async Task<Result<TValue>> RecoverWith(Func<Error, Task<TValue>> value)
+        => IsSuccess ? this : new(await value(FailureError));
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public TResult Match<TResult>(Func<TValue, TResult> success, TResult failure)
+        => IsSuccess ? success(_value!) : failure;
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public TResult Match<TResult>(Func<TValue, TResult> success, Func<Error, TResult> failure)
+        => IsSuccess ? success(_value!) : failure(FailureError);
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public Task<TResult> Match<TResult>(Func<TValue, TResult> success, Func<Error, Task<TResult>> failure)
+        => IsSuccess ? Task.FromResult(success(_value!)) : failure(FailureError);
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, TResult failure)
+        => IsSuccess ? success(_value!) : Task.FromResult(failure);
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<Error, TResult> failure)
+        => IsSuccess ? success(_value!) : Task.FromResult(failure(FailureError));
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<Error, Task<TResult>> failure)
+        => IsSuccess ? success(_value!) : failure(FailureError);
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public TResult Match<TResult>(Func<TValue, TResult> success, Func<TResult> failure)
+        => IsSuccess ? success(_value!) : failure();
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public Task<TResult> Match<TResult>(Func<TValue, TResult> success, Func<Task<TResult>> failure)
+        => IsSuccess ? Task.FromResult(success(_value!)) : failure();
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<TResult> failure)
+        => IsSuccess ? success(_value!) : Task.FromResult(failure());
+
+    /// <summary>
+    /// Gives the result of the first function on the value of a success, or the second argument on a failure.
+    /// </summary>
+    public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<Task<TResult>> failure)
+        => IsSuccess ? success(_value!) : failure();
+
+    /// <summary>Returns the value of a success, or the default one on a failure.</summary>
+    public TValue GetValue(TValue defaultValue)
+    {
+        if (defaultValue is null) throw new ArgumentNullException(nameof(defaultValue));
+        return IsSuccess ? _value! : defaultValue;
+    }
+
+    /// <summary>Returns the value of a success, or the default one on a failure.</summary>
+    public TValue GetValue(Func<TValue> defaultValue)
+    {
+        ArgumentNullException.ThrowIfNull(defaultValue);
+        return IsSuccess ? _value! : defaultValue();
+    }
+
+    /// <summary>Returns the value of a success, or the default one on a failure.</summary>
+    public async Task<TValue> GetValue(Func<Task<TValue>> defaultValue)
+    {
+        ArgumentNullException.ThrowIfNull(defaultValue);
+        return IsSuccess ? _value! : await defaultValue();
+    }
+
+    /// <summary>Tells if it is a success and its value satisfies the predicate.</summary>
+    public bool Satisfy(Func<TValue, bool> predicate) => IsSuccess && predicate(_value!);
+
+    /// <summary>Tells if it is a success and its value satisfies the predicate.</summary>
+    public Task<bool> Satisfy(Func<TValue, Task<bool>> predicate)
+        => IsSuccess ? predicate(_value!) : Task.FromResult(false);
+
+    /// <summary>Runs the action on a success, and returns the same <see cref="Result{TValue}"/>.</summary>
+    public Result<TValue> OnSuccess(Action<TValue> action)
     {
         if (IsSuccess) action(_value!);
         return this;
     }
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Maybe`1.IfSome(System.Action{`0})"/>
-    public async Task<Result<TValue>> IfSuccess(Func<TValue, Task> action)
+    /// <summary>Runs the action on a success, and returns the same <see cref="Result{TValue}"/>.</summary>
+    [OverloadResolutionPriority(1)]
+    public async Task<Result<TValue>> OnSuccess(Func<TValue, Task> action)
     {
         if (IsSuccess) await action(_value!);
         return this;
     }
 
-    /// <summary>
-    /// Execute the action if the <see cref="Result{TValue}"/>.<see cref="IsFailure"/> is true.
-    /// </summary>
-    public Result<TValue> IfFailure(Action<Error> action)
+    /// <summary>Runs the action on a success, and returns the same <see cref="Result{TValue}"/>.</summary>
+    public async Task<Result<TValue>> OnSuccess(Func<TValue, ValueTask> action)
+    {
+        if (IsSuccess) await action(_value!);
+        return this;
+    }
+
+    /// <summary>Runs the action on a failure, and returns the same <see cref="Result{TValue}"/>.</summary>
+    public Result<TValue> OnFailure(Action<Error> action)
     {
         if (IsFailure) action(FailureError);
         return this;
     }
 
-    /// <inheritdoc cref="M:Bogoware.Monads.Result`1.IfFailure(System.Action{Bogoware.Monads.Error})"/>
-    public async Task<Result<TValue>> IfFailure(Func<Error, Task> action)
+    /// <summary>Runs the action on a failure, and returns the same <see cref="Result{TValue}"/>.</summary>
+    [OverloadResolutionPriority(1)]
+    public async Task<Result<TValue>> OnFailure(Func<Error, Task> action)
     {
         if (IsFailure) await action(FailureError);
         return this;
     }
 
-    public bool Equals(Result<TValue> other)
-        => EqualityComparer<TValue?>.Default.Equals(_value, other._value)
-           && EqualityComparer<Error?>.Default.Equals(_error, other._error);
-
-    public IEnumerator<TValue> GetEnumerator()
+    /// <summary>Runs the action on a failure, and returns the same <see cref="Result{TValue}"/>.</summary>
+    public async Task<Result<TValue>> OnFailure(Func<Error, ValueTask> action)
     {
-        if (IsSuccess) yield return Value!;
+        if (IsFailure) await action(FailureError);
+        return this;
     }
+
+    /// <summary>Runs the action in both cases, and returns the same <see cref="Result{TValue}"/>.</summary>
+    public Result<TValue> OnEither(Action<Result<TValue>> action)
+    {
+        action(this);
+        return this;
+    }
+
+    /// <summary>Runs the action in both cases, and returns the same <see cref="Result{TValue}"/>.</summary>
+    [OverloadResolutionPriority(1)]
+    public async Task<Result<TValue>> OnEither(Func<Result<TValue>, Task> action)
+    {
+        await action(this);
+        return this;
+    }
+
+    /// <summary>Runs the action in both cases, and returns the same <see cref="Result{TValue}"/>.</summary>
+    public async Task<Result<TValue>> OnEither(Func<Result<TValue>, ValueTask> action)
+    {
+        await action(this);
+        return this;
+    }
+
+    public bool Equals(Result<TValue> other)
+        => IsSuccess == other.IsSuccess
+           && EqualityComparer<TValue?>.Default.Equals(_value, other._value)
+           && EqualityComparer<Error?>.Default.Equals(_error, other._error);
 
     public override bool Equals(object? obj) => obj is Result<TValue> other && Equals(other);
 
-    public override int GetHashCode() => HashCode.Combine(_value, _error);
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    public override int GetHashCode() => IsSuccess ? HashCode.Combine(_value) : HashCode.Combine(_error);
 
     public static bool operator ==(Result<TValue> left, Result<TValue> right) => left.Equals(right);
 

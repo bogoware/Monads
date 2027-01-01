@@ -1,0 +1,125 @@
+---
+title: Analyzer rules for Result and Maybe
+description: "The mistakes with Result and Maybe that the package reports while you write: lost tasks, ignored results, old names, C# 15 in C# 14."
+sidebar:
+  label: Analyzer rules
+  order: 9
+  badge: { text: New in 12, variant: tip }
+---
+
+Some calls compile and do the wrong thing. The package contains an analyzer that reports them in the editor and in the
+build. In a solution with several projects, add the package to each project that uses the library: an analyzer does not pass
+from a project to those that refer to it.
+
+| Rule | Reports | Severity |
+|---|---|---|
+| [BMON001](#bmon001) | A task that nobody awaits | Error |
+| [BMON002](#bmon002) | A `Result` that is ignored | Warning |
+| [BMON003](#bmon003) | A name of version 11 | Error, with an automatic fix |
+| [BMON004](#bmon004) | A form of C# 15 in a project that uses C# 14 | Error |
+
+## BMON001
+
+**A task ended up inside a `Maybe` or a `Result`.** Nobody awaits it there, so the work may not be finished when you
+read the value, and its exception is lost.
+
+```csharp
+var prices = orders.MapEach(order => LoadPriceAsync(order)); // BMON001: a sequence of Result<Task<decimal>>
+```
+
+Operations on a single value await the function, and give a task:
+
+```csharp
+Result<decimal> price = await FindOrder(1).Map(order => LoadPriceAsync(order));
+```
+
+On a sequence, await each operation, or use an `IAsyncEnumerable<Maybe<T>>`, whose operations accept asynchronous
+functions. `Maybe.Some(task)`, `Maybe.From(task)` and `Result.Success(task)` are not reported, and neither are the operations on what
+they give: there the task is in plain sight.
+
+## BMON002
+
+**A method returned a `Result`, and the code does not look at it.** If it failed, nobody knows.
+
+```csharp
+Save(order);                                         // BMON002
+FindOrder(1).OnSuccess(found => SaveAsync(found));   // BMON002: the Result of SaveAsync is lost
+Save(order).OnSuccess(saved => Log(saved));          // BMON002: what about the failure?
+Task Handle(Order next) => SaveAsync(next);          // BMON002: the caller sees a plain Task
+
+Save(order).OnFailure(error => Log(error));          // handled
+Result<Order> Store(Order next) => Save(next);       // handed to the caller
+_ = Save(order);                                     // ignored on purpose
+```
+
+To go on with another operation that can fail, use `Bind`: `FindOrder(1).Bind(found => SaveAsync(found))`.
+
+A side effect on a variable, as in `result.OnSuccess(...)`, is not reported: the rest of the code can still look at the
+variable. In a test, `Assert.ThrowsAsync<T>(() => SaveAsync(order))` is reported, because the function it takes returns a plain
+`Task`: write `async () => _ = await SaveAsync(order)`.
+
+## BMON003
+
+**The code uses a name of version 11.** The automatic fix writes the new one. To fix a whole project, run this after you
+update the package, and repeat it until it changes nothing:
+
+```bash
+dotnet format analyzers --diagnostics BMON003 --severity error
+```
+
+The fix writes only what does the same as before. These are reported, and left to you:
+
+- `maybe.Value`, unless a member of the value follows it, as in `maybe.Value.Length`. It gave `null` on a `None`, and your code may
+  count on it: say what you mean with `GetValue`, `Map` or `Match`.
+- A class that extends `Error` and has no text to pass to `LogicError` as the message.
+- A `Match` whose first argument contains an `await`.
+
+[Upgrading to version 12](/Monads/guides/upgrading-to-12/) has an example of each.
+
+## BMON004
+
+**The code uses a form of C# 15, and the project is compiled with C# 14.** Only C# 15 looks inside a `Result` or a `Maybe`.
+In C# 14 a pattern tests the struct itself: many patterns do not compile, and others compile and give the wrong answer.
+
+{/* not compiled: these are the mistakes that the rule reports */}
+```csharp
+if (result is Error) Retry();                                        // BMON004: false, always
+var failures = results.Count(r => r is Error);                       // BMON004: 0, always
+if (result is IResult { IsSuccess: true }) Log("done");              // BMON004: another answer when you move to C# 15
+static bool Holds<T>(Maybe<T> maybe) where T : class => maybe is T;  // BMON004: false, always
+```
+
+In C# 14 write:
+
+{/* C# 14 */}
+```csharp
+Result<Order> found = FindOrder(1);
+
+if (found.IsFailure) Log("not found");
+var failures = orders.Count(r => r.IsFailure);
+var isLarge = found.Satisfy(order => order.Total > 100);
+var text = found.Match(order => $"Total: {order.Total}", error => error.Message);
+```
+
+The rule reports `is`, the `switch` statement and the `switch` expression, nested patterns included, and the `with(...)` of an
+`AggregateError`. It leaves alone the patterns that give the same answer in both versions: `{ IsSuccess: true }`, `{ }`, `var x`, and
+`null` on a `Result<T>?`.
+
+With C# 15 the rule is silent, and you can use all of these: see
+[Move to C# 15](/Monads/concepts/csharp-15/#move-to-c-15).
+
+### The `switch` on an error
+
+C# 14 does not know that `Error` has three kinds and no fourth one, and warns that a `switch` on the three is not complete. The package
+takes that warning away (`CS8509`, suppressed as `BMON104`), so you can leave out the default case in both versions. If you forget a kind, the warning stays.
+
+## Change the severity
+
+In the `.editorconfig` of your project:
+
+```ini
+[*.cs]
+dotnet_diagnostic.BMON002.severity = error
+```
+
+To allow a single case, write `#pragma warning disable BMON001` before the line, and say why.

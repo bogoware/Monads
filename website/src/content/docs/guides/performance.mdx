@@ -1,0 +1,87 @@
+---
+title: "Performance: version 12 against 11"
+description: "Version 12 measured against version 11: up to eight times faster on sequences, half the time for an async Map, no allocation in a switch."
+sidebar:
+  label: Performance
+  order: 5
+  badge: { text: New in 12, variant: tip }
+---
+
+import { Badge, LinkCard } from '@astrojs/starlight/components';
+
+Code that says what it does should not be slower for it. Version 12 was rewritten with this in mind, and every change was
+measured against version 11: a change that gave no gain was dropped.
+
+- **Sequences are up to eight times faster**, and the memory of `SelectValues` no longer grows with the number of elements.
+- **`Map` with an asynchronous function takes half the time and half the memory.**
+- **A `switch`, a chain and a comparison allocate nothing**, for value types too.
+
+You get all this from the update of the package, except for the `switch`, which you have to write.
+
+## The figures
+
+<Badge text="Improved in 12" variant="tip" />
+
+Version 11.5.2 and version 12 on the same calls, on .NET 10.
+
+### Sequences of 100 elements
+
+| Operation | 11, ns | 12, ns | Faster | 11, bytes | 12, bytes |
+|---|---:|---:|---:|---:|---:|
+| `SelectValues` on results | 1,669 | 208 | 8.0× | 9,696 | 112 |
+| `SelectValues` on maybes | 1,382 | 221 | 6.3× | 6,496 | 112 |
+| `Where`, `MapEach` and `SelectValues` on maybes | 3,630 | 918 | 4.0× | 15,568 | 3,304 |
+| `AggregateResults`, all successes | 683 | 439 | 1.6× | 2,544 | 920 |
+| `AggregateResults`, ten failures | 236 | 143 | 1.6× | 2,864 | 520 |
+| `==` on `Maybe<int>` | 255 | 41 | 6.2× | 2,400 | 0 |
+
+### Tasks
+
+The tasks are already completed, so this is the time of the library alone.
+
+| Operation | 11, ns | 12, ns | Faster | 11, bytes | 12, bytes |
+|---|---:|---:|---:|---:|---:|
+| `Map` with an asynchronous function, on a result | 22.3 | 9.6 | 2.3× | 176 | 80 |
+| `Map` with an asynchronous function, on a maybe | 18.4 | 8.6 | 2.1× | 144 | 80 |
+| `Bind` with an asynchronous function, on a `None` | 13.8 | 7.7 | 1.8× | 144 | 80 |
+
+### Single values
+
+| Operation | 11, ns | 12, ns | Faster | Bytes |
+|---|---:|---:|---:|---:|
+| `Map`, `Ensure`, `Bind` and `Map` in a row | 4.2 | 2.5 | 1.7× | 0 |
+
+On .NET 11 that chain takes 1.3 ns.
+
+### What did not change
+
+A chain of three operations on a task takes the same time, 30 ns, and 192 bytes instead of 200. Comparing two `Maybe<string>`
+takes as long as comparing the two strings, as before.
+
+A `Match`, or a `switch`, takes about a nanosecond in both versions. `Match` measured a third slower in version 12, but times this
+short change as much from one run to the next. What counts is that neither allocates memory.
+
+## Where the gains come from
+
+- **Smaller types.** A `Result<string>` is 16 bytes instead of 24: a success is marked in the field of the error, and needs no
+  flag. A `Maybe<int>` is 8 bytes.
+- **No boxing.** Types that are not sequences any more, and a comparison that knows its type, leave nothing for the garbage
+  collector.
+- **One pass.** `AggregateResults` reads the sequence once, and `SelectValues` has no enumerator for each element.
+- **Fewer tasks.** `Map` on a task is one asynchronous method instead of two, and `Bind` on a `None` gives a task that is made only
+  once for each type.
+
+## Repeat the measures
+
+The figures come from an Apple M3 Max with .NET 10.0.16. Yours will differ, and the ratios less. With the .NET 11 SDK
+and the .NET 10 runtime, this command takes about three minutes, and compares the published package of version 11 with the source:
+
+```bash
+git clone https://github.com/bogoware/Monads && cd Monads
+dotnet run -c Release -f net10.0 --project benchmarks/Monads.Benchmarks -- --filter "*"
+```
+
+The tests of the library check the size of the types and the bytes allocated, so these figures cannot get worse unseen.
+
+<LinkCard title="Made for C# 15" description="The switch that allocates nothing" href="/Monads/concepts/csharp-15/" />
+<LinkCard title="Upgrading to version 12" description="What to change in your code" href="/Monads/guides/upgrading-to-12/" />

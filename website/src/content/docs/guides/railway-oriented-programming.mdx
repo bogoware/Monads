@@ -1,103 +1,96 @@
 ---
-title: Railway-Oriented Programming
-description: "Chain operations along success and failure tracks using Result monads for clean, composable pipelines."
+title: Railway-oriented programming
+description: "Design an operation as a railway with two tracks: each step goes on or switches to the failure track, and the code reads like the plan."
 sidebar:
-  order: 1
+  order: 2
 ---
 
 import { LinkCard } from '@astrojs/starlight/components';
 import RailwayDiagram from '../../../components/RailwayDiagram.astro';
 
-Railway-oriented programming is a pattern for modeling the flow of operations that can succeed or fail, visualized as two parallel tracks — the success track and the failure track.
-
-## The Pattern
-
-Each operation either continues on the **success track** or switches to the **failure track**. Once on the failure track, subsequent operations are bypassed — no exceptions, no hidden control flow.
+Think of an operation as a train on two parallel tracks, one for success and one for failure. Each step is a switch: the train goes
+on, or moves to the failure track and runs to the end without stopping.
 
 <RailwayDiagram />
 
-## Basic Pipeline
+## One operation, step by step
+
+Take an order that has to be paid. First, the plan in words: find the order, check the stock, take the payment, send the receipt.
+Then each word becomes a method that says whether it can fail:
 
 ```csharp
-public Result<ProcessedOrder> ProcessOrder(OrderRequest request)
+public interface IShop
 {
-    return ValidateOrderRequest(request)
-        .Bind(ValidateCustomer)
-        .Bind(ValidateInventory)
-        .Bind(CalculatePricing)
-        .Map(CreateOrder);
+    Maybe<Order> Find(int id);                 // it may not exist
+    Result<Order> CheckStock(Order order);     // it may fail
+    Task<Result<Receipt>> PayAsync(Order order); // it may fail, and takes time
+    Task SendAsync(Receipt receipt);           // a side effect
 }
 ```
 
-## Advanced Pipeline with Side Effects
+And the operation is the plan again, in C#:
 
 ```csharp
-public async Task<Result<ProcessedOrder>> ProcessOrderAsync(OrderRequest request)
-{
-    return await ValidateOrderRequest(request)
-        .Bind(ValidateCustomer)
-        .Bind(ValidateInventory)
-        .Bind(CalculatePricing)
-        .Bind(async order => await SaveOrderAsync(order))
-        .Bind(async order => await ProcessPaymentAsync(order))
-        .IfSuccess(async order => await SendConfirmationAsync(order))
-        .IfFailure(async error => await LogErrorAsync(error));
-}
+public async Task<Result<Receipt>> CheckoutAsync(IShop shop, int orderId)
+    => await shop.Find(orderId)
+        .MapToResult(() => new LogicError($"There is no order {orderId}"))
+        .Bind(order => shop.CheckStock(order))
+        .Bind(order => shop.PayAsync(order))
+        .OnSuccess(receipt => shop.SendAsync(receipt));
 ```
 
-## Starting Pipelines
-
-Use `Result.Ensure` for cleaner pipeline initialization:
+The caller decides what each track becomes, in one place:
 
 ```csharp
-// Instead of:
-public Result<Unit> Publish()
-{
-    if (PublishingStatus == PublishingStatus.Published)
-        return new InvalidOperationError("Already published");
-
-    return ValidateCostComponents()
-        .Bind(ValidateTimingComponents)
-        .IfSuccess(() => PublishingStatus = PublishingStatus.Published);
-}
-
-// Prefer:
-public Result<Unit> Publish() => Result
-    .Ensure(PublishingStatus != PublishingStatus.Published,
-            () => new InvalidOperationError("Already published"))
-    .Bind(ValidateCostComponents)
-    .Bind(ValidateTimingComponents)
-    .IfSuccess(() => PublishingStatus = PublishingStatus.Published);
+public async Task<(int Status, string Text)> Post(IShop shop, int orderId)
+    => await CheckoutAsync(shop, orderId) switch
+    {
+        Receipt receipt => (200, $"Paid {receipt.Total}"),
+        OutOfStock missing => (409, $"'{missing.Title}' is out of stock"),
+        RuntimeError => (500, "Something went wrong"),
+        Error error => (400, error.Message)
+    };
 ```
 
-## Error Recovery
+The word for a type that works like this is **monad**: a container that applies your functions to what it holds, and that takes
+care of the other case. You do not need the theory to use it.
+
+## Start with a condition
+
+A guard is the first switch of the line, and not an `if` with a `return`:
 
 ```csharp
-var config = LoadConfigFromFile()
-    .RecoverWith(() => LoadConfigFromEnvironment())
-    .RecoverWith(GetDefaultConfig());
+public Result<Order> Confirm(Order order, bool isConfirmed)
+    => Result
+        .Ensure(!isConfirmed, () => new LogicError("Already confirmed"))
+        .Bind(() => CheckStock(order));
 ```
 
-## Combining Maybe and Result
+## Come back from a failure
+
+`RecoverWith` takes the train back to the success track, and can look at the error to decide the value:
 
 ```csharp
-public Result<UserProfile> GetUserProfile(int userId)
-{
-    return FindUser(userId)                    // Maybe<User>
-        .MapToResult(() => new NotFoundError("User not found"))
-        .Bind(user => LoadUserProfile(user))   // Result<UserProfile>
-        .Map(profile => EnrichProfile(profile));
-}
+decimal price = LoadPriceFromCache("The Hobbit")
+    .RecoverWith(error => 9.99m)
+    .Match(value => value, 0);
 ```
 
-## Benefits
+## Say where it went wrong
 
-1. **Explicit error handling** - No hidden exceptions
-2. **Composable operations** - Easy to add/remove steps
-3. **Readable flow** - Clear success/failure paths
-4. **Testable** - Each step can be tested in isolation
+An error that comes from below may mean nothing to who reads it. `MapError` gives it the words of this level:
 
-## See Also
+```csharp
+Result<Order> order = CheckStock(FindOrder(1).GetValueOrThrow())
+    .MapError(error => new LogicError($"The order cannot be shipped: {error.Message}"));
+```
 
-<LinkCard title={'Result&lt;T&gt; Monad'} description="Core Result monad operations and patterns" href="/Monads/concepts/result-monad/" />
-<LinkCard title="Async Programming" description="Use railway patterns with async/await" href="/Monads/concepts/async-programming/" />
+## Rules of thumb
+
+- **A step does one thing, and its name says it.** Then the chain reads like the plan.
+- **`Bind` for what can fail, `Map` for what cannot.** If a `Map` gives a `Result<Result<T>>`, it had to be a `Bind`.
+- **Side effects go in `OnSuccess` and `OnFailure`**, and do not change the value.
+- **Leave the railway once, at the edge**: in the controller, in the command, in the test.
+
+<LinkCard title="LINQ queries" description="When a step needs the values of several others" href="/Monads/guides/linq-queries/" />
+<LinkCard title="Error types" description="The errors on the failure track" href="/Monads/concepts/error-types/" />

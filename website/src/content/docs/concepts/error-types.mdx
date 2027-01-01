@@ -1,128 +1,115 @@
 ---
-title: Error Types in Bogoware.Monads
-description: "Model application errors with a structured hierarchy of LogicError, RuntimeError, and AggregateError types."
+title: Error types in Bogoware.Monads
+description: "The three kinds of Error, a closed family that a switch covers completely, and how to write the errors of your application."
 sidebar:
-  label: Error Types
-  order: 3
+  label: Error types
+  order: 4
 ---
 
-import { LinkCard } from '@astrojs/starlight/components';
+import { Badge, LinkCard } from '@astrojs/starlight/components';
 
-The `Error` class is used for modeling errors and works in conjunction with the `Result<T>` monad.
+The failure of a [`Result<T>`](/Monads/concepts/result-monad/) is an `Error`, and not an exception: it is a value that you
+return, compare and pass on.
 
-## Error Categories
+## The three kinds
 
-| Type | Purpose |
-|------|---------|
-| `LogicError` | Application logic errors, can be reported to users |
-| `RuntimeError` | Infrastructure errors, should not be exposed |
-| `AggregateError` | Collection of multiple errors |
-| `MaybeNoneError` | Default error when converting `Maybe.None` to `Result` |
+<Badge text="Improved in 12" variant="tip" />
 
-## LogicError
+| Type | What it is | What to do with it |
+|---|---|---|
+| `LogicError` | The application says no: a rule, an input that is not valid | Tell the user. Your errors extend it |
+| `RuntimeError` | Something broke: it holds the `Exception` | Log it, and do not show it |
+| `AggregateError` | Several errors at once | Look at each one in `Errors` |
 
-Base class for application logic errors:
+`Error` is a `closed` class: there is no fourth kind, so a `switch` on the three is complete and needs no default. An API that
+answers with the right status is one expression:
 
 ```csharp
-var error = new LogicError("Invalid input provided");
-var result = Result.Failure<string>(error);
+int StatusCode(Error error) => error switch
+{
+    LogicError => 400,
+    RuntimeError => 500,
+    AggregateError => 422
+};
 ```
 
-## RuntimeError
+## Your own errors
 
-Wraps exceptions that occur during execution:
-
-```csharp
-try
-{
-    var data = await riskyOperation();
-    return Result.Success(data);
-}
-catch (Exception ex)
-{
-    return Result.Failure<string>(new RuntimeError(ex));
-}
-
-// Or use Result.Execute:
-var result = Result.Execute(() => riskyOperation());
-```
-
-## AggregateError
-
-Contains multiple errors from aggregation:
+Extend `LogicError`, and give each error the data that explains it:
 
 ```csharp
-var results = operations.AggregateResults();
-// If failures exist, error is AggregateError
+public abstract class ShopError(string message) : LogicError(message);
 
-if (results.IsFailure && results.Error is AggregateError aggError)
+public class BookNotFound(string title) : ShopError($"'{title}' does not exist")
 {
-    foreach (var error in aggError.Errors)
-    {
-        Console.WriteLine(error.Message);
-    }
+    public string Title { get; } = title;
+}
+
+public class LimitExceeded(decimal limit) : ShopError($"Over the limit of {limit}")
+{
+    public decimal Limit { get; } = limit;
 }
 ```
 
-## Custom Error Hierarchies
-
-Each application should model its own error types:
+Then treat the ones that matter on their own, and the others together:
 
 ```csharp
-public abstract class ApplicationError : LogicError
+string Explain(Error error) => error switch
 {
-    public int ErrorCode { get; }
+    OutOfStock missing => $"'{missing.Title}' will be back soon",
+    LogicError => error.Message,
+    _ => "Something went wrong, try again later"
+};
+```
 
-    protected ApplicationError(string message, int errorCode)
-        : base(message)
-    {
-        ErrorCode = errorCode;
-    }
-}
+A library that validates fits in the same way: the
+[FluentValidation sample](https://github.com/bogoware/Monads/tree/rel/prod/sample/FluentValidationSample) turns its failures into an
+error of the application.
 
-public class NotFoundError : ApplicationError
+### Equality
+
+<Badge text="Improved in 12" variant="tip" />
+
+Two `LogicError`s are equal if they have the same type and the same message. If yours has other data that is not in the
+message, compare that too:
+
+```csharp
+public class Rejected(string message, int code) : LogicError(message)
 {
-    public string ResourceName { get; }
+    public int Code { get; } = code;
 
-    public NotFoundError(string resource, int code)
-        : base($"{resource} not found", code)
-    {
-        ResourceName = resource;
-    }
-}
-
-public class ValidationError : ApplicationError
-{
-    public string Field { get; }
-
-    public ValidationError(string field, string message, int code)
-        : base(message, code)
-    {
-        Field = field;
-    }
+    public override bool Equals(LogicError? other) => base.Equals(other) && Code == ((Rejected)other!).Code;
+    public override int GetHashCode() => HashCode.Combine(base.GetHashCode(), Code);
 }
 ```
 
-## Handling Errors
+## Exceptions
 
-Distinguish between error types in API responses:
+`Result.Try` catches the exceptions of the code you call, and puts each one in a `RuntimeError`:
 
 ```csharp
-// ASP.NET Core example
-public IActionResult HandleResult<T>(Result<T> result)
-{
-    return result.Match(
-        value => Ok(value),
-        error => error switch
-        {
-            LogicError => BadRequest(error.Message),
-            RuntimeError => StatusCode(500, "Internal error"),
-            _ => StatusCode(500)
-        }
-    );
-}
+Result<string> text = Result.Try(() => File.ReadAllText("orders.csv"));
 ```
 
-## See Also
+If you leave the world of results with `ThrowIfFailure()` or `GetValueOrThrow()`, the original exception is the inner one of
+the `ResultFailedException`, with its stack trace.
 
-<LinkCard title={'Result&lt;T&gt; Monad'} description="Learn how Result uses the Error type hierarchy" href="/Monads/concepts/result-monad/" />
+## Several errors
+
+<Badge text="New in 12" variant="tip" />
+
+To check everything and report all that is wrong, collect the results with
+[`AggregateResults`](/Monads/guides/working-with-collections/#one-result-from-many), or write the error yourself with a
+collection expression:
+
+```csharp
+AggregateError error = [with("The order is not valid"), new LogicError("No address"), new LogicError("No items")];
+
+foreach (var reason in error.Errors)
+    Log(reason.Message);
+```
+
+In C# 14, `AggregateError.Create("The order is not valid", [first, second])` does the same.
+
+<LinkCard title="Made for C# 15" description="Closed hierarchies and the other features" href="/Monads/concepts/csharp-15/" />
+<LinkCard title={'Result&lt;T&gt;'} description="Where the errors travel" href="/Monads/concepts/result-monad/" />

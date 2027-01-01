@@ -15,16 +15,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0 # the version comes from the tags, and is compared with the published package
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: |
-          8.0.x
-          9.0.x
           10.0.x
+          11.0.x
     - name: Restore dependencies
       run: dotnet restore
     - name: Build
-      run: dotnet build --no-restore
+      run: dotnet build --no-restore -c Release
     - name: Test
-      run: dotnet test --no-build --verbosity normal
+      run: dotnet test --no-build -c Release
+    - name: The package contains the analyzers
+      run: |
+        unzip -l src/Monads/bin/Release/*.nupkg > package.txt
+        grep -q analyzers/dotnet/cs/Bogoware.Monads.Analyzers.dll package.txt
+        grep -q analyzers/dotnet/cs/Bogoware.Monads.CodeFixes.dll package.txt
+    - name: The package works with the .NET 10 SDK and C# 14
+      run: test/Net10Sdk/run.sh

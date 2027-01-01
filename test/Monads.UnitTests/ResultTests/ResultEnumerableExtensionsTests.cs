@@ -223,4 +223,21 @@ public class ResultEnumerableExtensionsTests
         actual.IsSuccess.Should().BeFalse();
         actual.GetErrorOrThrow().Should().BeEquivalentTo(expectedError);
     }
+
+    [Fact]
+    public void AggregateResults_reads_the_sequence_once_and_keeps_the_order()
+    {
+        var reads = 0;
+        IEnumerable<Result<int>> Source()
+        {
+            reads++;
+            yield return 3;
+            yield return 1;
+            yield return 2;
+        }
+
+        Source().AggregateResults().GetValueOrThrow().Should().Equal(3, 1, 2);
+        reads.Should().Be(1);
+        Array.Empty<Result<int>>().AggregateResults().GetValueOrThrow().Should().BeEmpty();
+    }
 }

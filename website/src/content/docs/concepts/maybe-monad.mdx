@@ -1,103 +1,133 @@
 ---
-title: "The Maybe<T> Monad for Optional Values"
-description: "Use Maybe<T> to safely handle optional values in C# with chainable functional operations."
+title: "Maybe<T>: values that can be missing"
+description: "Use Maybe<T> instead of null for values that can be missing: the type says it, and the chain of operations handles it for you."
 sidebar:
-  label: "Maybe<T> Monad"
-  order: 2
+  label: "Maybe<T>"
+  order: 3
 ---
 
-import { Aside, LinkCard } from '@astrojs/starlight/components';
+import { Aside, Badge, LinkCard } from '@astrojs/starlight/components';
 
-The `Maybe<T>` monad is used for modeling operations that can optionally return a value. It provides a safer alternative to `null` with chainable operations.
+A `Maybe<T>` is `Some`, with a value, or `None`. Unlike a `null`, it cannot be used by mistake as if the value were there.
 
-## Design Goals
+```csharp
+string Greeting(int customerId)
+    => FindCustomer(customerId)
+        .Bind(customer => customer.Phone)
+        .Where(phone => phone.StartsWith("+39"))
+        .Map(phone => $"We will call {phone}")
+        .GetValue("We will write to you");
+```
 
-The advantage of using `Maybe<T>` over `Nullable<T>` is that `Maybe<T>` provides methods that enable chaining operations in a functional manner.
+The customer may not exist, may have no phone, or may have a foreign one. The code says it once, at the end.
 
 <Aside type="tip">
-**Practical rule**: Use `Nullable<T>` to model class attributes and `Maybe<T>` to model return values and method parameters.
+Use `Maybe<T>` for what a method returns or takes. For the properties of an entity that Entity Framework maps, keep the nullable
+type of C#: `Maybe.From(entity.Age)` turns it into a maybe. For the absence of something that had to be there, use a
+[`Result<T>`](/Monads/concepts/result-monad/), which says why.
 </Aside>
 
-## Creating Maybe Values
+## Create a maybe
+
+A value converts to a `Maybe`, and `null` becomes `None`:
 
 ```csharp
-// Some value
-var some = Maybe.Some("hello");
-
-// None
-var none = Maybe.None<string>();
-
-// From nullable
-string? nullable = GetOptionalValue();
-var maybe = Maybe.From(nullable);
-var maybe2 = (Maybe<string>)nullable; // Implicit conversion
+Maybe<string> name = "Ada";
+Maybe<string> home = Environment.GetEnvironmentVariable("HOME");
+Maybe<string> nobody = None.Instance;
 ```
 
-## Core Operations
-
-### Map
-
-Transforms the value if present:
+| Method | Gives |
+|---|---|
+| `Maybe.Some(value)`, `Maybe.From(value)` | The value, or `None` if it is `null` |
+| `Maybe.None<T>()`, `None.Instance` (new in 12) | `None` |
+| `value.SomeIf(condition)`, `value.SomeUnless(condition)` (new in 12) | The value, under a condition |
+| `values.FirstOrNone()` | The first element of a sequence, or `None` if it is empty |
 
 ```csharp
-var maybe = Maybe.Some("hello");
-var upper = maybe.Map(s => s.ToUpper()); // Maybe<string> with "HELLO"
-
-var none = Maybe.None<string>();
-var result = none.Map(s => s.ToUpper()); // Still None
+Maybe<string> code = " SUMMER ".Trim().SomeIf(text => text.Length > 0);
 ```
 
-### Bind
+### Value types
 
-Chains operations returning `Maybe<T>`:
+<Badge text="New in 12" variant="tip" />
+
+Numbers, dates and your own structs work as any other type, and a nullable one becomes a `Maybe` of its value:
 
 ```csharp
-public Maybe<string> ValidateName(string name) =>
-    !string.IsNullOrWhiteSpace(name)
-        ? Maybe.Some(name.Trim())
-        : Maybe.None<string>();
+Maybe<int> length = Maybe.Some("hello").Map(text => text.Length);
 
-var result = Maybe.Some("  John  ")
-    .Bind(ValidateName); // Maybe<string> with "John"
+int? stored = null;
+Maybe<int> age = Maybe.From(stored); // None
 ```
 
-### Match
+## Go on
 
-Handles both Some and None cases:
+| Operation | On `Some` | On `None` |
+|---|---|---|
+| `Map` | Changes the value; `null` becomes `None` | `None` |
+| `Bind` | Goes on with an operation that returns a `Maybe` | `None` |
+| `Where` | Becomes `None` if the value does not satisfy a condition | `None` |
+| `OfType<T>` | Becomes `None` if the value is not a `T` | `None` |
+| `WithDefault` | Keeps the value | Becomes `Some` with another value |
+| `OnSome`, `OnNone`, `OnEither` | Run a side effect, and give back the same maybe | The same |
+
+`Map` also takes an action, and gives a `Maybe<Unit>` (new in 12).
+
+Every function can be asynchronous, and every operation that takes one works on a `Task<Maybe<T>>` too: see
+[Async programming](/Monads/concepts/async-programming/).
+
+## Take the value out
+
+<Badge text="New in 12" variant="tip" />
+
+A `switch` covers the two cases, and the compiler tells you if you forget one:
 
 ```csharp
-var greeting = maybe.Match(
-    name => $"Hello, {name}!",
-    "Hello, stranger!"
-);
+var contact = FindCustomer(1) switch
+{
+    Customer customer => customer.Email,
+    None => "nobody@example.com"
+};
 ```
 
-### GetValue
-
-Retrieves value with fallback:
+`Match` does the same inside a chain, and in C# 14. `GetValue` is shorter when you only need a value to fall back on, and with
+a function it computes it only if it is needed:
 
 ```csharp
-var value = maybe.GetValue("default");
-var value2 = maybe.GetValue(() => GetDefaultValue()); // Lazy
+var email = FindCustomer(1).Match(customer => customer.Email, "nobody@example.com");
+var phone = FindCustomer(1).Bind(customer => customer.Phone).GetValue(() => LoadDefaultPhone());
 ```
 
-## Side Effects
+`GetValueOrThrow()` throws a `MaybeNoneException` on a `None`. Use it only where a `None` is a bug.
+
+## From a missing value to an error
+
+When the absence is a problem, give it an error and go on with a `Result`:
 
 ```csharp
-maybe
-    .IfSome(data => Logger.Info($"Got: {data}"))
-    .IfNone(() => Logger.Warn("No data"));
+Result<string> email = FindCustomer(1)
+    .MapToResult(() => new LogicError("No such customer"))
+    .Map(customer => customer.Email);
 ```
 
-## Converting to Result
+Without an argument, `MapToResult()` gives a `MaybeNoneError`.
+
+## JSON
+
+<Badge text="New in 12" variant="tip" />
+
+`System.Text.Json` reads and writes a `Maybe` as its value, or as `null`. There is nothing to register:
 
 ```csharp
-var result = maybe
-    .MapToResult(() => new LogicError("Value not found"))
-    .Bind(ValidateValue);
+public record Profile(string Name, Maybe<string> City, Maybe<int> Age);
+
+string json = JsonSerializer.Serialize(new Profile("Ada", "London", None.Instance));
+// {"Name":"Ada","City":"London","Age":null}
 ```
 
-## See Also
+A property that is not in the JSON is `None`. If you use the source generator, list the types of the values that nothing else
+uses: for the `Age` above, `[JsonSerializable(typeof(int))]`.
 
-<LinkCard title={'Result&lt;T&gt; Monad'} description="Model operations that can fail with Result" href="/Monads/concepts/result-monad/" />
-<LinkCard title="Error Types" description="Learn about the structured error hierarchy" href="/Monads/concepts/error-types/" />
+<LinkCard title="LINQ queries" description="Several maybes in one readable query" href="/Monads/guides/linq-queries/" />
+<LinkCard title="Working with collections" description="Sequences and streams of maybes" href="/Monads/guides/working-with-collections/" />

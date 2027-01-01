@@ -1,4 +1,4 @@
-﻿// ReSharper disable UnusedParameter.Local
+// ReSharper disable UnusedParameter.Local
 // ReSharper disable UnusedMember.Local
 // ReSharper disable UnusedParameter.Global
 namespace Bogoware.Monads;
@@ -8,6 +8,7 @@ namespace Bogoware.Monads;
 /// </summary>
 public sealed class Unit : IEquatable<Unit>
 {
+    /// <summary>The only value of this type.</summary>
     public static readonly Unit Instance = new();
 
     private Unit()
@@ -19,9 +20,9 @@ public sealed class Unit : IEquatable<Unit>
 
     public override int GetHashCode() => 0;
 
-    public static bool operator ==(Unit? left, Unit? right) => true;
+    public static bool operator ==(Unit? left, Unit? right) => left is null == right is null;
 
-    public static bool operator !=(Unit? left, Unit? right) => false;
+    public static bool operator !=(Unit? left, Unit? right) => !(left == right);
 
     public override string ToString() => nameof(Unit);
 }

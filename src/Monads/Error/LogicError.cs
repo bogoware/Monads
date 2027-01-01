@@ -11,6 +11,8 @@ namespace Bogoware.Monads;
 /// treated programmatically.
 ///  
 /// This class can be further inherited to model specific domain error needs.
+/// Two errors are equal if they have the same type and the same message: a derived class with
+/// other data has to override <see cref="Equals(LogicError)"/> to compare that too.
 /// </summary>
 /// <example>
 /// public class DomainError: LogicError
@@ -34,18 +36,21 @@ namespace Bogoware.Monads;
 /// </example>
 public class LogicError : Error, IEquatable<LogicError>
 {
+    /// <summary>What went wrong, in words.</summary>
     public override string Message { get; }
+    /// <summary>Creates an error with its message.</summary>
     public LogicError(string message)
     {
         if (message is null) throw new ArgumentNullException(nameof(message));
         Message = message;
     }
 
-    public bool Equals(LogicError? other)
+    /// <summary>Tells if the other error has the same type and the same message. Override it if yours has other data.</summary>
+    public virtual bool Equals(LogicError? other)
     {
         if (ReferenceEquals(null, other)) return false;
         if (ReferenceEquals(this, other)) return true;
-        return Message == other.Message;
+        return GetType() == other.GetType() && Message == other.Message;
     }
 
     public override bool Equals(object? obj) => Equals(obj as LogicError);
@@ -55,6 +60,7 @@ public class LogicError : Error, IEquatable<LogicError>
     public static bool operator ==(LogicError? left, LogicError? right) => Equals(left, right);
 
     public static bool operator !=(LogicError? left, LogicError? right) => !Equals(left, right);
+    /// <summary>Gives the message.</summary>
     public void Deconstruct(out string message)
     {
         message = Message;
@@ -62,5 +68,6 @@ public class LogicError : Error, IEquatable<LogicError>
 
     public override string ToString() => $"""LogicError: "{Message}".""";
 
+    /// <summary>Turns a text into an error with that message.</summary>
     public static implicit operator LogicError(string message) => new(message);
 }

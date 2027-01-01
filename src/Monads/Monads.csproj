@@ -1,12 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <Sdk Name="DotNet.ReproducibleBuilds.Isolated" Version="1.1.1" />
+    <Sdk Name="DotNet.ReproducibleBuilds.Isolated" Version="2.0.5" />
     <PropertyGroup>
-        <TargetFrameworks>netstandard2.1;net8.0;net9.0;net10.0</TargetFrameworks>
-        <LangVersion>latest</LangVersion>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+        <LangVersion>15</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <!-- Workaround for early .NET 10 SDK -->
-        <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
         <AssemblyName>Bogoware.Monads</AssemblyName>
         <RootNamespace>Bogoware.Monads</RootNamespace>
         <PackageId>Bogoware.Monads</PackageId>
@@ -19,7 +17,7 @@
         <Copyright>Copyright © Giovanni Costagliola 2023</Copyright>
         <NeutralLanguage>en-US</NeutralLanguage>
         <Title>Bogoware C# Monads</Title>
-        <Description>Composable Result&lt;T&gt; and Maybe&lt;T&gt; monads for C#: type-safe, railway-oriented functional error handling. Multi-targets netstandard2.1, net8.0, net9.0, net10.0.</Description>
+        <Description>Composable Result&lt;T&gt; and Maybe&lt;T&gt; monads for C#: type-safe, railway-oriented functional error handling. C# 15 unions for .NET 10 and .NET 11.</Description>
         <Summary>Composable Result&lt;T&gt; and Maybe&lt;T&gt; monads for C#: type-safe, railway-oriented functional error handling.</Summary>
         <PackageTags>c# csharp dotnet functional functional-programming monad maybe result option either error-handling railway-oriented-programming pattern-matching map bind flatmap linq async value-object discriminated-union</PackageTags>
         <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -32,16 +30,26 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <!-- If all members are not documented, you can disable the compiler warnings -->
         <NoWarn>$(NoWarn);CS1591</NoWarn>
+        <!-- RS0026: the methods with an optional CancellationToken are on different types, and cannot be confused -->
+        <NoWarn>$(NoWarn);RS0026</NoWarn>
+        <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
         <MinVerTagPrefix>v</MinVerTagPrefix>
         <MinVerSkip Condition="'$(Configuration)' == 'Debug'">true</MinVerSkip>
         <MinVerVerbosity>detailed</MinVerVerbosity>
+        <!-- The package is compared with the last one of version 11: each difference that is accepted is in the suppression file.
+             CP0003 compares the version number, which a Debug build does not have -->
+        <EnablePackageValidation>true</EnablePackageValidation>
+        <NoWarn Condition="'$(Configuration)' == 'Debug'">$(NoWarn);CP0003</NoWarn>
+        <PackageValidationBaselineVersion>11.5.2</PackageValidationBaselineVersion>
     </PropertyGroup>
     
     <ItemGroup>
-        <PackageReference Include="DotNet.ReproducibleBuilds" Version="1.2.25">
+        <PackageReference Include="DotNet.ReproducibleBuilds" Version="2.0.5">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
+        <!-- The public API is written in PublicAPI.*.txt: a change that is not there is an error -->
+        <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
         <PackageReference Include="MinVer" Version="6.0.0">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
@@ -51,6 +59,13 @@
     <ItemGroup>
         <None Include="../../README.md" Pack="true" PackagePath="" />
         <None Include="../../assets/nuget-icon.png" Pack="true" PackagePath="" />
+    </ItemGroup>
+
+    <!-- The analyzers travel in the same package, and the library does not depend on them -->
+    <ItemGroup>
+        <ProjectReference Include="../Monads.CodeFixes/Monads.CodeFixes.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+        <None Include="../Monads.CodeFixes/bin/$(Configuration)/netstandard2.0/Bogoware.Monads.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+        <None Include="../Monads.CodeFixes/bin/$(Configuration)/netstandard2.0/Bogoware.Monads.CodeFixes.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     </ItemGroup>
 
 </Project>

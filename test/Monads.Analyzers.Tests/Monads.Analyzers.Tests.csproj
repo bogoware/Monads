@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>15</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <AssemblyName>Bogoware.Monads.Analyzers.Tests</AssemblyName>
+        <RootNamespace>Bogoware.Monads.Analyzers.Tests</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="AwesomeAssertions" Version="9.6.0" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.0.0" />
+        <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.4" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Monads\Monads.csproj" />
+        <ProjectReference Include="..\..\src\Monads.CodeFixes\Monads.CodeFixes.csproj" />
+    </ItemGroup>
+
+    <!-- Code written for version 11: the tests move it to 12 with the automatic fixes -->
+    <ItemGroup>
+        <Compile Remove="Version11\**" />
+        <None Include="Version11\**" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+</Project>

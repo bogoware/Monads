@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+        <LangVersion>15</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <RootNamespace>Bogoware.Monads.Benchmarks</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    </ItemGroup>
+
+    <!-- The jobs of Program.cs build this project twice: with the library of this repository, and with a published one -->
+    <PropertyGroup Condition="'$(PublishedLibrary)' != ''">
+        <DefineConstants>$(DefineConstants);VERSION_11</DefineConstants>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(PublishedLibrary)' == ''">
+        <ProjectReference Include="..\..\src\Monads\Monads.csproj" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(PublishedLibrary)' != ''">
+        <PackageReference Include="Bogoware.Monads" Version="$(PublishedLibrary)" />
+    </ItemGroup>
+
+</Project>

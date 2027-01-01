@@ -1,16 +1,14 @@
 ---
 title: Installing Bogoware.Monads
-description: Install Bogoware.Monads via NuGet and start using Result and Maybe monads in your C# projects.
+description: Install Bogoware.Monads from NuGet, choose the C# version, and write your first Result and Maybe in a .NET 10 or .NET 11 project.
 sidebar:
   label: Installation
   order: 1
 ---
 
-import { Tabs, TabItem, Steps, LinkCard } from '@astrojs/starlight/components';
+import { Tabs, TabItem, LinkCard } from '@astrojs/starlight/components';
 
-## NuGet Package
-
-Install Bogoware.Monads via NuGet:
+## NuGet package
 
 <Tabs>
   <TabItem label=".NET CLI">
@@ -25,29 +23,57 @@ Install Bogoware.Monads via NuGet:
   </TabItem>
 </Tabs>
 
-## Supported Platforms
+The package has no dependencies. It contains the library and its [analyzer](/Monads/guides/analyzer-rules/), which reports
+lost tasks, ignored results and, in C# 14, the syntax that needs C# 15.
 
-| Platform | Version |
-|----------|---------|
-| .NET Standard | 2.1 |
-| .NET | 8.0, 9.0, 10.0 |
+## Supported platforms
 
-## Basic Usage
+| Platform | C# | What you can use |
+|---|---|---|
+| .NET 11 | 15, the default | Everything: **recommended** |
+| .NET 10 | 15, with the .NET 11 SDK | Everything |
+| .NET 10 | 14, the default | Every operation. The [new syntax](/Monads/concepts/csharp-15/#with-c-14) needs C# 15: a `switch` or an `is` on a `Result` or a `Maybe`, and the `with(...)` of a collection expression |
 
-<Steps>
+To use C# 15 in a .NET 10 project, install the .NET 11 SDK and add this to the project file. The project still runs on .NET 10:
 
-1. Add the namespace to your code:
+```xml
+<LangVersion>15</LangVersion>
+```
 
-   ```csharp
-   using Bogoware.Monads;
-   ```
+In C# 14 the analyzer reports the syntax of C# 15 as an error, [BMON004](/Monads/guides/analyzer-rules/#bmon004), because some of
+it would compile and give the wrong answer.
 
-2. You're now ready to use `Result<T>` and `Maybe<T>` in your projects.
+On older frameworks, use version 11 of the package.
 
-</Steps>
+## First steps
 
-## Next Steps
+`Maybe<T>` is a value that may be missing. `Result<T>` is the outcome of an operation that may fail. Add one `using`, and
+let the types say what can happen:
 
-<LinkCard title={'Result&lt;T&gt; Monad'} description="Learn how to model operations that can fail" href="/Monads/concepts/result-monad/" />
-<LinkCard title={'Maybe&lt;T&gt; Monad'} description="Learn how to handle optional values safely" href="/Monads/concepts/maybe-monad/" />
-<LinkCard title="API Reference" description="Explore the complete API documentation" href="/Monads/api/" />
+```csharp
+using Bogoware.Monads;
+
+Result<int> ParseAge(string text)
+    => int.TryParse(text, out var age) ? age : new LogicError($"'{text}' is not a number");
+
+var message = ParseAge("42").Ensure(age => age >= 18, new LogicError("Too young")) switch
+{
+    int age => $"Welcome, you are {age}",
+    Error error => error.Message
+};
+```
+
+A value and an error both convert to a `Result`, so a method returns what it has. The `switch` covers the two cases, and the
+compiler tells you if you forget one. In C# 14, write the same with `Match`:
+
+{/* C# 14 */}
+```csharp
+var message = FindOrder(1).Match(order => $"Total: {order.Total}", error => error.Message);
+```
+
+## Where to go next
+
+<LinkCard title={'Result&lt;T&gt;'} description="Operations that can fail" href="/Monads/concepts/result-monad/" />
+<LinkCard title={'Maybe&lt;T&gt;'} description="Values that can be missing" href="/Monads/concepts/maybe-monad/" />
+<LinkCard title="Made for C# 15" description="Unions, closed hierarchies and collection expressions" href="/Monads/concepts/csharp-15/" />
+<LinkCard title="Upgrading to version 12" description="What to change if you come from version 11" href="/Monads/guides/upgrading-to-12/" />

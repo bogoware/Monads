@@ -6,9 +6,9 @@ public class ResultValueAndErrorTests
     public void WhenSuccess_gettingError_throws()
     {
         var sut = Result.Success(1);
-        var act = () => sut.Error;
+        var act = () => sut.GetErrorOrThrow();
         
-        sut.Value.Should().Be(1);
+        sut.GetValueOrThrow().Should().Be(1);
         act.Should().Throw<ResultSuccessException>().WithMessage("*successful*");
     }
     
@@ -17,9 +17,9 @@ public class ResultValueAndErrorTests
     {
         var error = new LogicError("Error");
         var sut = Result.Failure<int>(error);
-        var act = () => sut.Value;
+        var act = () => sut.GetValueOrThrow();
 
-        sut.Error.Should().Be(error);
+        sut.GetErrorOrThrow().Should().Be(error);
         act.Should().Throw<ResultFailedException>().WithMessage("*failed*");
     }
 }

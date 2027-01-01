@@ -17,30 +17,36 @@ Represents a logic error, that is an error that is caused by a
  treated programmatically.
  
  This class can be further inherited to model specific domain error needs.
+ Two errors are equal if they have the same type and the same message: a derived class with
+ other data has to override [LogicError.Equals(LogicError)](/Monads/api/bogowaremonadslogicerror/#equalslogicerror) to compare that too.
 
 ```csharp
 public class LogicError : Error, System.IEquatable`1[[Bogoware.Monads.LogicError, Bogoware.Monads, Version=11.0.0.0, Culture=neutral, PublicKeyToken=null]]
 ```
 
-Inheritance [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object) → [Error](/Monads/api/bogowaremonadserror/) → [LogicError](/Monads/api/bogowaremonadslogicerror/)<br>
-Implements [IEquatable&lt;LogicError&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.iequatable-1)<br>
-Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://docs.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
+Inheritance [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object) → [Error](/Monads/api/bogowaremonadserror/) → [LogicError](/Monads/api/bogowaremonadslogicerror/)<br>
+Implements [IEquatable&lt;LogicError&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.iequatable-1)<br>
+Attributes [NullableContextAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullablecontextattribute), [NullableAttribute](https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.nullableattribute)
 
 ## Properties
 
 ### **Message**
 
+What went wrong, in words.
+
 ```csharp
-public string Message { get; }
+public override string Message { get; }
 ```
 
 #### Property Value
 
-[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+[String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
 
 ## Constructors
 
 ### **LogicError(String)**
+
+Creates an error with its message.
 
 ```csharp
 public LogicError(string message)
@@ -48,64 +54,118 @@ public LogicError(string message)
 
 #### Parameters
 
-`message` [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+`message` [String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
 
 ## Methods
 
 ### **Equals(LogicError)**
 
+Tells if the other error has the same type and the same message. Override it if yours has other data.
+
 ```csharp
-public bool Equals(LogicError other)
+public virtual bool Equals(LogicError? other)
 ```
 
 #### Parameters
 
-`other` [LogicError](/Monads/api/bogowaremonadslogicerror/)<br>
+`other` [LogicError](/Monads/api/bogowaremonadslogicerror/)?<br>
 
 #### Returns
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
 ### **Equals(Object)**
 
 ```csharp
-public bool Equals(object obj)
+public override bool Equals(object? obj)
 ```
 
 #### Parameters
 
-`obj` [Object](https://docs.microsoft.com/en-us/dotnet/api/system.object)<br>
+`obj` [Object](https://learn.microsoft.com/en-us/dotnet/api/system.object)?<br>
 
 #### Returns
 
-[Boolean](https://docs.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
 
 ### **GetHashCode()**
 
 ```csharp
-public int GetHashCode()
+public override int GetHashCode()
 ```
 
 #### Returns
 
-[Int32](https://docs.microsoft.com/en-us/dotnet/api/system.int32)<br>
+[Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32)<br>
 
-### **Deconstruct(String&)**
+### **Deconstruct(out String)**
+
+Gives the message.
 
 ```csharp
-public void Deconstruct(String& message)
+public void Deconstruct(out string message)
 ```
 
 #### Parameters
 
-`message` [String&](https://docs.microsoft.com/en-us/dotnet/api/system.string&)<br>
+`out` `message` [String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
 
 ### **ToString()**
 
 ```csharp
-public string ToString()
+public override string ToString()
 ```
 
 #### Returns
 
-[String](https://docs.microsoft.com/en-us/dotnet/api/system.string)<br>
+[String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
+
+## Operators
+
+### **operator ==(LogicError, LogicError)**
+
+```csharp
+public static bool operator ==(LogicError? left, LogicError? right)
+```
+
+#### Parameters
+
+`left` [LogicError](/Monads/api/bogowaremonadslogicerror/)?<br>
+
+`right` [LogicError](/Monads/api/bogowaremonadslogicerror/)?<br>
+
+#### Returns
+
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+
+### **operator !=(LogicError, LogicError)**
+
+```csharp
+public static bool operator !=(LogicError? left, LogicError? right)
+```
+
+#### Parameters
+
+`left` [LogicError](/Monads/api/bogowaremonadslogicerror/)?<br>
+
+`right` [LogicError](/Monads/api/bogowaremonadslogicerror/)?<br>
+
+#### Returns
+
+[Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean)<br>
+
+### **implicit operator LogicError(String)**
+
+Turns a text into an error with that message.
+
+```csharp
+public static implicit operator LogicError(string message)
+```
+
+#### Parameters
+
+`message` [String](https://learn.microsoft.com/en-us/dotnet/api/system.string)<br>
+
+#### Returns
+
+[LogicError](/Monads/api/bogowaremonadslogicerror/)<br>
