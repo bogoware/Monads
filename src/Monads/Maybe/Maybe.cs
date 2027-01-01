@@ -74,14 +74,6 @@ public readonly struct Maybe<TValue> : IMaybe<TValue>, IEquatable<Maybe<TValue>>
     public static readonly Maybe<TValue> None = default;
 
     /// <summary>
-    /// Gets the value if the maybe is some, otherwise throws a <see cref="MaybeNoneException"/>.
-    /// This property is unsafe: prefer <c>Match</c>, <c>Map</c>, <c>IfSome</c> or <c>GetValue</c>, which say what
-    /// happens on a <c>None</c>.
-    /// </summary>
-    /// <exception cref="MaybeNoneException">The maybe is none.</exception>
-    public TValue Value => IsSome ? _value! : throw new MaybeNoneException();
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="Maybe{T}"/>.
     /// </summary>
     public Maybe(TValue? value) => (_value, IsSome) = (value, value is not null);
@@ -92,11 +84,12 @@ public readonly struct Maybe<TValue> : IMaybe<TValue>, IEquatable<Maybe<TValue>>
     public Maybe(Maybe<TValue> maybe) => (_value, IsSome) = (maybe._value, maybe.IsSome);
 
     /// <summary>
-    /// Returns the value if the maybe is some, otherwise throws an exception.
+    /// Returns the value if the maybe is some, otherwise throws a <see cref="MaybeNoneException"/>.
+    /// This method is unsafe: prefer <c>Match</c>, <c>Map</c>, <c>IfSome</c> or <c>GetValue</c>, which say what
+    /// happens on a <c>None</c>.
     /// </summary>
-    /// <returns></returns>
-    /// <exception cref="MaybeNoneException"></exception>
-    public TValue GetValueOrThrow() => Value;
+    /// <exception cref="MaybeNoneException">The maybe is none.</exception>
+    public TValue GetValueOrThrow() => IsSome ? _value! : throw new MaybeNoneException();
 
     /// <summary>Maps the value to a new one; <c>null</c> becomes <c>None</c>.</summary>
     public Maybe<TNewValue> Map<TNewValue>(Func<TValue, TNewValue?> map)

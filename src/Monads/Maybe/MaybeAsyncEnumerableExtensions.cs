@@ -60,7 +60,7 @@ public static class MaybeAsyncEnumerableExtensions
             Guard.ThrowIfNull(maybes, nameof(maybes));
             Guard.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, async (m, token) =>
-                m.IsSome ? Maybe.From(await functor(m.Value, token)) : Maybe<TNewValue>.None);
+                m.IsSome ? Maybe.From(await functor(m.GetValueOrThrow(), token)) : Maybe<TNewValue>.None);
         }
 
         /// <summary>Maps each value; the <c>None</c>s keep their position, and <c>null</c> becomes <c>None</c>.</summary>
@@ -85,7 +85,7 @@ public static class MaybeAsyncEnumerableExtensions
             Guard.ThrowIfNull(maybes, nameof(maybes));
             Guard.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, async (m, token) =>
-                m.IsSome ? Maybe.From(await functor(m.Value, token)) : Maybe<TNewValue>.None);
+                m.IsSome ? Maybe.From(await functor(m.GetValueOrThrow(), token)) : Maybe<TNewValue>.None);
         }
 
         /// <summary>Binds each value; the <c>None</c>s keep their position.</summary>
@@ -110,7 +110,7 @@ public static class MaybeAsyncEnumerableExtensions
             Guard.ThrowIfNull(maybes, nameof(maybes));
             Guard.ThrowIfNull(functor, nameof(functor));
             return Select(maybes, async (m, token) =>
-                m.IsSome ? await functor(m.Value, token) : Maybe<TNewValue>.None);
+                m.IsSome ? await functor(m.GetValueOrThrow(), token) : Maybe<TNewValue>.None);
         }
 
         /// <summary>Maps each value, and replaces each <c>None</c> with <paramref name="none"/>.</summary>
@@ -135,7 +135,7 @@ public static class MaybeAsyncEnumerableExtensions
         {
             Guard.ThrowIfNull(maybes, nameof(maybes));
             Guard.ThrowIfNull(mapSuccesses, nameof(mapSuccesses));
-            return Select(maybes, async (m, token) => m.IsSome ? await mapSuccesses(m.Value, token) : none);
+            return Select(maybes, async (m, token) => m.IsSome ? await mapSuccesses(m.GetValueOrThrow(), token) : none);
         }
 
         /// <summary>Keeps the values that satisfy the predicate, discarding the <c>None</c>s.</summary>
@@ -238,7 +238,7 @@ public static class MaybeAsyncEnumerableExtensions
         IAsyncEnumerable<Maybe<TValue>> source, [EnumeratorCancellation] CancellationToken token = default)
     {
         await foreach (var maybe in source.WithCancellation(token))
-            if (maybe.IsSome) yield return maybe.Value;
+            if (maybe.IsSome) yield return maybe.GetValueOrThrow();
     }
 
     private static async IAsyncEnumerable<TResult> Select<T, TResult>(
@@ -259,6 +259,6 @@ public static class MaybeAsyncEnumerableExtensions
         bool kept, [EnumeratorCancellation] CancellationToken token = default)
     {
         await foreach (var maybe in source.WithCancellation(token))
-            if (maybe.IsSome && await predicate(maybe.Value, token) == kept) yield return maybe;
+            if (maybe.IsSome && await predicate(maybe.GetValueOrThrow(), token) == kept) yield return maybe;
     }
 }

@@ -75,7 +75,6 @@ public class ApiBindingTests
     [InlineData("maybeInt.MapToResult()", "Result<int>")]
     [InlineData("maybeInt.Match(x => x + 1, 0)", "int")]
     [InlineData("maybeDog.OfType<Animal>()", "Maybe<Animal>")]
-    [InlineData("maybe.Value", "string")]
     // Result.Map runs the functions it is given
     [InlineData("result.Map(() => { })", "Result<Unit>")]
     [InlineData("result.Map(() => 5)", "Result<int>")]
@@ -138,6 +137,9 @@ public class ApiBindingTests
         var expected = Environment.Version.Major >= 10 ? AMBIGUOUS : "IAsyncEnumerable<Maybe<string>>";
         ShouldBind(call, expected);
     }
+
+    [Fact]
+    public void Maybe_does_not_expose_its_value_as_a_property() => ShouldBind("maybe.Value", "CS1061");
 
     [Theory]
     // In 11 these changed the error; without an error they would change the value instead
