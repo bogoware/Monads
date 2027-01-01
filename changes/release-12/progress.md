@@ -16,9 +16,9 @@
 | 3.1 | done | 18ef059 | research-performance.md: time and memory of 13 operations in both versions, from one command |
 | 3.2 | done | 18ef059 | every gain of the design is in the table; the comparison of texts and the chain on a task are the same as before |
 | 3.3 | done | 18ef059 | 5 tests on sizes and bytes, 4 of which failed before; 1,294 tests pass in Release |
-| 4.1 | done | COMMIT | 47 cases reported or left alone; no diagnostic in the samples and the tests, and one appears when a `Result` is ignored in a sample |
-| 4.2 | done | COMMIT | a project that compiles with 11.5.2 has no error left after the fixes; 22 cases one by one |
-| 4.3 | done | COMMIT | `dotnet format` of SDK 10.0.204 on that project, with the package: 0 errors after two runs |
+| 4.1 | done | ec2768f | 47 cases reported or left alone; no diagnostic in the samples and the tests, and one appears when a `Result` is ignored in a sample |
+| 4.2 | done | ec2768f | a project that compiles with 11.5.2 has no error left after the fixes; 22 cases one by one |
+| 4.3 | done | ec2768f | `dotnet format` of SDK 10.0.204 on that project, with the package: 0 errors after two runs |
 
 ## Choices
 - The LINQ operators on a value came with 1.5 instead of increment 2: without them the types could not stop being
