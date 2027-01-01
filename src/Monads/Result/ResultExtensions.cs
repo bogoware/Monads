@@ -160,27 +160,6 @@ public static partial class ResultExtensions
         public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<Task<TResult>> failure)
             => result.IsSuccess ? success(result.SuccessValue) : failure();
 
-        /// <summary>Returns the value of a success, or the default one on a failure.</summary>
-        public TValue GetValue(TValue defaultValue)
-        {
-            if (defaultValue is null) throw new ArgumentNullException(nameof(defaultValue));
-            return result.IsSuccess ? result.SuccessValue : defaultValue;
-        }
-
-        /// <summary>Returns the value of a success, or the default one on a failure.</summary>
-        public TValue GetValue(Func<TValue> defaultValue)
-        {
-            ArgumentNullException.ThrowIfNull(defaultValue);
-            return result.IsSuccess ? result.SuccessValue : defaultValue();
-        }
-
-        /// <summary>Returns the value of a success, or the default one on a failure.</summary>
-        public async Task<TValue> GetValue(Func<Task<TValue>> defaultValue)
-        {
-            ArgumentNullException.ThrowIfNull(defaultValue);
-            return result.IsSuccess ? result.SuccessValue : await defaultValue();
-        }
-
         /// <summary>Runs the action on a success, and returns the same <see cref="Result{TValue}"/>.</summary>
         public Result<TValue> OnSuccess(Action action)
         {

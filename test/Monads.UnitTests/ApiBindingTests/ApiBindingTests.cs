@@ -4,14 +4,18 @@ namespace Bogoware.Monads.UnitTests.ApiBindingTests;
 
 /// <summary>
 /// Pins what the calls of a user bind to: a wrong overload compiles and gives a wrong result with no error.
-/// Every call is checked with the default C# of the running framework, and with the latest C#.
+/// Every call is checked in C# 15 and in C# 14; the project Monads.CSharp14Tests repeats the same checks with the compiler
+/// of the .NET 10 SDK, which does not know unions and closed classes.
 /// </summary>
 public class ApiBindingTests
 {
     private const string AMBIGUOUS = "CS0121";
 
-    private static readonly LanguageVersion _defaultLanguageVersion =
-        Environment.Version.Major >= 11 ? LanguageVersion.CSharp15 : LanguageVersion.CSharp14;
+#if CSHARP14
+    private static readonly LanguageVersion[] _versions = [LanguageVersion.CSharp14];
+#else
+    private static readonly LanguageVersion[] _versions = [LanguageVersion.CSharp14, LanguageVersion.CSharp15];
+#endif
 
     [Theory]
     // LINQ on ordinary sequences is left alone
@@ -27,6 +31,11 @@ public class ApiBindingTests
     [InlineData("nullableInt.SomeUnless(x => x > 0)", "Maybe<int>")]
     [InlineData("42.SomeIf(x => x > 0)", "Maybe<int>")]
     [InlineData("42.SomeUnless(x => x > 0)", "Maybe<int>")]
+    // Conversions
+    [InlineData("(Maybe<int>)None.Instance", "Maybe<int>")]
+    [InlineData("(Result<int>)NewError()", "Result<int>")]
+    [InlineData("AggregateError.Create(\"x\", [NewError(), MakeError()])", "AggregateError")]
+    [InlineData("new AggregateError(NewError(), MakeError())", "AggregateError")]
     // Creation
     [InlineData("Maybe.From(5)", "Maybe<int>")]
     [InlineData("Maybe.From(nullableInt)", "Maybe<int>")]
@@ -248,7 +257,7 @@ public class ApiBindingTests
     [InlineData("result.Execute(() => { })")]
     [InlineData("list.ToMaybe()")]
     public void Form_of_11_is_gone(string call)
-        => SnippetBinder.Bind(call, LanguageVersion.CSharp15).Should().StartWith("CS");
+        => SnippetBinder.Bind(call, _versions[^1]).Should().StartWith("CS");
 
     [Theory]
     [InlineData("maybe.IfSome(() => { })")]
@@ -327,9 +336,10 @@ public class ApiBindingTests
     public void Asynchronous_function_that_never_gives_null_has_no_nullability_warning(string call)
     {
         ShouldBind(call, "IAsyncEnumerable<Maybe<string>>");
-        SnippetBinder.NullabilityWarnings(call).Should().BeEmpty();
+        SnippetBinder.NullabilityWarnings(call, _versions[^1]).Should().BeEmpty();
     }
 
+#if !CSHARP14
     [Theory]
     [InlineData("result switch { int value => 1, Error => 2 }", true)]
     [InlineData("result switch { int value => 1, LogicError => 2, RuntimeError => 3, AggregateError => 4 }", true)]
@@ -341,14 +351,15 @@ public class ApiBindingTests
     public void Switch_that_forgets_a_case_has_a_warning(string call, bool exhaustive)
     {
         SnippetBinder.Bind(call, LanguageVersion.CSharp15).Should().Be("int");
-        SnippetBinder.ExhaustivenessWarnings(call).Any().Should().Be(!exhaustive);
+        SnippetBinder.Warnings(call, LanguageVersion.CSharp15).Should().Equal(exhaustive ? [] : ["CS8509"]);
     }
+#endif
 
     [Fact]
     public void Errors_of_an_application_extend_LogicError()
     {
-        SnippetBinder.DeclarationErrors("class Mine() : LogicError(\"mine\");").Should().BeEmpty();
-        SnippetBinder.DeclarationErrors("class Mine : Error { public override string Message => \"\"; }").Should().NotBeEmpty();
+        SnippetBinder.DeclarationErrors("class Mine() : LogicError(\"mine\");", _versions[^1]).Should().BeEmpty();
+        SnippetBinder.DeclarationErrors("class Mine : Error { public override string Message => \"\"; }", _versions[^1]).Should().NotBeEmpty();
     }
 
     [Theory]
@@ -363,7 +374,7 @@ public class ApiBindingTests
 
     private static void ShouldBind(string call, string expected)
     {
-        SnippetBinder.Bind(call, _defaultLanguageVersion).Should().Be(expected, "of {0} in the default C#", call);
-        SnippetBinder.Bind(call, LanguageVersion.CSharp15).Should().Be(expected, "of {0} in C# 15", call);
+        foreach (var version in _versions)
+            SnippetBinder.Bind(call, version).Should().Be(expected, "of {0} in {1}", call, version);
     }
 }

@@ -59,8 +59,8 @@ One rule for functions: each operation on `X<T>` and on `Task<X<T>>` takes a syn
 - `MapError` takes `Func<Error, Error>`, so a `switch` that returns different errors compiles.
 - A `ValueTask` is awaited where the call would otherwise compile and lose it: `Map`, the `On…` family and `Try`.
   The `Task` overloads have a higher `OverloadResolutionPriority`, so an `async` lambda is not ambiguous.
-- An overload whose function receives the value is an instance method, and one whose function does not is an extension:
-  this settles calls that would be ambiguous. The extensions are written as extension blocks.
+- An overload whose function receives the value is an instance method, and one whose function does not is an extension,
+  except `GetValue`: this settles calls that would be ambiguous. The extensions are written as extension blocks.
 - JSON (`System.Text.Json`): `Maybe<T>` is its value or `null`, in both directions. `Result<T>` refuses, in both directions, with a message that says to match it
   first: an error has no form that can be read back.
 

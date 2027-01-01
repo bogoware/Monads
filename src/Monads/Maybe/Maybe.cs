@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 
 // ReSharper disable UnusedMember.Global
 
@@ -47,8 +48,11 @@ public static class Maybe
 /// var title = maybe switch { string found =&gt; found, None =&gt; "missing" };
 /// </code>
 /// </example>
+/// <remarks>A <c>Maybe&lt;None&gt;</c> is not supported: its two cases would be the same type.</remarks>
 [Union]
-public readonly partial struct Maybe<TValue> : IMaybe, IEquatable<Maybe<TValue>>, Maybe<TValue>.IUnionMembers
+[JsonConverter(typeof(MaybeJsonConverter))]
+public readonly partial struct Maybe<TValue> : IMaybe, IEquatable<Maybe<TValue>>, Maybe<TValue>.IUnionMembers,
+    MaybeJsonConverter.IJsonConverterSource
 {
     private readonly TValue? _value;
 
@@ -213,6 +217,27 @@ public readonly partial struct Maybe<TValue> : IMaybe, IEquatable<Maybe<TValue>>
         return this;
     }
 
+    /// <summary>Returns the value, or the default one if there is none.</summary>
+    public TValue GetValue(TValue defaultValue)
+    {
+        if (defaultValue is null) throw new ArgumentNullException(nameof(defaultValue));
+        return IsSome ? _value! : defaultValue;
+    }
+
+    /// <summary>Returns the value, or the default one if there is none.</summary>
+    public TValue GetValue(Func<TValue> defaultValue)
+    {
+        ArgumentNullException.ThrowIfNull(defaultValue);
+        return IsSome ? _value! : defaultValue();
+    }
+
+    /// <summary>Returns the value, or the default one if there is none.</summary>
+    public async Task<TValue> GetValue(Func<Task<TValue>> defaultValue)
+    {
+        ArgumentNullException.ThrowIfNull(defaultValue);
+        return IsSome ? _value! : await defaultValue();
+    }
+
     /// <summary>Tells if there is a value and it satisfies the predicate.</summary>
     public bool Satisfy(Func<TValue, bool> predicate) => IsSome && predicate(_value!);
 
@@ -246,6 +271,8 @@ public readonly partial struct Maybe<TValue> : IMaybe, IEquatable<Maybe<TValue>>
 
     public override string ToString() =>
         IsNone ? $"None<{typeof(TValue).GetFriendlyTypeName()}>()" : $"Some({_value})";
+
+    JsonConverter MaybeJsonConverter.IJsonConverterSource.CreateConverter() => new MaybeJsonConverter.Converter<TValue>();
 
     public static implicit operator Maybe<TValue>(TValue? value) => new(value);
 

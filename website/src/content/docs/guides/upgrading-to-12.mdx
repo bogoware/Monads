@@ -20,7 +20,8 @@ compile and behave differently. This page lists both.
 You need .NET 10 or .NET 11, and the default C# of your framework, or a later one. On older frameworks stay on version 11.
 
 To use `switch` on a `Result` or a `Maybe` you need C# 15, the default on .NET 11. On .NET 10, install the .NET 11 SDK and
-set `<LangVersion>15</LangVersion>`. Everything else works with C# 14.
+set `<LangVersion>15</LangVersion>`. So does the collection expression `[with("message"), first, second]` of an
+`AggregateError`; in C# 14 call `AggregateError.Create("message", [first, second])`. Everything else works with C# 14.
 
 ## Changes the compiler does not report
 
@@ -69,13 +70,15 @@ remove what you wrote to run the action yourself.
 ### A success that is `null`
 
 `Result.Success(null)` was a success. It now throws an `ArgumentNullException`, and so do a `null` converted to a
-`Result` and a function that gives `null` to `Map`. In `Result.Execute` a `null` is a failure.
+`Result` and a function that gives `null` to `Map`. In `Result.Try` a `null` is a failure.
 
 ```csharp
 Result<User> user = repository.Find(id);               // throws if Find gives null
 Result<Maybe<User>> user = Maybe.From(repository.Find(id)); // the absence is part of the success
 Result<User> user = Maybe.From(repository.Find(id)).MapToResult(() => new LogicError("No such user")); // it is an error
 ```
+
+`Result.Failure<T>(null)` and a `null` error throw too.
 
 **Look for** `Result<T>` of a value that can be `null`. The compiler warns where nullable reference types are on.
 
@@ -101,9 +104,11 @@ Result<User> user = Maybe.From(repository.Find(id)).MapToResult(() => new LogicE
 | Call | 11 | 12 |
 |---|---|---|
 | `result.Ensure(predicate, () => CreateError())` | Created the error every time | Creates it only if the predicate fails |
-| `values.ToMaybe()` when the first value is `null` | Threw an exception | `None` |
+| `values.FirstOrNone()` when the first value is `null` | Threw an exception | `None` |
 | `maybe.OfType<TBase>()`, with a base type or an interface | `None` | `Some` |
 | `Maybe.Some(null)` | Threw an exception | `None` |
+| `result.GetValue(null)` | `null` on a failure | Throws an exception |
+| `task.Match(async value => ..., async () => ...)` | A task inside a task | One task, awaited |
 | Message of `MaybeNoneException` | `Value cannot be null. (Parameter 'The Maybe is None')` | `The Maybe is None` |
 
 ## Changes that stop the build
@@ -167,11 +172,23 @@ condition that fails needs an error: use `Ensure`.
 |---|---|
 | `result.IfSuccess(...)`, `result.IfFailure(...)` | `result.OnSuccess(...)`, `result.OnFailure(...)` |
 | `maybe.IfSome(...)`, `maybe.IfNone(...)` | `maybe.OnSome(...)`, `maybe.OnNone(...)` |
+| `Result.Execute(...)` | `Result.Try(...)` |
+| `result.Execute(...)`, `maybe.Execute(...)` | `result.OnEither(...)`, `maybe.OnEither(...)` |
+| `values.ToMaybe()` | `values.FirstOrNone()` |
 | `value.Where(predicate)`, on a single value | `value.SomeIf(predicate)` |
 | `value.WhereNot(predicate)`, on a single value | `value.SomeUnless(predicate)` |
 | `task.Map(() => error)`, to change the error of a `Task<Result<T>>` | `task.MapError(() => error)` |
 | `task.RecoverWith(async value => ..., error)`, with a predicate | `task.Ensure(async value => ..., error)` |
 | `result.RecoverWith<T, TError>(value)` | `result.RecoverWith(value)` |
+
+### `Match` gives the value to its first function
+
+| 11 | 12 |
+|---|---|
+| `result.Match(1, 2)` | `result.Match(_ => 1, 2)` |
+| `result.Match(() => 1, () => 2)` | `result.Match(_ => 1, () => 2)` |
+
+The second argument is a value or a function, as before.
 
 ### Nullable value types
 
@@ -197,7 +214,7 @@ ages.Where((Maybe<int> age) => age == Maybe.Some(1)); // on the Maybes
 
 ### Functions that return a `ValueTask`
 
-`Map` and `Execute` of `Result` did not await a `ValueTask`, and its exceptions were lost. They now do, so the result is
+`Map` and `Execute` did not await a `ValueTask`, and its exceptions were lost. They now do, so the result is
 a `Task` to await:
 
 ```csharp
@@ -206,17 +223,22 @@ Result<int> after = await result.Map(x => LoadAsync(x));       // 12
 ```
 
 The compiler reports the old type where you declared it, but not a call whose result you ignore, such as
-`result.Execute(() => SaveAsync());`: **look for** those, and add `await`.
+`maybe.OnSome(() => SaveAsync());`: **look for** those, and add `await`.
 
-### Calls that name the extension class
+### A missing `using`, and calls that name the extension class
 
-`ToMaybe` is in `MaybeConditionExtensions`, and the `Map` methods of `MaybeExtensions` and `MaybeAsyncExtensions` are in
-`MaybeMapExtensions` and `MaybeMapAsyncExtensions`. Calls written as `value.ToMaybe()` do not change.
+The operations whose function does not take the value, such as `result.Map(() => 1)` and `maybe.OnNone(() => ...)`, are
+extension methods. If the compiler does not find one, add `using Bogoware.Monads;`.
+
+They are in `MaybeExtensions` and `ResultExtensions`, and those on a task in `MaybeAsyncExtensions` and
+`ResultAsyncExtensions`. Only calls that name the class, such as `ResultMapExtensions.Map(...)`, have to change.
 
 ## What you can simplify
 
 - A `Match` with long functions reads better as a `switch`, and the compiler tells you when a case is missing.
 - `name.Map(n => n.Length)` gives a `Maybe<int>`: you no longer need a class around a number.
+- `try` and `catch` around an operation that can be cancelled become `Result.Try(() => LoadAsync(token), token)`, which
+  throws the cancellation and turns the other exceptions into a failure.
 - `MapEach`, `Where` and the other operations on sequences also work on an `IAsyncEnumerable<Maybe<T>>`.
 
 <LinkCard title="Working with Collections" description="Operations on sequences and asynchronous streams" href="/Monads/guides/working-with-collections/" />

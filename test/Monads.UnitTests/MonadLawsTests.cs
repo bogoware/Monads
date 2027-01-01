@@ -5,7 +5,8 @@ namespace Bogoware.Monads.UnitTests;
 
 /// <summary>
 /// The laws that let a chain be read, split and regrouped without changing its result, checked on random values and
-/// functions. Half of the functions' results, more or less, are a <c>None</c> or a failure.
+/// functions. Half of the functions' results, more or less, are a <c>None</c> or a failure. On a <see cref="Maybe{T}"/> the
+/// composition of two <c>Map</c>s holds for functions that do not give <c>null</c>, which becomes a <c>None</c>.
 /// </summary>
 public class MonadLawsTests
 {
@@ -17,8 +18,7 @@ public class MonadLawsTests
     private static void Check(Func<int, Func<int, int>, Func<int, int>, bool> law)
         => Prop.ForAll(law).QuickCheckThrowOnFailure();
 
-    // Two errors are equal only when they are the same object, so the text stands for the result
-    private static bool Same<T>(Result<T> left, Result<T> right) => left.ToString() == right.ToString();
+    private static bool Same<T>(Result<T> left, Result<T> right) => left == right;
 
     [Fact]
     public void Result_left_identity()

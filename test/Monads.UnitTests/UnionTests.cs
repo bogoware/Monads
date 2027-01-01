@@ -55,14 +55,14 @@ public class UnionTests
         var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
         allocated.Should().Be(0);
-        sum.Should().Be(16);
+        sum.Should().Be(2 * (5 + 100 + 3 + 1000));
 
         void Match()
         {
             sum += success switch { int value => value, Error => 0 };
-            sum += failure switch { int value => value, Error => 0 };
+            sum += failure switch { int value => value, Error => 100 };
             sum += some switch { int value => value, None => 0 };
-            sum += none switch { int value => value, None => 0 };
+            sum += none switch { int value => value, None => 1000 };
         }
     }
 

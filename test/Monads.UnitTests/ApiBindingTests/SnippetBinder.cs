@@ -88,18 +88,19 @@ internal static class SnippetBinder
         return symbol.Type.ToDisplayString(_typeFormat);
     }
 
-    /// <summary>Returns the IDs of the warnings about a <c>switch</c> that forgets a case.</summary>
-    public static IEnumerable<string> ExhaustivenessWarnings(string expression)
-        => Compile(expression, LanguageVersion.CSharp15).GetDiagnostics().Select(d => d.Id)
-            .Where(id => id is "CS8509" or "CS8655" or "CS8524");
+    /// <summary>Returns the IDs of the warnings of the expression, without those of the unused fields of the template.</summary>
+    public static IEnumerable<string> Warnings(string expression, LanguageVersion languageVersion)
+        => Compile(expression, languageVersion).GetDiagnostics()
+            .Where(d => d.Severity == DiagnosticSeverity.Warning && d.Id is not ("CS0169" or "CS0649" or "CS0414" or "CS0219"))
+            .Select(d => d.Id);
 
     /// <summary>Returns the IDs of the nullability warnings of the expression.</summary>
-    public static IEnumerable<string> NullabilityWarnings(string expression)
-        => Compile(expression, LanguageVersion.CSharp15).GetDiagnostics().Select(d => d.Id).Where(id => id.StartsWith("CS86"));
+    public static IEnumerable<string> NullabilityWarnings(string expression, LanguageVersion languageVersion)
+        => Warnings(expression, languageVersion).Where(id => id.StartsWith("CS86"));
 
     /// <summary>Returns the IDs of the errors of a type declaration.</summary>
-    public static IEnumerable<string> DeclarationErrors(string declaration)
-        => Compile($"1;}} }} {declaration} class Rest {{ void M() {{ int x = 1", LanguageVersion.CSharp15).GetDiagnostics()
+    public static IEnumerable<string> DeclarationErrors(string declaration, LanguageVersion languageVersion)
+        => Compile($"1;}} }} {declaration} class Rest {{ void M() {{ int x = 1", languageVersion).GetDiagnostics()
             .Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.Id);
 
     private static CSharpCompilation Compile(string expression, LanguageVersion languageVersion)

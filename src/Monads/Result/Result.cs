@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 
 namespace Bogoware.Monads;
 
@@ -190,7 +191,9 @@ public static partial class Result
 /// Represents the result of an operation that may fail.
 /// </summary>
 /// <typeparam name="TValue"></typeparam>
+/// <remarks>A <see cref="Result{TValue}"/> whose value is an <see cref="Error"/> is not supported: nothing tells its two cases apart.</remarks>
 [Union]
+[JsonConverter(typeof(ResultJsonConverter))]
 public readonly partial struct Result<TValue> : IResult, IEquatable<Result<TValue>>, Result<TValue>.IUnionMembers
 {
     private readonly TValue? _value;
@@ -406,6 +409,27 @@ public readonly partial struct Result<TValue> : IResult, IEquatable<Result<TValu
     /// </summary>
     public Task<TResult> Match<TResult>(Func<TValue, Task<TResult>> success, Func<Error, Task<TResult>> failure)
         => IsSuccess ? success(_value!) : failure(FailureError);
+
+    /// <summary>Returns the value of a success, or the default one on a failure.</summary>
+    public TValue GetValue(TValue defaultValue)
+    {
+        if (defaultValue is null) throw new ArgumentNullException(nameof(defaultValue));
+        return IsSuccess ? _value! : defaultValue;
+    }
+
+    /// <summary>Returns the value of a success, or the default one on a failure.</summary>
+    public TValue GetValue(Func<TValue> defaultValue)
+    {
+        ArgumentNullException.ThrowIfNull(defaultValue);
+        return IsSuccess ? _value! : defaultValue();
+    }
+
+    /// <summary>Returns the value of a success, or the default one on a failure.</summary>
+    public async Task<TValue> GetValue(Func<Task<TValue>> defaultValue)
+    {
+        ArgumentNullException.ThrowIfNull(defaultValue);
+        return IsSuccess ? _value! : await defaultValue();
+    }
 
     /// <summary>Tells if it is a success and its value satisfies the predicate.</summary>
     public bool Satisfy(Func<TValue, bool> predicate) => IsSuccess && predicate(_value!);

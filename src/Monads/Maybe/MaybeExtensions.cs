@@ -140,27 +140,6 @@ public static partial class MaybeExtensions
             return maybe;
         }
 
-        /// <summary>Returns the value, or the default one if there is none.</summary>
-        public TValue GetValue(TValue defaultValue)
-        {
-            if (defaultValue is null) throw new ArgumentNullException(nameof(defaultValue));
-            return maybe.IsSome ? maybe.SomeValue : defaultValue;
-        }
-
-        /// <summary>Returns the value, or the default one if there is none.</summary>
-        public TValue GetValue(Func<TValue> defaultValue)
-        {
-            ArgumentNullException.ThrowIfNull(defaultValue);
-            return maybe.IsSome ? maybe.SomeValue : defaultValue();
-        }
-
-        /// <summary>Returns the value, or the default one if there is none.</summary>
-        public async Task<TValue> GetValue(Func<Task<TValue>> defaultValue)
-        {
-            ArgumentNullException.ThrowIfNull(defaultValue);
-            return maybe.IsSome ? maybe.SomeValue : await defaultValue();
-        }
-
         /// <summary>Gives a default value to a <c>None</c>; a <c>Some</c> does not change.</summary>
         public Maybe<TValue> WithDefault(TValue value) => maybe.IsSome ? maybe : new(value);
 
