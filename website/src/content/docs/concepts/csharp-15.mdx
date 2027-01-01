@@ -33,7 +33,7 @@ string Greet(Maybe<string> name) => name switch
 There is no property to read and no exception to fear: the pattern gives you the value only where there is one. There is no
 `_ =>` either. The two cases are all the cases, and if you forget one the compiler says which.
 
-It costs nothing. A `switch` on a union calls no function and allocates no memory, for a value type too: see
+It costs nothing: a `switch` on a union allocates no memory, for a value type too. See
 [Performance](/Monads/guides/performance/).
 
 ## Patterns go all the way down
@@ -96,7 +96,7 @@ AggregateError Check(Customer customer, IEnumerable<Error> others)
 
 ## Queries that keep the error
 
-<Badge text="Improved in 12" variant="note" />
+<Badge text="Improved in 12" variant="tip" />
 
 The query syntax of LINQ reads a chain of steps from top to bottom, and each step can use the values of all the ones before:
 

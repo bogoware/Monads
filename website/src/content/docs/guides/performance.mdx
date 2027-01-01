@@ -20,36 +20,36 @@ You get all this from the update of the package, except for the `switch`, which 
 
 ## The figures
 
-<Badge text="Improved in 12" variant="note" />
+<Badge text="Improved in 12" variant="tip" />
 
 Version 11.5.2 and version 12 on the same calls, on .NET 10.
 
 ### Sequences of 100 elements
 
-| Operation | 11 | 12 | Faster | Memory, 11 | Memory, 12 |
+| Operation | 11, ns | 12, ns | Faster | 11, bytes | 12, bytes |
 |---|---:|---:|---:|---:|---:|
-| `SelectValues` on results | 1,669 ns | 208 ns | 8.0 times | 9,696 B | 112 B |
-| `SelectValues` on maybes | 1,382 ns | 221 ns | 6.3 times | 6,496 B | 112 B |
-| `Where`, `MapEach` and `SelectValues` on maybes | 3,630 ns | 918 ns | 4.0 times | 15,568 B | 3,304 B |
-| `AggregateResults`, all successes | 683 ns | 439 ns | 1.6 times | 2,544 B | 920 B |
-| `AggregateResults`, ten failures | 236 ns | 143 ns | 1.6 times | 2,864 B | 520 B |
-| `==` on `Maybe<int>` | 255 ns | 41 ns | 6.2 times | 2,400 B | 0 B |
+| `SelectValues` on results | 1,669 | 208 | 8.0× | 9,696 | 112 |
+| `SelectValues` on maybes | 1,382 | 221 | 6.3× | 6,496 | 112 |
+| `Where`, `MapEach` and `SelectValues` on maybes | 3,630 | 918 | 4.0× | 15,568 | 3,304 |
+| `AggregateResults`, all successes | 683 | 439 | 1.6× | 2,544 | 920 |
+| `AggregateResults`, ten failures | 236 | 143 | 1.6× | 2,864 | 520 |
+| `==` on `Maybe<int>` | 255 | 41 | 6.2× | 2,400 | 0 |
 
 ### Tasks
 
 The tasks are already completed, so this is the time of the library alone.
 
-| Operation | 11 | 12 | Faster | Memory, 11 | Memory, 12 |
+| Operation | 11, ns | 12, ns | Faster | 11, bytes | 12, bytes |
 |---|---:|---:|---:|---:|---:|
-| `Map` with an asynchronous function, on a result | 22.3 ns | 9.6 ns | 2.3 times | 176 B | 80 B |
-| `Map` with an asynchronous function, on a maybe | 18.4 ns | 8.6 ns | 2.1 times | 144 B | 80 B |
-| `Bind` with an asynchronous function, on a `None` | 13.8 ns | 7.7 ns | 1.8 times | 144 B | 80 B |
+| `Map` with an asynchronous function, on a result | 22.3 | 9.6 | 2.3× | 176 | 80 |
+| `Map` with an asynchronous function, on a maybe | 18.4 | 8.6 | 2.1× | 144 | 80 |
+| `Bind` with an asynchronous function, on a `None` | 13.8 | 7.7 | 1.8× | 144 | 80 |
 
 ### Single values
 
-| Operation | 11 | 12 | Faster | Memory |
+| Operation | 11, ns | 12, ns | Faster | Bytes |
 |---|---:|---:|---:|---:|
-| `Map`, `Ensure`, `Bind` and `Map` in a row | 4.2 ns | 2.5 ns | 1.7 times | 0 B |
+| `Map`, `Ensure`, `Bind` and `Map` in a row | 4.2 | 2.5 | 1.7× | 0 |
 
 On .NET 11 that chain takes 1.3 ns.
 

@@ -30,9 +30,15 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <!-- If all members are not documented, you can disable the compiler warnings -->
         <NoWarn>$(NoWarn);CS1591</NoWarn>
+        <!-- RS0026: the methods with an optional CancellationToken are on different types, and cannot be confused -->
+        <NoWarn>$(NoWarn);RS0026</NoWarn>
+        <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017</WarningsAsErrors>
         <MinVerTagPrefix>v</MinVerTagPrefix>
         <MinVerSkip Condition="'$(Configuration)' == 'Debug'">true</MinVerSkip>
         <MinVerVerbosity>detailed</MinVerVerbosity>
+        <!-- The package is compared with the last one of version 11: each difference that is accepted is in the suppression file -->
+        <EnablePackageValidation>true</EnablePackageValidation>
+        <PackageValidationBaselineVersion>11.5.2</PackageValidationBaselineVersion>
     </PropertyGroup>
     
     <ItemGroup>
@@ -40,6 +46,8 @@
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
+        <!-- The public API is written in PublicAPI.*.txt: a change that is not there is an error -->
+        <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
         <PackageReference Include="MinVer" Version="6.0.0">
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>

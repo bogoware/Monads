@@ -23,7 +23,7 @@ Synchronous and asynchronous steps follow one another, and you do not mark which
 
 ## The rule
 
-<Badge text="Improved in 12" variant="note" />
+<Badge text="Improved in 12" variant="tip" />
 
 - **Each function can be asynchronous.** Where you can write `x => Compute(x)`, you can write `async x => await ComputeAsync(x)`, or
   pass a function that returns a task.
@@ -77,7 +77,7 @@ An `IAsyncEnumerable<Maybe<T>>` has the operations of a sequence, and they accep
 
 ## Fast
 
-<Badge text="Improved in 12" variant="note" />
+<Badge text="Improved in 12" variant="tip" />
 
 `Map` with an asynchronous function on a task takes less than half the time it took in version 11, and half the memory. See
 [Performance](/Monads/guides/performance/).
