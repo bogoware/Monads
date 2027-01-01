@@ -31,6 +31,9 @@ var none = Maybe.None<string>();
 string? nullable = GetOptionalValue();
 var maybe = Maybe.From(nullable);
 var maybe2 = (Maybe<string>)nullable; // Implicit conversion
+
+int? number = GetOptionalNumber();
+var maybe3 = Maybe.From(number); // Maybe<int>
 ```
 
 ## Core Operations

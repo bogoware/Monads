@@ -27,15 +27,25 @@ sidebar:
 
 [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/)
 
+[MaybeAsyncEnumerableExtensions](/Monads/api/bogowaremonadsmaybeasyncenumerableextensions/)
+
 [MaybeAsyncExtensions](/Monads/api/bogowaremonadsmaybeasyncextensions/)
+
+[MaybeConditionExtensions](/Monads/api/bogowaremonadsmaybeconditionextensions/)
 
 [MaybeEnumerableExtensions](/Monads/api/bogowaremonadsmaybeenumerableextensions/)
 
 [MaybeExtensions](/Monads/api/bogowaremonadsmaybeextensions/)
 
+[MaybeMapAsyncExtensions](/Monads/api/bogowaremonadsmaybemapasyncextensions/)
+
+[MaybeMapExtensions](/Monads/api/bogowaremonadsmaybemapextensions/)
+
 [MaybeNoneError](/Monads/api/bogowaremonadsmaybenoneerror/)
 
 [MaybeNoneException](/Monads/api/bogowaremonadsmaybenoneexception/)
+
+[MaybeStructConditionExtensions](/Monads/api/bogowaremonadsmaybestructconditionextensions/)
 
 [Result](/Monads/api/bogowaremonadsresult/)
 

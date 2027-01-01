@@ -239,6 +239,36 @@ Task<Result<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue>> functor)
 
 Task&lt;Result&lt;TNewValue&gt;&gt;<br>
 
+### **Map(Action)**
+
+In case of success runs the `functor`.
+
+```csharp
+Result<Unit> Map(Action functor)
+```
+
+#### Parameters
+
+`functor` [Action](https://docs.microsoft.com/en-us/dotnet/api/system.action)<br>
+
+#### Returns
+
+[Result&lt;Unit&gt;](/Monads/api/bogowaremonadsresult-1/)<br>
+
+### **Map(Func&lt;Task&gt;)**
+
+```csharp
+Task<Result<Unit>> Map(Func<Task> functor)
+```
+
+#### Parameters
+
+`functor` [Func&lt;Task&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-1)<br>
+
+#### Returns
+
+[Task&lt;Result&lt;Unit&gt;&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
+
 ### **Map(Action&lt;TValue&gt;)**
 
 ```csharp

@@ -61,7 +61,8 @@ public bool IsNone { get; }
 
 ### **Value**
 
-Gets the value if the maybe is some, otherwise the `default`.
+Gets the value if the maybe is some, otherwise throws a [MaybeNoneException](/Monads/api/bogowaremonadsmaybenoneexception/).
+ This property should be avoided in favor of pure functional composition style.
 
 ```csharp
 public TValue Value { get; }
@@ -70,6 +71,11 @@ public TValue Value { get; }
 #### Property Value
 
 TValue<br>
+
+#### Exceptions
+
+[MaybeNoneException](/Monads/api/bogowaremonadsmaybenoneexception/)<br>
+The maybe is none.
 
 ## Constructors
 
@@ -117,7 +123,7 @@ TValue<br>
 
 ### **Map&lt;TNewValue&gt;(Func&lt;TValue, TNewValue&gt;)**
 
-Map the value to a new one.
+Maps the value to a new one; `null` becomes `None`.
 
 ```csharp
 Maybe<TNewValue> Map<TNewValue>(Func<TValue, TNewValue> map)
@@ -137,6 +143,8 @@ Maybe&lt;TNewValue&gt;<br>
 
 ### **Map&lt;TNewValue&gt;(Func&lt;TValue, Task&lt;TNewValue&gt;&gt;)**
 
+Maps the value to a new one; `null` becomes `None`.
+
 ```csharp
 Task<Maybe<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue>> map)
 ```
@@ -152,6 +160,78 @@ Task<Maybe<TNewValue>> Map<TNewValue>(Func<TValue, Task<TNewValue>> map)
 #### Returns
 
 Task&lt;Maybe&lt;TNewValue&gt;&gt;<br>
+
+### **Map&lt;TNewValue&gt;(Func&lt;TValue, Nullable&lt;TNewValue&gt;&gt;)**
+
+Maps the value to a new one; `null` becomes `None`.
+
+```csharp
+Maybe<TNewValue> Map<TNewValue>(Func<TValue, Nullable<TNewValue>> map)
+```
+
+#### Type Parameters
+
+`TNewValue`<br>
+
+#### Parameters
+
+`map` Func&lt;TValue, Nullable&lt;TNewValue&gt;&gt;<br>
+
+#### Returns
+
+Maybe&lt;TNewValue&gt;<br>
+
+### **Map&lt;TNewValue&gt;(Func&lt;TValue, Task&lt;Nullable&lt;TNewValue&gt;&gt;&gt;)**
+
+Maps the value to a new one; `null` becomes `None`.
+
+```csharp
+Task<Maybe<TNewValue>> Map<TNewValue>(Func<TValue, Task<Nullable<TNewValue>>> map)
+```
+
+#### Type Parameters
+
+`TNewValue`<br>
+
+#### Parameters
+
+`map` Func&lt;TValue, Task&lt;Nullable&lt;TNewValue&gt;&gt;&gt;<br>
+
+#### Returns
+
+Task&lt;Maybe&lt;TNewValue&gt;&gt;<br>
+
+### **Map(Action&lt;TValue&gt;)**
+
+Runs the action on `Some`, and returns `Some(Unit)`; `None` stays `None`.
+
+```csharp
+Maybe<Unit> Map(Action<TValue> action)
+```
+
+#### Parameters
+
+`action` Action&lt;TValue&gt;<br>
+
+#### Returns
+
+[Maybe&lt;Unit&gt;](/Monads/api/bogowaremonadsmaybe-1/)<br>
+
+### **Map(Func&lt;TValue, Task&gt;)**
+
+Runs the action on `Some`, and returns `Some(Unit)`; `None` stays `None`.
+
+```csharp
+Task<Maybe<Unit>> Map(Func<TValue, Task> action)
+```
+
+#### Parameters
+
+`action` Func&lt;TValue, Task&gt;<br>
+
+#### Returns
+
+[Task&lt;Maybe&lt;Unit&gt;&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
 
 ### **Bind&lt;TNewValue&gt;(Func&lt;TValue, Maybe&lt;TNewValue&gt;&gt;)**
 
@@ -389,8 +469,8 @@ Task&lt;TValue&gt;<br>
 
 ### **OfType&lt;TNewValue&gt;()**
 
-Downcast to `TNew` if possible, otherwise returns a [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/)
- that is actually None case.
+Returns the value as a  if it is one, be it a derived type, a base type
+ or an interface of the value, otherwise `None`.
 
 ```csharp
 Maybe<TNewValue> OfType<TNewValue>()

@@ -18,74 +18,6 @@ Attributes [NullableContextAttribute](https://docs.microsoft.com/en-us/dotnet/ap
 
 ## Methods
 
-### **Map&lt;TValue, TNewValue&gt;(Maybe&lt;TValue&gt;, TNewValue)**
-
-Map the value to a new one.
-
-```csharp
-public static Maybe<TNewValue> Map<TValue, TNewValue>(Maybe<TValue> maybe, TNewValue value)
-```
-
-#### Type Parameters
-
-`TValue`<br>
-
-`TNewValue`<br>
-
-#### Parameters
-
-`maybe` Maybe&lt;TValue&gt;<br>
-
-`value` TNewValue<br>
-
-#### Returns
-
-Maybe&lt;TNewValue&gt;<br>
-
-### **Map&lt;TValue, TNewValue&gt;(Maybe&lt;TValue&gt;, Func&lt;TNewValue&gt;)**
-
-```csharp
-public static Maybe<TNewValue> Map<TValue, TNewValue>(Maybe<TValue> maybe, Func<TNewValue> map)
-```
-
-#### Type Parameters
-
-`TValue`<br>
-
-`TNewValue`<br>
-
-#### Parameters
-
-`maybe` Maybe&lt;TValue&gt;<br>
-
-`map` Func&lt;TNewValue&gt;<br>
-
-#### Returns
-
-Maybe&lt;TNewValue&gt;<br>
-
-### **Map&lt;TValue, TNewValue&gt;(Maybe&lt;TValue&gt;, Func&lt;Task&lt;TNewValue&gt;&gt;)**
-
-```csharp
-public static Task<Maybe<TNewValue>> Map<TValue, TNewValue>(Maybe<TValue> maybe, Func<Task<TNewValue>> map)
-```
-
-#### Type Parameters
-
-`TValue`<br>
-
-`TNewValue`<br>
-
-#### Parameters
-
-`maybe` Maybe&lt;TValue&gt;<br>
-
-`map` Func&lt;Task&lt;TNewValue&gt;&gt;<br>
-
-#### Returns
-
-Task&lt;Maybe&lt;TNewValue&gt;&gt;<br>
-
 ### **Bind&lt;TValue, TNewValue&gt;(Maybe&lt;TValue&gt;, Func&lt;Maybe&lt;TNewValue&gt;&gt;)**
 
 Bind the maybe and, possibly, to a new one.
@@ -302,70 +234,6 @@ public static Task<TResult> Match<TValue, TResult>(Maybe<TValue> maybe, Func<Tas
 
 Task&lt;TResult&gt;<br>
 
-### **ToMaybe&lt;TValue&gt;(IEnumerable&lt;TValue&gt;)**
-
-Returns a [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/) with `Some(first)` in case of non empty list.
-
-```csharp
-public static Maybe<TValue> ToMaybe<TValue>(IEnumerable<TValue> values)
-```
-
-#### Type Parameters
-
-`TValue`<br>
-
-#### Parameters
-
-`values` IEnumerable&lt;TValue&gt;<br>
-
-#### Returns
-
-Maybe&lt;TValue&gt;<br>
-
-### **Where&lt;TValue&gt;(TValue, Func&lt;TValue, Boolean&gt;)**
-
-Returns the original `Some` if predicate is satisfied, `None` otherwise.
-
-```csharp
-public static Maybe<TValue> Where<TValue>(TValue obj, Func<TValue, bool> predicate)
-```
-
-#### Type Parameters
-
-`TValue`<br>
-
-#### Parameters
-
-`obj` TValue<br>
-
-`predicate` Func&lt;TValue, Boolean&gt;<br>
-
-#### Returns
-
-Maybe&lt;TValue&gt;<br>
-
-### **WhereNot&lt;TValue&gt;(TValue, Func&lt;TValue, Boolean&gt;)**
-
-Returns the original `Some` if predicate is not satisfied, `None` otherwise.
-
-```csharp
-public static Maybe<TValue> WhereNot<TValue>(TValue obj, Func<TValue, bool> predicate)
-```
-
-#### Type Parameters
-
-`TValue`<br>
-
-#### Parameters
-
-`obj` TValue<br>
-
-`predicate` Func&lt;TValue, Boolean&gt;<br>
-
-#### Returns
-
-Maybe&lt;TValue&gt;<br>
-
 ### **Satisfy&lt;TValue&gt;(Maybe&lt;TValue&gt;, Func&lt;TValue, Boolean&gt;)**
 
 Evaluate the `predicate` applied to the value if present.
@@ -536,6 +404,8 @@ public static Task<Maybe<TNewValue>> IfNone<TNewValue>(Maybe<TNewValue> maybe, F
 Task&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 
 ### **WithDefault&lt;TNewValue&gt;(Maybe&lt;TNewValue&gt;, TNewValue)**
+
+Map a default value if the current [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/) is `None`.
 
 ```csharp
 public static Maybe<TNewValue> WithDefault<TNewValue>(Maybe<TNewValue> maybe, TNewValue value)

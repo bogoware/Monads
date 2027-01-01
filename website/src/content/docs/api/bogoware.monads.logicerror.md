@@ -17,6 +17,8 @@ Represents a logic error, that is an error that is caused by a
  treated programmatically.
  
  This class can be further inherited to model specific domain error needs.
+ Two errors are equal if they have the same type and the same message: a derived class with
+ other data has to override [LogicError.Equals(LogicError)](/Monads/api/bogowaremonadslogicerror/#equalslogicerror) to compare that too.
 
 ```csharp
 public class LogicError : Error, System.IEquatable`1[[Bogoware.Monads.LogicError, Bogoware.Monads, Version=11.0.0.0, Culture=neutral, PublicKeyToken=null]]

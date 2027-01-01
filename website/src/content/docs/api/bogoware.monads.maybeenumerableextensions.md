@@ -223,6 +223,28 @@ public static IEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IEnumerab
 
 IEnumerable&lt;Maybe&lt;TNewValue&gt;&gt;<br>
 
+### **MapEach&lt;TValue, TNewValue&gt;(IEnumerable&lt;Maybe&lt;TValue&gt;&gt;, Func&lt;TValue, Nullable&lt;TNewValue&gt;&gt;)**
+
+```csharp
+public static IEnumerable<Maybe<TNewValue>> MapEach<TValue, TNewValue>(IEnumerable<Maybe<TValue>> maybes, Func<TValue, Nullable<TNewValue>> functor)
+```
+
+#### Type Parameters
+
+`TValue`<br>
+
+`TNewValue`<br>
+
+#### Parameters
+
+`maybes` IEnumerable&lt;Maybe&lt;TValue&gt;&gt;<br>
+
+`functor` Func&lt;TValue, Nullable&lt;TNewValue&gt;&gt;<br>
+
+#### Returns
+
+IEnumerable&lt;Maybe&lt;TNewValue&gt;&gt;<br>
+
 ### **MatchEach&lt;TValue, TResult&gt;(IEnumerable&lt;Maybe&lt;TValue&gt;&gt;, Func&lt;TValue, TResult&gt;, TResult)**
 
 Matches maybes via the two functors.

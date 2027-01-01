@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+To be released as 12.0.0. See *Migrating from 11* at the end of this entry.
+
+### Added
+- Operations on `IAsyncEnumerable<Maybe<T>>`: `MapEach`, `BindEach`, `MatchEach`, `Where`, `WhereNot`, `SelectValues`, `AllSome`, `AllNone`, `AnySome` and `AnyNone`. Those that take a function also accept an asynchronous one, `async x => ...` or `async (x, token) => ...`
+- `Maybe<T>` supports value types in every operation: `Maybe.Some("hello").Map(s => s.Length)` is a `Maybe<int>`
+- `Maybe.From`, `Maybe.Some`, `Map`, `MapEach` and `ToMaybe` turn a nullable value type into a `Maybe` of its value: an `int?` gives a `Maybe<int>`
+- `Map` with an action on `Maybe<T>`, and with an action that takes no value on `Result<T>`, which give a `Unit`
+- `SomeIf` and `SomeUnless`, which lift a value to a `Maybe` under a condition
+
+### Changed
+- **Breaking:** `Maybe<T>.Value` throws a `MaybeNoneException` on a `None`; it used to return `null`, or the default of a value type
+- **Breaking:** `Where` and `WhereNot` on a single value are now `SomeIf` and `SomeUnless`. They applied to every class, so `list.Where(x => x.Equals("a"))` tested the list itself instead of calling LINQ
+- **Breaking:** two `LogicError`s are equal only if they have the same type
+- **Breaking:** on `Task<Result<T>>`, the overloads of `Map` that changed the error are now `MapError`, and the one of `RecoverWith` that took a predicate is now `Ensure`
+- **Breaking:** `ToMaybe` is in the class `MaybeConditionExtensions`, and the `Map` of `Maybe<T>` and `Task<Maybe<T>>` in `MaybeMapExtensions` and `MaybeMapAsyncExtensions`; this only concerns the calls that name the class
+
+### Removed
+- **Breaking:** `RecoverWith<TValue, TError>` on `Result<T>`, which did the same as `RecoverWith` with a type argument that could not be inferred
+
+### Fixed
+- `Map(() => { ... })` runs the action, and `Map(async () => { ... })` is awaited; both used to wrap the function without running it or without waiting for it
+- `None` of a value type is a `None`: `Maybe.None<int>().IsSome` used to be `true`
+- A success with the default value, such as `Result.Success(0)`, no longer equals `default(Result<T>)`, which is a failure
+- `Ensure` creates the error only when the predicate fails
+- `ToMaybe` reads the sequence once, and gives a `None` if the first element is `null` instead of throwing
+- `OfType` gives a `Some` for a base type or an interface of the value
+- `ToString()` on a `None` or a failure no longer throws for a class nested in a generic one
+- `Unit.Instance == null` is `false`
+- The message of `MaybeNoneException` is `The Maybe is None`
+
+### Migrating from 11
+- `if (maybe.Value is { } value)` becomes `if (maybe.IsSome)`, or `Match`, `IfSome` or `GetValue`
+- `value.Where(...)` on a single value becomes `value.SomeIf(...)`, and `WhereNot` becomes `SomeUnless`; a call on a sequence now reaches LINQ. Look for `Where` on a `string` first: it compiles, but it now filters the characters
+- `task.Map(() => error)`, which changed the error of a `Task<Result<T>>`, no longer compiles: use `MapError`
+- `maybes.Where(m => m == Maybe.Some(1))` on a sequence of `Maybe<int>` is now ambiguous, as it was for reference types: write the type, `(Maybe<int> m) => ...`
+- `Maybe.From(x)` on an `int?` is a `Maybe<int>`, not a `Maybe<int?>`: remove the `?` from the declared type. Only a type written explicitly, as in `Maybe.None<int?>()` or `OfType<int?>()`, keeps it
+- An error that extends `LogicError` with data of its own overrides `Equals(LogicError?)` and `GetHashCode()` to compare it
+
 ## [11.5.2] - 2026-12-24
 
 ### Fixed

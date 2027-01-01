@@ -1,6 +1,6 @@
 ---
 title: "MaybeNoneException class API reference"
-description: "API reference for the MaybeNoneException class of Bogoware.Monads: Thrown when attempting to instantiate a Maybe<TValue> from an empty value."
+description: "API reference for the MaybeNoneException class of Bogoware.Monads: Thrown when attempting to get the value of a Maybe<TValue> that is None."
 sidebar:
   label: "MaybeNoneException"
   order: 99
@@ -9,7 +9,7 @@ sidebar:
 
 Namespace: Bogoware.Monads
 
-Thrown when attempting to instantiate a [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/) from an empty value.
+Thrown when attempting to get the value of a [Maybe&lt;TValue&gt;](/Monads/api/bogowaremonadsmaybe-1/) that is `None`.
 
 ```csharp
 public class MaybeNoneException : System.ArgumentNullException, System.Runtime.Serialization.ISerializable

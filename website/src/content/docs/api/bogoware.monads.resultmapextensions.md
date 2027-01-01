@@ -142,6 +142,46 @@ public static Task<Result<TNewValue>> Map<TValue, TNewValue>(Task<Result<TValue>
 
 Task&lt;Result&lt;TNewValue&gt;&gt;<br>
 
+### **Map&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Action)**
+
+```csharp
+public static Task<Result<Unit>> Map<TValue>(Task<Result<TValue>> resultTask, Action functor)
+```
+
+#### Type Parameters
+
+`TValue`<br>
+
+#### Parameters
+
+`resultTask` Task&lt;Result&lt;TValue&gt;&gt;<br>
+
+`functor` [Action](https://docs.microsoft.com/en-us/dotnet/api/system.action)<br>
+
+#### Returns
+
+[Task&lt;Result&lt;Unit&gt;&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
+
+### **Map&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Func&lt;Task&gt;)**
+
+```csharp
+public static Task<Result<Unit>> Map<TValue>(Task<Result<TValue>> resultTask, Func<Task> functor)
+```
+
+#### Type Parameters
+
+`TValue`<br>
+
+#### Parameters
+
+`resultTask` Task&lt;Result&lt;TValue&gt;&gt;<br>
+
+`functor` [Func&lt;Task&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.func-1)<br>
+
+#### Returns
+
+[Task&lt;Result&lt;Unit&gt;&gt;](https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1)<br>
+
 ### **Map&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Action&lt;TValue&gt;)**
 
 ```csharp

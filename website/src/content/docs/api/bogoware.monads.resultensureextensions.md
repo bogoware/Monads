@@ -136,10 +136,10 @@ public static Task<Result<TValue>> Ensure<TValue>(Task<Result<TValue>> result, F
 
 Task&lt;Result&lt;TValue&gt;&gt;<br>
 
-### **RecoverWith&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Func&lt;TValue, Task&lt;Boolean&gt;&gt;, Error)**
+### **Ensure&lt;TValue&gt;(Task&lt;Result&lt;TValue&gt;&gt;, Func&lt;TValue, Task&lt;Boolean&gt;&gt;, Error)**
 
 ```csharp
-public static Task<Result<TValue>> RecoverWith<TValue>(Task<Result<TValue>> result, Func<TValue, Task<bool>> predicate, Error error)
+public static Task<Result<TValue>> Ensure<TValue>(Task<Result<TValue>> result, Func<TValue, Task<bool>> predicate, Error error)
 ```
 
 #### Type Parameters

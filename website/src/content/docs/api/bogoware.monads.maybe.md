@@ -36,6 +36,26 @@ public static Maybe<T> From<T>(T value)
 
 Maybe&lt;T&gt;<br>
 
+### **From&lt;T&gt;(Nullable&lt;T&gt;)**
+
+Lifts a nullable value type: `null` becomes `None`.
+
+```csharp
+public static Maybe<T> From<T>(Nullable<T> value)
+```
+
+#### Type Parameters
+
+`T`<br>
+
+#### Parameters
+
+`value` Nullable&lt;T&gt;<br>
+
+#### Returns
+
+Maybe&lt;T&gt;<br>
+
 ### **From&lt;T&gt;(Maybe&lt;T&gt;)**
 
 ```csharp
@@ -56,6 +76,8 @@ Maybe&lt;T&gt;<br>
 
 ### **Some&lt;T&gt;(T)**
 
+Creates a `Some` from a value that is not `null`.
+
 ```csharp
 public static Maybe<T> Some<T>(T value)
 ```
@@ -67,6 +89,29 @@ public static Maybe<T> Some<T>(T value)
 #### Parameters
 
 `value` T<br>
+
+#### Returns
+
+Maybe&lt;T&gt;<br>
+
+#### Exceptions
+
+[ArgumentNullException](https://docs.microsoft.com/en-us/dotnet/api/system.argumentnullexception)<br>
+The value is `null`.
+
+### **Some&lt;T&gt;(Nullable&lt;T&gt;)**
+
+```csharp
+public static Maybe<T> Some<T>(Nullable<T> value)
+```
+
+#### Type Parameters
+
+`T`<br>
+
+#### Parameters
+
+`value` Nullable&lt;T&gt;<br>
 
 #### Returns
 
