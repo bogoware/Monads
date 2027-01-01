@@ -102,7 +102,8 @@ var text = found.Match(order => $"Total: {order.Total}", error => error.Message)
 ```
 
 The rule reports `is`, the `switch` statement and the `switch` expression, nested patterns included, and the `with(...)` of an
-`AggregateError`. It leaves alone the patterns that give the same answer in both versions: `{ IsSuccess: true }`, `{ }`, `var x`.
+`AggregateError`. It leaves alone the patterns that give the same answer in both versions: `{ IsSuccess: true }`, `{ }`, `var x`, and
+`null` on a `Result<T>?`.
 
 With C# 15 the rule is silent, and you can use all of these: see
 [Move to C# 15](/Monads/concepts/csharp-15/#move-to-c-15).

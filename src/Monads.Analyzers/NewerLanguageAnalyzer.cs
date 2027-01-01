@@ -52,7 +52,7 @@ public sealed class NewerLanguageAnalyzer : DiagnosticAnalyzer
             IIsPatternOperation test => UnionOf([test.Pattern]),
             ISwitchExpressionOperation test => UnionOf(test.Arms.Select(arm => arm.Pattern)),
             ISwitchOperation test => UnionOf(test.Cases.SelectMany(c => c.Clauses).OfType<IPatternCaseClauseOperation>().Select(c => c.Pattern))
-                ?? (test.Cases.SelectMany(c => c.Clauses).Any(c => c is ISingleValueCaseClauseOperation) && IsUnion(test.Value.Type) ? test.Value.Type : null),
+                ?? (test.Cases.SelectMany(c => c.Clauses).OfType<ISingleValueCaseClauseOperation>().Any(c => !IsNullOfNullable(test.Value.Type, c.Value)) && IsUnion(test.Value.Type) ? test.Value.Type : null),
             _ => null
         };
         if (union is null) return;
@@ -74,12 +74,17 @@ public sealed class NewerLanguageAnalyzer : DiagnosticAnalyzer
                 // These ask the same question in both versions: 'var x', '_', '{ }', '{ IsSuccess: true }', 'not ...', '... or ...'
                 IDiscardPatternOperation or INegatedPatternOperation or IBinaryPatternOperation => false,
                 IDeclarationPatternOperation { MatchesNull: true } => false,
+                IConstantPatternOperation constant when IsNullOfNullable(constant.InputType, constant.Value) => false,
                 IRecursivePatternOperation recursive when !WritesType(recursive.Syntax) => false,
                 IDeclarationPatternOperation declaration => LooksInside(declaration.InputType, declaration.MatchedType),
                 IRecursivePatternOperation recursive => LooksInside(recursive.InputType, recursive.MatchedType),
                 ITypePatternOperation type => LooksInside(type.InputType, type.MatchedType),
                 _ => IsUnion(pattern.InputType)
             })?.InputType;
+
+    /// <summary>A <c>Result&lt;T&gt;?</c> that is <c>null</c> has no union to look into.</summary>
+    private static bool IsNullOfNullable(ITypeSymbol? input, IOperation value)
+        => input?.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T && value.ConstantValue is { HasValue: true, Value: null };
 
     private static bool WritesType(SyntaxNode pattern) => pattern is RecursivePatternSyntax { Type: not null };
 
